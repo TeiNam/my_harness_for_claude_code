@@ -2,8 +2,13 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-04
+
+- feat(skills): rust-patterns 에 AI 생성 Rust 코드 설계 점검 보강 (v0.26.0) (#79) (b9fc555)
+
 ## 2026-11-15
 
+- chore(changelog): 스쿼시 머지 #77 누락분 정정 (#78) (94211fb)
 - feat: Fable 5.2 역할 정의·운영 스킬 + 현재 세대 모델만 쓰도록 고정 (v0.25.0) (#77) (ec12330)
 
 ## 2026-11-13
