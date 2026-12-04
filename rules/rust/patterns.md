@@ -22,6 +22,8 @@ pub trait OrderRepository: Send + Sync {
 
 Concrete implementations handle storage details (Postgres, SQLite, in-memory for tests).
 
+Use a trait when outside code or tests must supply their own implementation. If the implementations are a fixed list that only this crate defines, model them as one `enum` and `match` on it instead of a trait, a `Box<dyn Trait>` field, and a factory function.
+
 ## Service Layer
 
 Business logic in service structs; inject dependencies via constructor:
