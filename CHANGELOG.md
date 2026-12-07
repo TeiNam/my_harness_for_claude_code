@@ -2,8 +2,13 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-07
+
+- docs: 동반 플러그인 목록을 현재 설치 12종으로 갱신 (#81) (b1d8877)
+
 ## 2026-12-04
 
+- chore(changelog): 스쿼시 머지 #79 누락분 정정 (#80) (86d0756)
 - feat(skills): rust-patterns 에 AI 생성 Rust 코드 설계 점검 보강 (v0.26.0) (#79) (b9fc555)
 
 ## 2026-11-15
