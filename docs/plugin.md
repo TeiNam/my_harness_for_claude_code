@@ -3,14 +3,14 @@
 하네스 설치 스크립트는 플러그인을 **건드리지 않는다** (`install.sh` 는 agent·command·skill·rule
 심볼릭 링크와 hooks·mcp 프롬프트까지만 담당). 아래 명령은 손으로 실행한다.
 
-설치된 8종의 상시 컨텍스트 비용은 스킬·에이전트 `description` 합계 약 5.0k tok 이다
-(`claude plugin details <name>` 으로 개별 확인).
+설치된 12종(스킬형 10 + LSP 2)의 상시 컨텍스트 비용은 스킬·에이전트 `description` 합계
+약 7.5k tok 이다(LSP 서버 2종은 0 tok). 2026-12-07 `claude plugin details <name>` 실측 기준.
 
-  # 1) superpowers — anthropics 공식 마켓플레이스 (~584 tok)
+  # 1) superpowers — anthropics 공식 마켓플레이스 (~706 tok)
   claude plugin marketplace add anthropics/claude-plugins-official
   claude plugin install superpowers@claude-plugins-official
 
-  # 2) ponytail (~676 tok)
+  # 2) ponytail (~430 tok)
   claude plugin marketplace add DietrichGebert/ponytail
   claude plugin install ponytail@ponytail
 
@@ -18,7 +18,7 @@
   claude plugin marketplace add openai/codex-plugin-cc
   claude plugin install codex@openai-codex
 
-  # 4) ui-ux-pro-max (~720 tok)
+  # 4) ui-ux-pro-max (~709 tok)
   claude plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill
   claude plugin install ui-ux-pro-max@ui-ux-pro-max-skill
 
@@ -26,10 +26,10 @@
   claude plugin marketplace add uppinote20/claude-dashboard
   claude plugin install claude-dashboard@claude-dashboard
 
-  # 6) easy-rdbms — 하네스에서 분리한 RDBMS 자산의 도착지 (~1,603 tok)
+  # 6) easy-rdbms — 하네스에서 분리한 RDBMS 자산의 도착지 (~1,768 tok)
   #    bcb4bcb 에서 제거한 mysql-guideline·postgres-guideline·database-migrations·
   #    rdbms-data-modeler 가 여기로 갔다. RDBMS 작업을 하지 않는 기간에는 빼도 된다
-  #    (8종 중 상시 비용이 가장 크다 — 나머지 7종 합계의 절반가량).
+  #    (상시 비용 2위 — 1위는 10번 emil).
   claude plugin marketplace add TeiNam/easy-rdbms
   claude plugin install easy-rdbms@easy-rdbms
 
@@ -41,9 +41,28 @@
   claude plugin marketplace add epoko77-ai/im-not-ai
   claude plugin install humanize-korean@im-not-ai
 
-  # 8) eli5 — 주제를 5살 눈높이 HTML 그림 설명으로 (/eli5 <topic>) (~39 tok)
+  # 8) eli5 — 주제를 5살 눈높이 HTML 그림 설명으로 (/eli5 <topic>) (~40 tok)
   claude plugin marketplace add anthropics/claude-plugins-community
   claude plugin install eli5@claude-community
+
+  # 9) rea-games — 게임 동작을 기록·명세(GAME.md)하고 다른 엔진으로 포팅해 프레임 단위로 대조 (~88 tok)
+  #    2026-11-28 설치. 분석 층은 REA MCP 서버(`mcp__rea__*`)라 그쪽이 떠 있어야 쓸 수 있다.
+  claude plugin marketplace add erkamyaman/rea-games
+  claude plugin install rea-games@rea-games
+
+  # 10) emil — Emil Kowalski 의 UI 폴리시·애니메이션·제스처 스킬 21종 (~2,388 tok)
+  #     2026-12-07 설치. 상시 비용 1위(나머지 9종 합계의 절반가량)이고, 하네스의
+  #     motion-foundations·motion-patterns·make-interfaces-feel-better 와 다루는 영역이
+  #     겹친다. 중복 판정은 아직 하지 않았다.
+  claude plugin marketplace add emilkowalski/skills
+  claude plugin install emil@emilkowalski
+
+  # 11) rust-analyzer-lsp — Rust LSP 서버 (0 tok, 스킬 없음)
+  #     2026-08-14 에 쓰지 않아 걷었다가 2026-11-12 재설치.
+  claude plugin install rust-analyzer-lsp@claude-plugins-official
+
+  # 12) swift-lsp — Swift LSP 서버(SourceKit-LSP) (0 tok, 스킬 없음). 2026-12-07 설치.
+  claude plugin install swift-lsp@claude-plugins-official
 
 # ── 플러그인이 아닌 외부 스킬 ──
 #
@@ -66,7 +85,7 @@
 #   scroll-world@scroll-world      → 스크롤 시네마틱 랜딩. 1스킬 4 tok.
 #                                    랜딩페이지는 하네스 taste/redesign/soft/output-skill 이 담당.
 #   rust-analyzer-lsp@claude-plugins-official → LSP 서버(스킬 0개라 컨텍스트 비용은 없었다).
-#                                    Rust 작업에서 쓰지 않아 제거.
+#                                    Rust 작업에서 쓰지 않아 제거. 2026-11-12 재설치 — 위 11번.
 #
 # 2026-08-30 제거 (마켓플레이스 등록·캐시까지 정리):
 #   obsidian@obsidian-skills       → 이전에는 유일하게 project scope 로 두던 것(홈 디렉터리 프로젝트
