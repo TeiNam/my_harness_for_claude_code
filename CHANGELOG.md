@@ -2,8 +2,13 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-11
+
+- feat(skills): readme-rule 에 상단 구성(한 문장 설명·데모·Quick Start) 추가 (v0.27.0) (#83) (fa1f4bc)
+
 ## 2026-12-07
 
+- chore(changelog): 스쿼시 머지 #81 누락분 정정 (#82) (6f9d65b)
 - docs: 동반 플러그인 목록을 현재 설치 12종으로 갱신 (#81) (b1d8877)
 
 ## 2026-12-04
