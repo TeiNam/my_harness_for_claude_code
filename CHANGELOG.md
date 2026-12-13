@@ -2,6 +2,10 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-13
+
+- feat(skills): Cloudflare security-audit 스킬 벤더링 (v0.28.0) (#85) (b604306)
+
 ## 2026-12-11
 
 - chore(changelog): 스쿼시 머지 #83 누락분 정정 (#84) (aaba594)
