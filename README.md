@@ -1,9 +1,10 @@
 # my_harness_for_claude_code
 
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18-339933.svg)
-![Python](https://img.shields.io/badge/Python-3.12-3776AB.svg)
+![Python](https://img.shields.io/badge/Python-3.x-3776AB.svg)
 ![ESLint](https://img.shields.io/badge/ESLint-9.x-4B32C3.svg)
-![Tests](https://img.shields.io/badge/tests-1554%20passing-brightgreen.svg)
+![Tests](https://img.shields.io/badge/tests-1517%20passing-brightgreen.svg)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI/CD-2088FF.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/teinam)
@@ -14,18 +15,39 @@
 
 플러그인 부트스트랩 없이 단독으로 동작하며, 이 저장소를 `~/.claude/`에 심볼릭 링크로 설치해 곧바로 사용합니다. 2026-05-22에 두 개의 출처에서 모은 자료를 정리·재배선한 결과물입니다.
 
+## Quick Start
+
+Node.js 18 이상이 필요합니다.
+
+```bash
+git clone https://github.com/TeiNam/my_harness_for_claude_code.git
+cd my_harness_for_claude_code
+./install.sh
+npm run check-drift
+```
+
+`./install.sh` 가 체크박스 메뉴를 띄워 고른 워크로드의 자산을 `~/.claude/` 에 심볼릭 링크로 설치하고, `npm run check-drift` 가 설치 결과를 저장소와 대조합니다. 일치하면 다음처럼 끝납니다(숫자는 고른 워크로드에 따라 다릅니다).
+
+```text
+selected assets: 213  |  linked ok: 213  |  drift: 0
+
+No drift — global install matches the repo selection.
+```
+
+메뉴 구조와 비대화형 플래그는 아래 [설치](#설치) 절에 있습니다.
+
 ## 한눈에 보기
 
 | 디렉터리 | 항목 수 | 설명 |
 |---|---:|---|
 | `agents/` | 35 | 위임 가능한 서브에이전트 (planner, reviewers, build-resolvers, devops, translator-docs, deep-researcher, tech-writer 등) |
 | `commands/` | 36 | 슬래시 커맨드 (frontmatter 기반 markdown) |
-| `skills/` | 115 | 도메인 지식·워크플로 정의 (NoSQL / FastAPI / Obsidian 플러그인 / AI / TUI 에이전트 / 문서 생성(PDF·DOCX·XLSX) / 다이어그램(drawio — archify 는 skills CLI 외부 설치) / 글쓰기 / 소셜 콘텐츠 / 랜딩페이지 디자인 등) |
+| `skills/` | 116 | 도메인 지식·워크플로 정의 (NoSQL / FastAPI / Obsidian 플러그인 / AI / TUI 에이전트 / 문서 생성(PDF·DOCX·XLSX) / 다이어그램(drawio — archify 는 skills CLI 외부 설치) / 글쓰기 / 소셜 콘텐츠 / 랜딩페이지 디자인 / 보안 감사 등) |
 | `rules/` | 27 | common 4개(상시 로드되는 불변 제약) + 언어별 23개(typescript / python / rust / web) — 절차·참고 문서는 `docs/rules-reference/` |
 | `hooks/` | 2 + 28 | 코어 훅 2그룹(기본 설치 — 되돌리기 어려운 행위 차단만) + 옵트인 28그룹 (실행 스크립트 40종) |
 | `mcp-configs/` | — | MCP 서버 설정 샘플 |
 | `scripts/` | — | 훅 핸들러 / 설치 / CI 검증 / 세션 관리 도구 |
-| `tests/` | — | 1491개 테스트 (검증기 + 라이브러리 + 훅 + 통합) |
+| `tests/` | — | 1517개 테스트 (검증기 + 라이브러리 + 훅 + 통합) |
 | `docs/` | — | 장문 가이드(글쓰기 / 보안)와 steering 규칙 |
 
 상세 인덱스는 `docs/COMMAND-REGISTRY.json`에 자동 생성되어 있습니다.
@@ -70,6 +92,7 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 - **AI / 클라우드**: `claude-api`, `aws-bedrock`, `aws-cloud`, `aws-finops`(FinOps Foundation Framework + AWS 비용관리), `realtime-stt-huggingface`, `cost-aware-llm-pipeline`, `ai-regression-testing`
 - **데이터 분석**: `analysis-methodology`(분석 방법론·판단층 — 프레이밍→기법선택→검증→결정), `python-data-analysis`(pandas/polars/duckdb 도구), `duckdb-patterns`
 - **Codex (교차 모델)**: codex 플러그인(openai/codex-plugin-cc, `docs/plugin.md`) — 다른 모델 패밀리의 독립 리뷰·tie-break·대규모 기계적 편집 오프로드. 하네스 자체 스킬은 플러그인과 중복이라 제거.
+- **보안 감사**: `security-audit`(origin: cloudflare/security-audit-skill, MIT) — 코드베이스 전체 감사·변경 1건 diff review·위협 모델 초안. 찾은 결함은 두 번째 에이전트가 검증합니다. 상류를 그대로 벤더링했고 `core` 워크로드입니다. 작성 시점 체크리스트는 `security-review`, `.claude` 설정 스캔은 `security-scan`.
 - **문서 생성**: `pdf`(pypdf·reportlab·weasyprint), `docx`(python-docx·docxtpl), `xlsx`(openpyxl·pandas) — 프로그래밍 방식 PDF/Word/Excel 산출. 슬라이드는 `ppt-authoring`·`frontend-slides`. `core` 워크로드.
 - **글쓰기**: `markdown-writing`, `article-writing`, `brand-voice`, `crosspost`, `frontend-slides`, `tech-blogging`, `creative-writing`, `ppt-authoring`, `tech-writer`(한/영 기술 문서 작성·윤문 오케스트레이터, 5개 전용 에이전트)
 - **소셜 콘텐츠 (LinkedIn 개인 브랜딩)**: 17종, origin: charlie947/social-media-skills. `writing`과 분리된 별도 워크로드이며, 파이프라인 단계별 3그룹으로 나뉩니다 — **`social-voice`**(`voice-builder`, `newsletter-voice`, `profile-optimizer`) → **`social-content`**(`post-writer`, `post-formatter`, `post-scorer`, `hook-generator`, `content-matrix`, `niche-research`, `pinned-comment`, `reels-scripting`, `analytics-dashboard`) → **`social-visual`**(`graphic-designer`, `gemini-carousel`, `gemini-infographic`, `quote-post`, `youtube-thumbnail`). 설치 시 글쓰기 › 소셜 상세 tier(`--writing-social=`)로 골라 담습니다.
@@ -90,7 +113,7 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 
 ## 설치
 
-전제: Node.js >=18, Python 3.12(`.tool-versions` 핀), MCP 를 쓰려면 Docker.
+전제: Node.js >=18, MCP 를 쓰려면 Docker. 스킬이 쓰는 Python 은 uv 가 설치·관리합니다.
 
 설치는 **도메인 축 6개 톱레벨 카테고리**(**개발 / 클라우드·인프라 / AI / 데이터 / 리서치·리포트 / 글쓰기**) 에서 시작합니다. 각 카테고리에서 중분류(sub-옵션: 언어·엔진·영역) 를 다중 선택하고, 자산이 많은 중분류(writing.social)만 상세 3그룹으로 한 단계 더 세분화합니다. 선택한 sub-옵션을 워크로드 키로 변환해, 그 키와 교집합인 자산만 `~/.claude/` 에 파일별 심볼릭 링크로 설치합니다. 저장소에서 수정한 내용은 즉시 반영됩니다.
 
@@ -289,7 +312,7 @@ export BRAVE_API_KEY="BSA_..."   # api.search.brave.com/app/keys
 
 ```bash
 npm run lint                      # ESLint
-npm test                          # CI 검증 + 전체 테스트 슈트(1554개)
+npm test                          # CI 검증 + 전체 테스트 슈트(1517개)
 node tests/run-all.js             # 테스트만 따로 실행
 npm run command-registry:write    # 커맨드 레지스트리 갱신
 npm run command-registry:check    # 동기화 상태만 확인 (CI용)
