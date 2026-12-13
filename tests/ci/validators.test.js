@@ -610,6 +610,25 @@ function runTests() {
     cleanupTestDir(testDir);
   })) passed++; else failed++;
 
+  if (test('vendored upstream skills skip layout checks and --fix-toc', () => {
+    const testDir = createTestDir();
+    const ref = `# Ref\n\n## Alpha\n${Array.from({ length: 120 }, (_, i) => `text ${i}`).join('\n')}\n## Beta\n## Gamma\n`;
+    for (const name of ['security-audit', 'own-skill']) {
+      const skillDir = path.join(testDir, name);
+      fs.mkdirSync(skillDir);
+      fs.writeFileSync(path.join(skillDir, 'SKILL.md'), '# Skill');
+      fs.writeFileSync(path.join(skillDir, 'ref.md'), ref);
+    }
+
+    const result = runSkillsValidator(testDir, ['--fix-toc']);
+    assert.strictEqual(result.code, 0, result.stderr);
+    assert.strictEqual(fs.readFileSync(path.join(testDir, 'security-audit', 'ref.md'), 'utf8'), ref, 'vendored file must stay byte-identical');
+    assert.ok(fs.readFileSync(path.join(testDir, 'own-skill', 'ref.md'), 'utf8').includes('## Contents'), 'own skill must still be fixed');
+    assert.ok(!result.stderr.includes('security-audit/'), `vendored skill must not be reported; stderr: ${result.stderr}`);
+    assert.ok(result.stderr.includes('own-skill/ref.md - not linked from SKILL.md'), `own skill must still be reported; stderr: ${result.stderr}`);
+    cleanupTestDir(testDir);
+  })) passed++; else failed++;
+
   if (test('warns on literal block-scalar description (|-)', () => {
     const testDir = createTestDir();
     const skillDir = path.join(testDir, 'block-desc-skill');

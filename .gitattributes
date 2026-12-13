@@ -1,0 +1,2 @@
+# skills/security-audit 의 스크립트는 마크다운을 줄 단위로 파싱한다 — Windows 체크아웃에서도 LF 를 유지한다(상류 .gitattributes 와 같은 규칙).
+skills/security-audit/** text=auto eol=lf

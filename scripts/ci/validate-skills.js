@@ -16,6 +16,7 @@
  *      - references are one level deep: a file SKILL.md links to must not
  *        be the only route to another file (SKILL.md links them directly)
  *      - every bundled .md (README.md aside) is linked from SKILL.md
+ *      Vendored upstream skills (VENDORED_SKILLS) skip check 5 and --fix-toc.
  *
  * `--fix-toc` inserts a heading-derived "## Contents" block into every
  * file that check 5 flags for a missing table of contents.
@@ -44,6 +45,9 @@ const TOC_THRESHOLD = 100;
 // TOC 를 찾는 범위 — 제목·소개 문단 뒤에 와도 잡히도록 머리 40줄을 본다.
 const TOC_SCAN_LINES = 40;
 const SKIP_DIRS = new Set(['node_modules', '__pycache__']);
+// 상류를 그대로 벤더링한 스킬 — 상류 스크립트가 이 마크다운을 줄 단위로 파싱해 프롬프트 패킷을
+// 만들므로 목차를 넣거나 링크를 옮기면 동작이 바뀐다. 구조·frontmatter 검사는 그대로 적용한다.
+const VENDORED_SKILLS = new Set(['security-audit']);
 // `${CLAUDE_SKILL_DIR}/x.md`, `[x](x.md)`, `` `x.md` `` 형태의 상대 경로 참조.
 const MD_REF = /(?:\]\(|[`\s(}]|^)((?:\.\/)?[\w./-]+\.md)(?=[)#`\s,.:;]|$)/gm;
 
@@ -253,7 +257,7 @@ function validateSkillDir(dir, skillsDir, reportFrontmatterFinding) {
     return { fatal: true };
   }
 
-  checkLayout(dir, skillsDir, content, reportFrontmatterFinding);
+  if (!VENDORED_SKILLS.has(dir)) checkLayout(dir, skillsDir, content, reportFrontmatterFinding);
 
   const fm = extractFrontmatter(content);
   if (fm.present) {

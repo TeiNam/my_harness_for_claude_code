@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-11
 
+- chore(changelog): 스쿼시 머지 #83 누락분 정정 (#84) (aaba594)
 - feat(skills): readme-rule 에 상단 구성(한 문장 설명·데모·Quick Start) 추가 (v0.27.0) (#83) (fa1f4bc)
 
 ## 2026-12-07
