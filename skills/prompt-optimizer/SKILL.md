@@ -118,9 +118,9 @@ Map intent + scope + tech stack (from Phase 0) to specific harness components.
 | New Feature | /plan, /feature-dev, /code-review, /quality-gate | superpowers:test-driven-development, superpowers:verification-before-completion | planner, tdd-guide, code-reviewer |
 | Bug Fix | /build-fix, /quality-gate | superpowers:systematic-debugging, superpowers:test-driven-development | tdd-guide, build-error-resolver |
 | Refactor | /refactor-clean, /code-review, /quality-gate | superpowers:verification-before-completion | refactor-cleaner, code-reviewer |
-| Research | /plan | search-first, iterative-retrieval, deep-research | deep-researcher |
+| Research | /plan | deep-research, documentation-lookup | deep-researcher |
 | Testing | /test-coverage | superpowers:test-driven-development, e2e-testing | tdd-guide, e2e-runner |
-| Review | /code-review, /cross-review | security-review | code-reviewer, security-reviewer |
+| Review | /code-review, /cross-review | security-audit | code-reviewer, security-reviewer |
 | Documentation | /update-docs, /update-codemaps | tech-writer, readme-rule | doc-updater |
 | Infrastructure | /plan, /quality-gate | docker-patterns, deployment-patterns, aws-cloud | devops, architect |
 | Design (MEDIUM-HIGH) | /plan | — | planner, architect |
@@ -130,18 +130,18 @@ Map intent + scope + tech stack (from Phase 0) to specific harness components.
 
 | Tech Stack | Skills to Add | Agent / Command |
 |------------|--------------|-------|
-| Python / FastAPI | python-patterns, python-testing, fastapi-patterns, fastapi-backend-best-practices | python-reviewer, fastapi-reviewer (/python-review, /fastapi-review) |
+| Python / FastAPI | python-patterns, python-testing, fastapi-backend-best-practices | python-reviewer, fastapi-reviewer (/python-review, /fastapi-review) |
 | Python data | python-data-analysis, duckdb-patterns, analysis-methodology | python-reviewer |
 | Rust | rust-patterns, rust-testing | rust-reviewer, rust-build-resolver (/rust-review, /rust-build, /rust-test) |
-| TypeScript / React / Vite | frontend-patterns, vite-patterns, coding-standards | typescript-reviewer |
+| TypeScript / React / Vite | frontend-patterns, vite-patterns | typescript-reviewer |
 | Obsidian plugin | obsidian-plugin-develop, frontend-patterns | typescript-reviewer |
-| Node.js backend | backend-patterns, api-design, coding-standards | typescript-reviewer |
+| Node.js backend | prisma-patterns, redis-patterns | typescript-reviewer |
 | RDBMS / MongoDB / DynamoDB | easy-rdbms plugin skills (rdbms-modeling, postgres-guideline, mysql-guideline), mongodb-guideline, dynamodb-guideline | easy-rdbms:rdbms-reviewer |
 | AWS / Bedrock | aws-cloud, aws-bedrock, aws-finops | devops |
 | Android | android-development (claude-android-skill) | code-reviewer |
-| Other / Unlisted | coding-standards (universal) | code-reviewer |
+| Other / Unlisted | (none — rules/common/coding-style applies) | code-reviewer |
 
-The harness has no Go, Java, Kotlin, Swift, Perl, or C++ skills. For those stacks, recommend `coding-standards` plus `code-reviewer`; do not name skills that are not installed.
+The harness has no Go, Java, Kotlin, Swift, Perl, or C++ skills. For those stacks, recommend `code-reviewer`; do not name skills that are not installed.
 
 ### Phase 4: Missing Context Detection
 
@@ -186,7 +186,7 @@ For MEDIUM+ tasks, always start with /plan. For EPIC tasks, start with /plan-prd
 **Multi-prompt splitting** (for HIGH/EPIC scope):
 
 For tasks that exceed a single session, split into sequential prompts:
-- Prompt 1: Research + Plan (use search-first skill, then /plan)
+- Prompt 1: Research + Plan (check existing libraries and docs, then /plan)
 - Prompt 2-N: Implement one phase per prompt (each ends with /quality-gate)
 - Final Prompt: Integration test + /code-review across all phases
 - Use /save-session and /resume-session to preserve context between sessions
@@ -242,7 +242,7 @@ A compact version for experienced harness users. Vary by intent type:
 | New Feature | `/plan [feature]. Implement test-first (superpowers:test-driven-development). /code-review. /quality-gate.` |
 | Bug Fix | `Write a failing test for [bug] (superpowers:systematic-debugging). Fix to green. /quality-gate.` |
 | Refactor | `/refactor-clean [scope]. /code-review. /quality-gate.` |
-| Research | `Use search-first skill for [topic]. /plan based on findings.` |
+| Research | `Check existing libraries and docs for [topic]. /plan based on findings.` |
 | Testing | `/test-coverage [module]. Use the e2e-runner agent for critical flows.` |
 | Review | `/code-review. Then use security-reviewer agent.` |
 | Docs | `/update-docs. /update-codemaps.` |
@@ -347,7 +347,7 @@ Workflow:
 Do not:
 - Modify existing endpoints
 - Change the database schema (use existing user table)
-- Add new dependencies without checking existing ones first (use search-first skill)
+- Add new dependencies without checking existing ones first
 ```
 
 ### Example 3: EPIC Project
@@ -388,6 +388,5 @@ Recommended: Opus 5.5 for planning, Sonnet 5.5 for phase execution.
 
 | Component | When to Reference |
 |-----------|------------------|
-| `search-first` | Research phase in optimized prompts |
 | `/plan-prd` + `/plan` | EPIC-scope optimized prompts |
 | `cost-aware-llm-pipeline` | Token optimization recommendations |

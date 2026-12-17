@@ -234,5 +234,4 @@ The tour should feel like a path, not an inventory.
 ## Related Skills
 
 - `codebase-onboarding`
-- `coding-standards`
 - official upstream format: `microsoft/codetour`

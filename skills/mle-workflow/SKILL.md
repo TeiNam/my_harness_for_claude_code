@@ -32,7 +32,7 @@ Use only the lanes that fit the system in front of you. This skill is useful for
 - `pytorch-patterns` for deep learning models, data loaders, device handling, and training loops
 - `ai-regression-testing` and `quality-gate` for promotion gates and agent-assisted regression checks
 - `clickhouse-io` for data storage and analytics surfaces
-- `deployment-patterns`, `docker-patterns`, and `security-review` for serving, secrets, containers, and production hardening
+- `deployment-patterns`, `docker-patterns`, and `security-audit` for serving, secrets, containers, and production hardening
 
 ## Reuse the SWE Surface
 
@@ -51,16 +51,16 @@ The recommended `minimal --with capability:machine-learning` install keeps the c
 | `quality-gate` / `test-coverage` | Require automated evidence for transforms, metrics, inference contracts, promotion gates, and rollback behavior |
 | `superpowers:verification-before-completion` | Turn offline metrics, slice checks, latency budgets, and rollback drills into repeatable gates |
 | `ai-regression-testing` | Preserve every production bug as a regression: missing feature, stale label, bad artifact, schema drift, or serving mismatch |
-| `api-design` / `backend-patterns` | Design prediction APIs, batch jobs, idempotent retraining endpoints, and response envelopes |
+| `fastapi-backend-best-practices` | Design prediction APIs, batch jobs, idempotent retraining endpoints, and response envelopes |
 | `clickhouse-io` | Version labels, feature snapshots, prediction logs, experiment metrics, and drift analytics |
 | `deployment-patterns` / `docker-patterns` | Package reproducible training and serving images with health checks, resource limits, and rollback |
 | `canary-watch` / `dashboard-builder` | Make rollout health visible with model-version, slice, drift, latency, cost, and delayed-label dashboards |
-| `security-review` / `security-scan` | Check model artifacts, notebooks, prompts, datasets, and logs for secrets, PII, unsafe deserialization, and supply-chain risk |
+| `security-audit` / `security-scan` | Check model artifacts, notebooks, prompts, datasets, and logs for secrets, PII, unsafe deserialization, and supply-chain risk |
 | `e2e-testing` / `browser-qa` / `accessibility` | Test critical product flows that consume predictions, including explainability and fallback UI states |
-| `benchmark` / `performance-optimizer` | Measure throughput, p95 latency, memory, GPU utilization, and cost per prediction or retrain |
+| `performance-optimizer` (agent) | Measure throughput, p95 latency, memory, GPU utilization, and cost per prediction or retrain |
 | `cost-aware-llm-pipeline` | Route LLM/embedding workloads by quality, latency, and budget instead of defaulting to the largest model |
-| `documentation-lookup` / `search-first` | Verify current library behavior for model serving, feature stores, vector DBs, and eval tooling before coding |
-| `git-workflow` / `github-ops` / `opensource-pipeline` | Package MLE changes for review with crisp scope, generated artifacts excluded, and reproducible test evidence |
+| `documentation-lookup` | Verify current library behavior for model serving, feature stores, vector DBs, and eval tooling before coding |
+| `rules/common/git-workflow` | Package MLE changes for review with crisp scope, generated artifacts excluded, and reproducible test evidence |
 | `dmux-workflows` | Split long ML work into parallel tracks: data contract, eval harness, serving path, monitoring, and docs |
 
 ## Ten MLE Task Simulations
@@ -75,8 +75,8 @@ Use these simulations as coverage checks when planning or reviewing MLE work. A 
 | MLE-04 | Generate features from hypotheses about what separates outcomes | `python-patterns`, `pytorch-patterns`, `docker-patterns`, `deployment-patterns` | Feature plan and transform module covering signal source, missing values, outliers, correlations, leakage checks, and train/serve equivalence | feature pipeline, leakage, training, artifacts |
 | MLE-05 | Tune thresholds, configs, and model complexity under tradeoffs | `ai-regression-testing`, `quality-gate`, `test-coverage` | Threshold/config report comparing precision, recall, F1, AUC, calibration, group slices, latency, cost, complexity, and acceptable error classes | evaluation, threshold, promotion, regression |
 | MLE-06 | Run error analysis and turn mistakes into the next experiment | `ai-regression-testing`, `mle-reviewer`, `code-reviewer` (errors lens) | Error cluster report for false positives, false negatives, ambiguous labels, stale features, missing signals, and bug traces with lessons captured | error analysis, bug trace, iteration, regression |
-| MLE-07 | Package a model artifact for batch or online inference | `api-design`, `backend-patterns`, `security-review`, `security-scan` | Versioned artifact bundle with preprocessing, config, dependency constraints, schema validation, safe loading, and PII-safe logs | artifact, security, inference contract |
-| MLE-08 | Ship online serving or batch scoring with feedback capture | `api-design`, `backend-patterns`, `e2e-testing`, `browser-qa`, `accessibility` | Prediction endpoint or batch job with response envelope, timeout, batching, fallback, model version, confidence, feedback logging, and product-flow tests | serving, batch inference, fallback, user workflow |
+| MLE-07 | Package a model artifact for batch or online inference | `fastapi-backend-best-practices`, `security-audit`, `security-scan` | Versioned artifact bundle with preprocessing, config, dependency constraints, schema validation, safe loading, and PII-safe logs | artifact, security, inference contract |
+| MLE-08 | Ship online serving or batch scoring with feedback capture | `fastapi-backend-best-practices`, `e2e-testing`, `browser-qa` | Prediction endpoint or batch job with response envelope, timeout, batching, fallback, model version, confidence, feedback logging, and product-flow tests | serving, batch inference, fallback, user workflow |
 | MLE-09 | Roll out a model with shadow traffic, canary, A/B test, or rollback | `canary-watch`, `dashboard-builder`, `superpowers:verification-before-completion`, `performance-optimizer` | Rollout plan naming traffic split, dashboards, p95 latency, cost, quality guardrails, rollback artifact, and rollback trigger | deployment, canary, rollback |
 | MLE-10 | Operate, debug, and refresh a production model after launch | `code-reviewer` (errors lens), `dashboard-builder`, `mle-reviewer`, `doc-updater`, `github-ops` | Observation ledger and refresh plan with drift checks, delayed-label health, alert owners, runbook updates, retrain criteria, and PR evidence | monitoring, incident response, retraining |
 

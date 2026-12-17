@@ -51,7 +51,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 
 ## High-value Skills for Owner's Workloads
 
-`skills/` 116종 — 전부 실제 내용이 채워져 있고 placeholder 는 없다. 설치된 스킬은 `description` 이 매 세션 로드되므로 여기서 다시 나열하지 않는다. 워크로드별 카탈로그·출처(origin)·중복 판정 이력은 **`docs/harness-assets.md`**.
+`skills/` 90종 — 전부 실제 내용이 채워져 있고 placeholder 는 없다. 설치된 스킬은 `description` 이 매 세션 로드되므로 여기서 다시 나열하지 않는다. 워크로드별 카탈로그·출처(origin)·중복 판정 이력은 **`docs/harness-assets.md`**.
 
 새 스킬을 추가할 때 확인할 것 세 가지: ① 동반 플러그인(`docs/plugin.md`)과 겹치지 않는지 — 겹쳐서 제거된 전례가 있다(`tdd-workflow`·`verification-loop`·`codex-cli`·`design-system`) ② 기존 스킬의 부분집합이 아닌지(`seo` 가 `seo-geo-aeo` 에 흡수된 전례). ③ 레이아웃 — 100줄 넘는 참고 파일엔 목차, SKILL.md ≤500줄, 모든 파일은 SKILL.md 에서 직접 링크(1단계). `node scripts/ci/validate-skills.js` 가 경고하고 `--fix-toc` 가 목차를 넣는다. 나머지 규칙(자유도·체크리스트·검사 루프·설치 명시)은 `/learn` 의 Skill Layout Rules. 행동이 바뀌는지는 `npm run eval:skills`(유료, `evals/skills/` 케이스를 스킬 있음/없음 두 군으로 실행, 리포트는 로컬 전용)로 모델별로 잰다 — 2026-11 실측에서 Haiku 4.5·5.5 의 실패는 전부 스킬 미호출이었고, Haiku 5.5 는 기본 판단은 강하지만 스킬을 스스로 잘 부르지 않아 위험 작업 스킬은 description 맨 앞에 트리거를 둔다.
 
@@ -70,7 +70,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 
 ## Hooks
 
-**훅은 "되돌리기 어려운 행위 차단"만 담당한다.** 모델이 좋아질수록 훅을 늘리면 답변 품질이 *내려간다* — 스스로 판단해서 하려던 일을 매번 끼어들어 되돌리기 때문이다. 그래서 훅 수는 늘릴 대상이 아니라 줄일 대상이고, `Edit`·`Write`·`Stop` 에 붙는 코어 훅은 **0개**다. 품질·관찰·거버넌스는 커맨드(`/quality-gate`, `/code-review`, `/cost-report`)로 사람이 부를 때 돈다.
+**훅은 "되돌리기 어려운 행위 차단"만 담당한다.** 모델이 좋아질수록 훅을 늘리면 답변 품질이 *내려간다* — 스스로 판단해서 하려던 일을 매번 끼어들어 되돌리기 때문이다. 그래서 훅 수는 늘릴 대상이 아니라 줄일 대상이고, `Edit`·`Write`·`Stop` 에 붙는 코어 훅은 **0개**다. 품질·관찰·거버넌스는 커맨드(`/quality-gate`, `/code-review`)로 사람이 부를 때 돈다.
 
 코어에 넣을지는 두 질문으로 판정한다: **① 산출물에 독자가 있는가 ② 커맨드·rule·스킬로 커버되지 않는가.** 둘을 못 넘기면 옵트인으로 내린다.
 
@@ -85,7 +85,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 
 ## Orca Integration
 
-이 하네스는 **Orca 안에서 돌아간다.** Orca 는 자체 훅을 `settings.json` 의 12개 이벤트에 심고(Orca 밖에서는 no-op) 자체 스킬 5종을 링크한다. **겹치는 기능은 한쪽만 쓴다** — 워크트리 격리·핸드오프 = `orca-cli`, statusLine = claude-dashboard, 세션 재개 = 네이티브 `/resume`, **브라우저 컨트롤 = Orca 임베디드 브라우저**(`orca tab`·`goto`·`snapshot`·`click`·`eval`·`screenshot` + 세션 프로필) **→ 실패하면 Playwright**. playwright MCP 를 상시 등록하지는 않는다 — 폴백은 `npx playwright` 스크립트로 시작하고, 잦아지면 그때 등록한다. Claude for Chrome·`chrome-cli` 는 경로에서 제외한다(조작 층이 없거나 Orca 와 중복). E2E 러너·영상 녹화(`ui-demo`)·HTML→PDF(`pdf`)는 원래부터 Playwright 몫이다.
+이 하네스는 **Orca 안에서 돌아간다.** Orca 는 자체 훅을 `settings.json` 의 12개 이벤트에 심고(Orca 밖에서는 no-op) 자체 스킬 5종을 링크한다. **겹치는 기능은 한쪽만 쓴다** — 워크트리 격리·핸드오프 = `orca-cli`, statusLine = claude-dashboard, 세션 재개 = 네이티브 `/resume`, **브라우저 컨트롤 = `ego-browser` 1순위**(사용자 로그인 세션을 그대로 쓰는 Chromium, 2026-12-17 결정 — 작업 전 `ego-browser skill` 로 사용법을 받는다) **→ Orca 임베디드 브라우저**(`orca tab`·`goto`·`snapshot`·`click`·`eval`·`screenshot` + 세션 프로필) **→ 실패하면 Playwright**. playwright MCP 를 상시 등록하지는 않는다 — 폴백은 `npx playwright` 스크립트로 시작하고, 잦아지면 그때 등록한다. Claude for Chrome·`chrome-cli` 는 경로에서 제외한다(조작 층이 없거나 Orca 와 중복). E2E 러너·영상 녹화(`ui-demo`)·HTML→PDF(`pdf`)는 원래부터 Playwright 몫이다.
 
 ### 워크트리 간 오케스트레이션은 Orca 전담 — 세션 내 지휘는 Fable 5.2
 
@@ -95,14 +95,14 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 
 ### 서브에이전트는 적극 위임 — 이 문단이 상시 승인이다
 
-**일에 형태가 있으면 위임이 기본이다.** 예전의 "서브에이전트는 예외이지 반사가 아니다" 규칙은 2026-08-30 폐기했다 — cold 에이전트가 하네스 맥락 없이(스킬도 rubric 도 없이) 돌던 시절엔 인라인이 실제로 더 나았지만, 지금은 CLAUDE.md·`rules/` 가 모든 서브에이전트에 자동 상속되고 35종 중 33종이 rubric 을 preload 한다. **인라인은 한 번의 도구 호출로 끝나는 일에만 남는다.**
+**일에 형태가 있으면 위임이 기본이다.** 예전의 "서브에이전트는 예외이지 반사가 아니다" 규칙은 2026-08-30 폐기했다 — cold 에이전트가 하네스 맥락 없이(스킬도 rubric 도 없이) 돌던 시절엔 인라인이 실제로 더 나았지만, 지금은 CLAUDE.md·`rules/` 가 모든 서브에이전트에 자동 상속되고 35종 중 28종이 rubric 을 preload 한다. **인라인은 한 번의 도구 호출로 끝나는 일에만 남는다.**
 
 Opus 5 계열 기본 프롬프트에는 "사용자가 요청하지 않으면 Agent 툴을 부르지 말라"가 들어 있다(모델 프롬프트 번들 소속이라 설정으로 못 끈다). **이 문단이 그 요청이다** — 1회 호출은 오케스트레이션이 아니라 그냥 도구 호출이므로 따로 묻지 않는다.
 
 | 필요한 것 | 수단 |
 |---|---|
 | 지금 컨텍스트가 그대로 필요한 곁가지(조사·초안·교차검증) | **`fork`** — `Agent(subagent_type:"fork")` 또는 `/subtask`. 시스템 프롬프트·툴·모델·히스토리를 상속하고 프롬프트 캐시를 공유해 cold 보다 싸다. 단 fork 는 fork 를 못 만든다(1단) |
-| rubric 이 이미 정해진 역할(리뷰·감사·번역) | `agents/` 의 cold 에이전트 — 모델 티어를 내리고 툴을 좁힐 수 있다. rubric 스킬은 `skills:` frontmatter 로 preload 되어 있고(33/35), 판단 깊이는 `effort:` 로 박아뒀다 |
+| rubric 이 이미 정해진 역할(리뷰·감사·번역) | `agents/` 의 cold 에이전트 — 모델 티어를 내리고 툴을 좁힐 수 있다. rubric 스킬은 `skills:` frontmatter 로 preload 되어 있고(28/35), 판단 깊이는 `effort:` 로 박아뒀다 |
 | 워크트리 격리·소유권 이전 | Orca (`orca-cli`) |
 | 추론 깊이 | 팬아웃이 아니라 effort 를 올린다(`/effort`) |
 

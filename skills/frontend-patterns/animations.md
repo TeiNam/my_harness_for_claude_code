@@ -240,5 +240,5 @@ framer-motion's `x`, `y`, `scale`, `rotate`, `opacity` props all use transform u
 
 ## Related
 
-- `motion-foundations`, `motion-patterns` — design-direction skills with motion specifics
+- emil 플러그인(`emil:animate`, `emil:choreograph`, `emil:animation-performance`) — motion decisions and performance
 - [accessibility.md](accessibility.md) — `prefers-reduced-motion`, focus during transitions

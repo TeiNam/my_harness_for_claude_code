@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "totalCommands": 36,
+  "totalCommands": 35,
   "commands": [
     {
       "command": "aside",
@@ -46,15 +46,6 @@
       "allAgents": [],
       "skills": [],
       "path": "commands/code-review.md"
-    },
-    {
-      "command": "cost-report",
-      "description": "Generate a local Claude Code cost report from a cost-tracker SQLite database.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/cost-report.md"
     },
     {
       "command": "cross-review",
@@ -370,7 +361,7 @@
       "planning": 1,
       "refactoring": 1,
       "review": 4,
-      "testing": 25
+      "testing": 24
     },
     "topAgents": [
       {

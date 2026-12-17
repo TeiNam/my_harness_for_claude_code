@@ -41,8 +41,8 @@ No drift — global install matches the repo selection.
 | 디렉터리 | 항목 수 | 설명 |
 |---|---:|---|
 | `agents/` | 35 | 위임 가능한 서브에이전트 (planner, reviewers, build-resolvers, devops, translator-docs, deep-researcher, tech-writer 등) |
-| `commands/` | 36 | 슬래시 커맨드 (frontmatter 기반 markdown) |
-| `skills/` | 116 | 도메인 지식·워크플로 정의 (NoSQL / FastAPI / Obsidian 플러그인 / AI / TUI 에이전트 / 문서 생성(PDF·DOCX·XLSX) / 다이어그램(drawio — archify 는 skills CLI 외부 설치) / 글쓰기 / 소셜 콘텐츠 / 랜딩페이지 디자인 / 보안 감사 등) |
+| `commands/` | 35 | 슬래시 커맨드 (frontmatter 기반 markdown) |
+| `skills/` | 90 | 도메인 지식·워크플로 정의 (NoSQL / FastAPI / Obsidian 플러그인 / AI / TUI 에이전트 / 문서 생성(PDF·DOCX·XLSX) / 다이어그램(drawio — archify 는 skills CLI 외부 설치) / 글쓰기 / 소셜 콘텐츠 / 랜딩페이지 디자인 / 보안 감사 등) |
 | `rules/` | 27 | common 4개(상시 로드되는 불변 제약) + 언어별 23개(typescript / python / rust / web) — 절차·참고 문서는 `docs/rules-reference/` |
 | `hooks/` | 2 + 28 | 코어 훅 2그룹(기본 설치 — 되돌리기 어려운 행위 차단만) + 옵트인 28그룹 (실행 스크립트 40종) |
 | `mcp-configs/` | — | MCP 서버 설정 샘플 |
@@ -87,14 +87,14 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 - **DB (NoSQL)**: `mongodb-guideline`, `dynamodb-guideline` — 스키마 / 인덱스 / 샤딩 / 커넥션
 - **백엔드**: `fastapi-backend-best-practices`(7개 하위 영역), `python-patterns`, `rust-patterns`
 - **프론트엔드**: `obsidian-plugin-develop`(자동 리뷰 규칙 + 선언형 설정(1.13+) + i18n + 릴리스·커뮤니티 디렉터리 체크리스트), `vite-patterns`, `frontend-patterns`, `frontend-design`(anthropics/skills — 심미적 방향성·타이포그래피)
-- **랜딩페이지 디자인 (Supanova)**: `taste-skill`, `redesign-skill`, `soft-skill`, `output-skill` — 한글 우선 Standalone HTML + Tailwind CDN 랜딩페이지 생성/리디자인 엔진(origin: supanova-design-skill-main, based on Leonxlnx/taste-skill). `frontend` 워크로드.
+- **랜딩페이지 디자인 (Supanova)**: `taste-skill`, `redesign-skill`, `soft-skill` — 한글 우선 Standalone HTML + Tailwind CDN 랜딩페이지 생성/리디자인 엔진(origin: supanova-design-skill-main, based on Leonxlnx/taste-skill). `frontend` 워크로드.
 - **SEO/GEO/AEO**: `seo-geo-aeo`(origin: SNLabat/SEO-GEO-AEO-Skill) — SEO·생성형 검색엔진(GEO)·답변엔진(AEO) 3축 웹사이트 감사, Word/PDF 리포트. 기존 `seo` 스킬과 별개, `frontend` 워크로드.
 - **AI / 클라우드**: `claude-api`, `aws-bedrock`, `aws-cloud`, `aws-finops`(FinOps Foundation Framework + AWS 비용관리), `realtime-stt-huggingface`, `cost-aware-llm-pipeline`, `ai-regression-testing`
 - **데이터 분석**: `analysis-methodology`(분석 방법론·판단층 — 프레이밍→기법선택→검증→결정), `python-data-analysis`(pandas/polars/duckdb 도구), `duckdb-patterns`
 - **Codex (교차 모델)**: codex 플러그인(openai/codex-plugin-cc, `docs/plugin.md`) — 다른 모델 패밀리의 독립 리뷰·tie-break·대규모 기계적 편집 오프로드. 하네스 자체 스킬은 플러그인과 중복이라 제거.
-- **보안 감사**: `security-audit`(origin: cloudflare/security-audit-skill, MIT) — 코드베이스 전체 감사·변경 1건 diff review·위협 모델 초안. 찾은 결함은 두 번째 에이전트가 검증합니다. 상류를 그대로 벤더링했고 `core` 워크로드입니다. 작성 시점 체크리스트는 `security-review`, `.claude` 설정 스캔은 `security-scan`.
+- **보안 감사**: `security-audit`(origin: cloudflare/security-audit-skill, MIT) — 코드베이스 전체 감사·변경 1건 diff review·위협 모델 초안. 찾은 결함은 두 번째 에이전트가 검증합니다. 상류를 그대로 벤더링했고 `core` 워크로드입니다. `security-reviewer` 에이전트가 이 스킬을 preload 하고, `.claude` 설정 스캔은 `security-scan`.
 - **문서 생성**: `pdf`(pypdf·reportlab·weasyprint), `docx`(python-docx·docxtpl), `xlsx`(openpyxl·pandas) — 프로그래밍 방식 PDF/Word/Excel 산출. 슬라이드는 `ppt-authoring`·`frontend-slides`. `core` 워크로드.
-- **글쓰기**: `markdown-writing`, `article-writing`, `brand-voice`, `crosspost`, `frontend-slides`, `tech-blogging`, `creative-writing`, `ppt-authoring`, `tech-writer`(한/영 기술 문서 작성·윤문 오케스트레이터, 5개 전용 에이전트)
+- **글쓰기**: `article-writing`, `brand-voice`, `crosspost`, `frontend-slides`, `tech-blogging`, `creative-writing`, `ppt-authoring`, `tech-writer`(한/영 기술 문서 작성·윤문 오케스트레이터, 5개 전용 에이전트)
 - **소셜 콘텐츠 (LinkedIn 개인 브랜딩)**: 17종, origin: charlie947/social-media-skills. `writing`과 분리된 별도 워크로드이며, 파이프라인 단계별 3그룹으로 나뉩니다 — **`social-voice`**(`voice-builder`, `newsletter-voice`, `profile-optimizer`) → **`social-content`**(`post-writer`, `post-formatter`, `post-scorer`, `hook-generator`, `content-matrix`, `niche-research`, `pinned-comment`, `reels-scripting`, `analytics-dashboard`) → **`social-visual`**(`graphic-designer`, `gemini-carousel`, `gemini-infographic`, `quote-post`, `youtube-thumbnail`). 설치 시 글쓰기 › 소셜 상세 tier(`--writing-social=`)로 골라 담습니다.
 - **한글 AI 티 제거**: 상류 공식 플러그인 `humanize-korean@im-not-ai`(epoko77-ai/im-not-ai) 로 이관(2026-09-25) — 10대 카테고리 84패턴 탐지·윤문, route_hint 3경로. 설치는 아래 동반 플러그인 표.
 
@@ -213,7 +213,7 @@ Windows 10+ + Developer Mode 또는 관리자 권한이 필요합니다 (심볼�
 | `ponytail` | DietrichGebert/ponytail | ~676 tok | 최소주의 코딩 모드 |
 | `codex` | openai/codex-plugin-cc | ~327 tok | 교차 모델 세컨드 오피니언 — 하네스 자체 `codex-cli` 스킬은 중복이라 제거됨 |
 | `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill | ~720 tok | 디자인 시스템·UI 스타일링 — 하네스 자체 `design-system` 스킬은 중복이라 제거됨 |
-| `claude-dashboard` | uppinote20/claude-dashboard | ~89 tok | **statusLine 담당** — 하네스 `harness-statusline.js`는 등록 대상이 아닌 죽은 경로라 2026-08 제거. 비용 DB(`cost-tracking`)는 SQLite 기반이라 별개 유지 |
+| `claude-dashboard` | uppinote20/claude-dashboard | ~89 tok | **statusLine 담당** — 하네스 `harness-statusline.js`는 등록 대상이 아닌 죽은 경로라 2026-08 제거. |
 | `easy-rdbms` | TeiNam/easy-rdbms | ~1,603 tok | MySQL·PostgreSQL·SQLite 모델링·리뷰 — `bcb4bcb` 에서 하네스 밖으로 뺀 RDBMS 자산의 도착지. 8종 중 상시 비용이 가장 커서 RDBMS 작업을 하지 않는 기간에는 빼도 됩니다 |
 | `humanize-korean` | epoko77-ai/im-not-ai | ~988 tok | 한글 AI 티 제거(`/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`) — 2026-09-25 하네스 사본을 걷고 상류 플러그인을 SSOT 로 삼음. 하네스에는 `humanize-web-architect`(lab)만 남음 |
 | `eli5` | anthropics/claude-plugins-community | ~39 tok | 주제를 5살 눈높이 HTML 그림 설명으로(`/eli5 <topic>`) |

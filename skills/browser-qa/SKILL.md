@@ -17,8 +17,12 @@ workloads: [frontend]
 
 ## How It Works
 
-라이브 페이지를 실제 사용자처럼 조작한다. **Orca 안에서는 Orca 임베디드 브라우저를 쓴다**
-(`orca-cli` 스킬) — playwright MCP 는 등록하지 않는다. 매핑은 그대로 대응된다:
+라이브 페이지를 실제 사용자처럼 조작한다. 브라우저는 **`ego-browser` 가 1순위**다 — 작업 전에
+`ego-browser skill` 을 실행해 설치된 버전의 사용법을 받고 그대로 따른다. 사용자의 로그인 세션을
+그대로 쓰므로, 상태를 바꾸는 조작(제출·결제·삭제)은 실행 전에 사용자에게 확인한다.
+
+`ego-browser` 가 없거나 실패하면 **Orca 임베디드 브라우저**(`orca-cli` 스킬)로 넘어간다 —
+playwright MCP 는 등록하지 않는다. Orca CLI 매핑:
 
 | 필요한 동작 | Orca CLI |
 |---|---|

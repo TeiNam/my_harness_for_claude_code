@@ -192,7 +192,7 @@ After planning:
 
 ## Planner Agent
 
-The harness ships a `planner` agent (`model: opus`, `effort: high`, `skills: [search-first]`). **자족적인 입력이면 여기에 위임하는 것이 기본이다** — 계획은 열린 박스 작업이라 티어·effort 를 박아둔 쪽이 인라인보다 유리하고, 탐색 전사(轉寫)가 메인 컨텍스트에 쌓이지 않는다.
+The harness ships a `planner` agent (`model: opus`, `effort: high`, preload 스킬 없음). **자족적인 입력이면 여기에 위임하는 것이 기본이다** — 계획은 열린 박스 작업이라 티어·effort 를 박아둔 쪽이 인라인보다 유리하고, 탐색 전사(轉寫)가 메인 컨텍스트에 쌓이지 않는다.
 
 위임하지 않는 경우는 둘이다: ① 판단에 필요한 맥락이 이 대화에만 있다(→ `/fork-as planner`) ② `planner` 가 이 런타임에 없다. 후자면 "Agent type 'planner' not found" 를 내지 말고 조용히 인라인으로 계속한다.
 

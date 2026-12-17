@@ -403,5 +403,4 @@ Use Pub/Sub for fire-and-forget. Switch to Streams if you need guaranteed delive
 
 ## Related
 
-- Skill: `backend-patterns` — API and service layer patterns
 - Skill: `django-patterns` — Django cache framework integration

@@ -3,7 +3,7 @@ name: architect
 description: Software architecture specialist for system design, scalability, and technical decision-making. Use when planning new features, refactoring large systems, or making architectural decisions.
 tools: ["Read", "Grep", "Glob", "Skill"]
 model: opus
-skills: [architecture-decision-records, hexagonal-architecture]
+skills: [architecture-decision-records]
 effort: high
 workloads: [core]
 ---

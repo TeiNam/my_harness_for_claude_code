@@ -81,7 +81,7 @@ Idiomatic Python patterns for robust, efficient, maintainable applications. Cove
 ## Related Skills
 
 - `python-testing` — pytest, fixtures, parametrize, async testing
-- `fastapi-patterns` / `fastapi-backend-best-practices` — when building APIs
+- `fastapi-backend-best-practices` — when building APIs
 - `python-data-analysis` — pandas/polars/duckdb workflows
 - `mle-workflow`, `pytorch-patterns` — ML pipelines
 
