@@ -5,7 +5,7 @@
 
 설치된 13종(스킬형 11 + LSP 2)의 상시 컨텍스트 비용은 스킬·에이전트 `description` 합계
 약 7.6k tok 이다(LSP 서버 2종은 0 tok). `claude plugin details <name>` 실측 기준(1~12번은
-2026-12-07, 13번은 2026-12-17).
+2026-12-07, 13번은 2026-12-17). 14번 REA 는 플러그인이 아니라 MCP 서버 + 스킬이라 이 집계에서 뺀다.
 
   # 1) superpowers — anthropics 공식 마켓플레이스 (~706 tok)
   claude plugin marketplace add anthropics/claude-plugins-official
@@ -74,6 +74,14 @@
   claude plugin marketplace add vidanov/aws-architecture-diagram-skill
   claude plugin install aws-architecture-diagram@vidanov-skills
 
+  # 14) REA (reverse-engineer-anything) — 바이너리·앱·웹 번들·펌웨어 역공학 MCP 서버 + 스킬
+  #     Claude 플러그인이 아니다(상류 morluto/rea, npm `rea-agents`). setup 이 두 가지를 넣는다:
+  #     MCP 서버 `rea` 를 ~/.claude.json 에 `npx -y rea-agents@<버전> mcp` 로 직접 등록(`mcp__rea__*`,
+  #     하네스 MCP 프록시 밖)하고, 스킬을 ~/.claude/skills/reverse-engineer-anything 에 복사한다.
+  #     9번 rea-games 의 분석 층이다. 2026-12-17 기준 등록 핀 6.8.0, npm 최신 7.2.0.
+  #     갱신은 `npx rea-agents@latest setup` 재실행, 확인은 `rea doctor`.
+  npx rea-agents setup
+
 # ── 플러그인이 아닌 외부 스킬 ──
 #
 #   archify — 아키텍처·워크플로·시퀀스 다이어그램을 standalone HTML 로 (2026-09-25 하네스에서 이관)
@@ -85,10 +93,6 @@
 #   ego-browser — 브라우저 자동화 1순위(2026-12-17 결정, CLAUDE.md Orca Integration). ego 앱이
 #     ~/.claude/skills/ego-browser 를 자기 설치 경로로 심볼릭 링크한다. 사용자의 로그인 세션을 쓰므로
 #     상태를 바꾸는 조작은 실행 전에 확인한다. 갱신은 `ego-browser upgrade`.
-#   REA(reverse-engineer-anything) — 플러그인이 아니라 MCP 서버 + 스킬이다(상류 morluto/rea, npm `rea-agents`).
-#     MCP 는 ~/.claude.json 에 `npx -y rea-agents@<버전> mcp` 로 직접 등록돼 있고(`mcp__rea__*`, 프록시 밖),
-#     스킬은 ~/.claude/skills/reverse-engineer-anything 에 복사돼 있다. rea-games 플러그인이 이 층을 쓴다.
-#     2026-12-17 기준 등록 핀은 6.8.0, npm 최신은 7.2.0 — 올릴 때는 `rea doctor` 로 확인한다.
 #   rust-anything — `npm i -g rust-anything` 후 `rust-anything setup --agent claude` 가 MCP 와 함께 넣는다.
 #   find-skills — vercel-labs/skills 의 skills CLI 가 넣는 스킬 탐색 도우미.
 
