@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-17
 
+- refactor: 겹치는 스킬 26개 정리, 브라우저 1순위 ego-browser (v0.29.0) (#91) (b465ac9)
+- chore(changelog): 스쿼시 머지 #89 누락분 정정 (#90) (2e437e6)
 - docs: aws-architecture-diagram 상시 비용을 설치 후 실측값으로 갱신 (#89) (3875442)
 - chore(changelog): 스쿼시 머지 #87 누락분 정정 (#88) (63e2f04)
 - docs: 동반 플러그인 목록에 aws-architecture-diagram 추가 (#87) (36e153a)
