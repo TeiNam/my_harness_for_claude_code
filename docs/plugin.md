@@ -3,8 +3,9 @@
 하네스 설치 스크립트는 플러그인을 **건드리지 않는다** (`install.sh` 는 agent·command·skill·rule
 심볼릭 링크와 hooks·mcp 프롬프트까지만 담당). 아래 명령은 손으로 실행한다.
 
-설치된 12종(스킬형 10 + LSP 2)의 상시 컨텍스트 비용은 스킬·에이전트 `description` 합계
-약 7.5k tok 이다(LSP 서버 2종은 0 tok). 2026-12-07 `claude plugin details <name>` 실측 기준.
+목록은 13종(스킬형 11 + LSP 2)이다. 1~12번의 상시 컨텍스트 비용은 스킬·에이전트 `description`
+합계 약 7.5k tok 이다(LSP 서버 2종은 0 tok, 2026-12-07 `claude plugin details <name>` 실측).
+13번은 설치 전 description 길이로 잡은 추정치라 설치 후 다시 잰다.
 
   # 1) superpowers — anthropics 공식 마켓플레이스 (~706 tok)
   claude plugin marketplace add anthropics/claude-plugins-official
@@ -63,6 +64,15 @@
 
   # 12) swift-lsp — Swift LSP 서버(SourceKit-LSP) (0 tok, 스킬 없음). 2026-12-07 설치.
   claude plugin install swift-lsp@claude-plugins-official
+
+  # 13) aws-architecture-diagram — AWS 아키텍처를 draw.io XML 로 (검증된 아이콘 270+, 템플릿) (~50 tok, 추정)
+  #     2026-12-17 목록 추가. 상류(vidanov/aws-architecture-diagram-skill, MIT)는 README 에서
+  #     `npx skills add` 를 안내하지만 `.claude-plugin/marketplace.json` 도 있어 플러그인으로 설치한다
+  #     (복사 설치가 아니라 `claude plugin update` 로 갱신된다).
+  #     하네스 `drawio-diagram` 스킬과 트리거("architecture diagram"·"draw.io diagram")가 겹친다.
+  #     AWS 아이콘이 필요하면 이쪽, 일반 다이어그램과 정렬 검사 루프는 drawio-diagram 이다.
+  claude plugin marketplace add vidanov/aws-architecture-diagram-skill
+  claude plugin install aws-architecture-diagram@vidanov-skills
 
 # ── 플러그인이 아닌 외부 스킬 ──
 #
