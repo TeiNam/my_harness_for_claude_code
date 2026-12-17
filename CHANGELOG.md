@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-17
 
+- docs: aws-architecture-diagram 상시 비용을 설치 후 실측값으로 갱신 (#89) (3875442)
+- chore(changelog): 스쿼시 머지 #87 누락분 정정 (#88) (63e2f04)
 - docs: 동반 플러그인 목록에 aws-architecture-diagram 추가 (#87) (36e153a)
 
 ## 2026-12-13
