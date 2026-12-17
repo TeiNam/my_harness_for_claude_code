@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-17
 
+- fix: eslint no-unused-vars 11건 정리 — 미사용 테스트 헬퍼 삭제 (#101) (0d7f5af)
+- chore(changelog): 스쿼시 머지 #99 누락분 정정 (#100) (b9514f4)
 - chore: npm 의존성 최신화 — eslint 10, @types/node 26 (v0.29.1) (#99) (1561a34)
 - chore(changelog): 스쿼시 머지 #97 누락분 정정 (#98) (d6b11b1)
 - docs: plugin.md 에 REA 7.2.0 업그레이드 절차(Ghidra 12.2 네이티브 빌드·npx 핀 복원) 기록 (#97) (d1269f9)
