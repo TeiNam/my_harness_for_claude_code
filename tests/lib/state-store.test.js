@@ -46,59 +46,6 @@ function runNode(scriptPath, args = [], options = {}) {
   });
 }
 
-function createGhShim(binDir) {
-  fs.mkdirSync(binDir, { recursive: true });
-  const shimJs = path.join(binDir, 'gh.js');
-  fs.writeFileSync(shimJs, `
-const mode = process.env.HARNESS_FAKE_GH_MODE || 'open';
-const args = process.argv.slice(2);
-function write(payload) {
-  process.stdout.write(JSON.stringify(payload));
-}
-if (args[0] === 'pr' && args[1] === 'list') {
-  if (mode === 'empty') write([]);
-  else write([
-    {
-      number: 3,
-      title: 'Conflicting queue cleanup',
-      author: { login: 'contributor-a' },
-      url: 'https://github.com/affaan-m/everything-claude-code/pull/3',
-      updatedAt: '2026-05-11T10:00:00Z',
-      mergeStateStatus: 'DIRTY',
-      isDraft: false,
-      headRefName: 'fix/conflict'
-    },
-    {
-      number: 4,
-      title: 'Clean docs update',
-      author: { login: 'contributor-b' },
-      url: 'https://github.com/affaan-m/everything-claude-code/pull/4',
-      updatedAt: '2026-05-11T11:00:00Z',
-      mergeStateStatus: 'CLEAN',
-      isDraft: false,
-      headRefName: 'docs/clean'
-    }
-  ]);
-} else if (args[0] === 'issue' && args[1] === 'list') {
-  if (mode === 'empty') write([]);
-  else write([
-    {
-      number: 9,
-      title: 'Track release blocker',
-      author: { login: 'reporter' },
-      url: 'https://github.com/affaan-m/everything-claude-code/issues/9',
-      updatedAt: '2026-05-11T12:00:00Z',
-      labels: [{ name: 'release' }]
-    }
-  ]);
-} else {
-  process.stderr.write('unexpected gh args: ' + args.join(' '));
-  process.exit(2);
-}
-`, 'utf8');
-  return shimJs;
-}
-
 function parseJson(stdout) {
   return JSON.parse(stdout.trim());
 }
