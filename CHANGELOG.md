@@ -2,8 +2,13 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-17
+
+- docs: 동반 플러그인 목록에 aws-architecture-diagram 추가 (#87) (36e153a)
+
 ## 2026-12-13
 
+- chore(changelog): 스쿼시 머지 #85 누락분 정정 (#86) (b8cd9ab)
 - feat(skills): Cloudflare security-audit 스킬 벤더링 (v0.28.0) (#85) (b604306)
 
 ## 2026-12-11
