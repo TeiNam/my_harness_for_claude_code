@@ -8,70 +8,7 @@ const assert = require('assert');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
-const { execFileSync, spawn, spawnSync } = require('child_process');
-
-const SKIP_BASH = process.platform === 'win32';
-
-function toBashPath(filePath) {
-  if (process.platform !== 'win32') {
-    return filePath;
-  }
-
-  return String(filePath)
-    .replace(/^([A-Za-z]):/, (_, driveLetter) => `/${driveLetter.toLowerCase()}`)
-    .replace(/\\/g, '/');
-}
-
-function fromBashPath(filePath) {
-  if (process.platform !== 'win32') {
-    return filePath;
-  }
-
-  const rawPath = String(filePath || '');
-  if (!rawPath) {
-    return rawPath;
-  }
-
-  try {
-    return execFileSync('bash', ['-lc', 'cygpath -w -- "$1"', 'bash', rawPath], { stdio: ['ignore', 'pipe', 'ignore'] })
-      .toString()
-      .trim();
-  } catch {
-    // Fall back to common Git Bash path shapes when cygpath is unavailable.
-  }
-
-  const match = rawPath.match(/^\/(?:cygdrive\/)?([A-Za-z])\/(.*)$/) || rawPath.match(/^\/\/([A-Za-z])\/(.*)$/);
-  if (match) {
-    return `${match[1].toUpperCase()}:\\${match[2].replace(/\//g, '\\')}`;
-  }
-
-  if (/^[A-Za-z]:\//.test(rawPath)) {
-    return rawPath.replace(/\//g, '\\');
-  }
-
-  return rawPath;
-}
-
-function normalizeComparablePath(filePath) {
-  const nativePath = fromBashPath(filePath);
-  if (!nativePath) {
-    return nativePath;
-  }
-
-  let comparablePath;
-  try {
-    comparablePath = fs.realpathSync.native ? fs.realpathSync.native(nativePath) : fs.realpathSync(nativePath);
-  } catch {
-    comparablePath = path.resolve(nativePath);
-  }
-
-  comparablePath = comparablePath.replace(/[\\/]+/g, '/');
-  if (comparablePath.length > 1 && !/^[A-Za-z]:\/$/.test(comparablePath)) {
-    comparablePath = comparablePath.replace(/\/+$/, '');
-  }
-
-  return process.platform === 'win32' ? comparablePath.toLowerCase() : comparablePath;
-}
+const { spawn, spawnSync } = require('child_process');
 
 function sleepMs(ms) {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
@@ -170,29 +107,6 @@ function runScript(scriptPath, input = '', env = {}) {
   });
 }
 
-function runShellScript(scriptPath, args = [], input = '', env = {}, cwd = process.cwd()) {
-  return new Promise((resolve, reject) => {
-    const proc = spawn('bash', [toBashPath(scriptPath), ...args], {
-      cwd,
-      env: { ...process.env, ...env },
-      stdio: ['pipe', 'pipe', 'pipe']
-    });
-
-    let stdout = '';
-    let stderr = '';
-
-    if (input) {
-      proc.stdin.write(input);
-    }
-    proc.stdin.end();
-
-    proc.stdout.on('data', data => (stdout += data));
-    proc.stderr.on('data', data => (stderr += data));
-    proc.on('close', code => resolve({ code, stdout, stderr }));
-    proc.on('error', reject);
-  });
-}
-
 // Create a temporary test directory
 function createTestDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'hooks-test-'));
@@ -213,68 +127,6 @@ function cleanupTestDir(testDir) {
       sleepMs(50 * (attempt + 1));
     }
   }
-}
-
-function createCommandShim(binDir, baseName, logFile) {
-  fs.mkdirSync(binDir, { recursive: true });
-
-  const shimJs = path.join(binDir, `${baseName}-shim.js`);
-  fs.writeFileSync(
-    shimJs,
-    ["const fs = require('fs');", `fs.appendFileSync(${JSON.stringify(logFile)}, JSON.stringify({ bin: ${JSON.stringify(baseName)}, args: process.argv.slice(2), cwd: process.cwd() }) + '\\n');`].join(
-      '\n'
-    )
-  );
-
-  if (process.platform === 'win32') {
-    const shimCmd = path.join(binDir, `${baseName}.cmd`);
-    fs.writeFileSync(shimCmd, `@echo off\r\nnode "${shimJs}" %*\r\n`);
-    return shimCmd;
-  }
-
-  const shimPath = path.join(binDir, baseName);
-  fs.writeFileSync(shimPath, `#!/usr/bin/env node\nrequire(${JSON.stringify(shimJs)});\n`);
-  fs.chmodSync(shimPath, 0o755);
-  return shimPath;
-}
-
-function readCommandLog(logFile) {
-  if (!fs.existsSync(logFile)) return [];
-  return fs
-    .readFileSync(logFile, 'utf8')
-    .split('\n')
-    .filter(Boolean)
-    .map(line => {
-      try {
-        return JSON.parse(line);
-      } catch {
-        return null;
-      }
-    })
-    .filter(Boolean);
-}
-
-function withPrependedPath(binDir, env = {}) {
-  const pathKey = Object.keys(process.env).find(key => key.toLowerCase() === 'path') || (process.platform === 'win32' ? 'Path' : 'PATH');
-  const currentPath = process.env[pathKey] || process.env.PATH || '';
-  const nextPath = `${binDir}${path.delimiter}${currentPath}`;
-
-  return {
-    ...env,
-    [pathKey]: nextPath,
-    PATH: nextPath
-  };
-}
-
-function assertNoProjectDetectionSideEffects(homeDir, testName) {
-  const homunculusDir = path.join(homeDir, '.local', 'share', 'harness-homunculus');
-  const registryPath = path.join(homunculusDir, 'projects.json');
-  const projectsDir = path.join(homunculusDir, 'projects');
-
-  assert.ok(!fs.existsSync(registryPath), `${testName} should not create projects.json`);
-
-  const projectEntries = fs.existsSync(projectsDir) ? fs.readdirSync(projectsDir).filter(entry => fs.statSync(path.join(projectsDir, entry)).isDirectory()) : [];
-  assert.strictEqual(projectEntries.length, 0, `${testName} should not create project directories`);
 }
 
 function runPatchedRunAll(tempRoot) {

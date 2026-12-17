@@ -111,7 +111,7 @@ function substituteSecrets(value) {
  * - 시크릿 플레이스홀더 → ${ENV}.
  */
 function toRuntimeEntry(entry) {
-  const { route, workloads, description, type, ...rest } = entry;
+  const { route: _route, workloads: _workloads, description: _description, type, ...rest } = entry;
   const runtime = substituteSecrets(rest);
   if (type === 'http' && !runtime.transportType) {
     runtime.transportType = 'streamable-http';
