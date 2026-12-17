@@ -85,7 +85,10 @@
 #   ego-browser — 브라우저 자동화 1순위(2026-12-17 결정, CLAUDE.md Orca Integration). ego 앱이
 #     ~/.claude/skills/ego-browser 를 자기 설치 경로로 심볼릭 링크한다. 사용자의 로그인 세션을 쓰므로
 #     상태를 바꾸는 조작은 실행 전에 확인한다. 갱신은 `ego-browser upgrade`.
-#   reverse-engineer-anything — REA MCP 서버의 스킬. REA 설치가 함께 넣는다(rea-games 가 이 층을 쓴다).
+#   REA(reverse-engineer-anything) — 플러그인이 아니라 MCP 서버 + 스킬이다(상류 morluto/rea, npm `rea-agents`).
+#     MCP 는 ~/.claude.json 에 `npx -y rea-agents@<버전> mcp` 로 직접 등록돼 있고(`mcp__rea__*`, 프록시 밖),
+#     스킬은 ~/.claude/skills/reverse-engineer-anything 에 복사돼 있다. rea-games 플러그인이 이 층을 쓴다.
+#     2026-12-17 기준 등록 핀은 6.8.0, npm 최신은 7.2.0 — 올릴 때는 `rea doctor` 로 확인한다.
 #   rust-anything — `npm i -g rust-anything` 후 `rust-anything setup --agent claude` 가 MCP 와 함께 넣는다.
 #   find-skills — vercel-labs/skills 의 skills CLI 가 넣는 스킬 탐색 도우미.
 
