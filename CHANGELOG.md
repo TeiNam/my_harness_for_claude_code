@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-17
 
+- docs: plugin.md 에 REA 7.2.0 업그레이드 절차(Ghidra 12.2 네이티브 빌드·npx 핀 복원) 기록 (#97) (d1269f9)
+- chore(changelog): 스쿼시 머지 #95 누락분 정정 (#96) (b44d8e6)
 - docs: README 동반 플러그인 표를 설치된 13종 + 외부 설치(REA·ego-browser 등)로 갱신 (#95) (f002691)
 - chore(changelog): 스쿼시 머지 #93 누락분 정정 (#94) (c42d1b4)
 - docs: plugin.md 목록에 REA 를 14번 항목으로 추가 (#93) (c691581)
