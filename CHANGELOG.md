@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-17
 
+- ci: test 워크플로에 eslint 단계 추가 (#103) (253d3a4)
+- chore(changelog): 스쿼시 머지 #101 누락분 정정 (#102) (26f7679)
 - fix: eslint no-unused-vars 11건 정리 — 미사용 테스트 헬퍼 삭제 (#101) (0d7f5af)
 - chore(changelog): 스쿼시 머지 #99 누락분 정정 (#100) (b9514f4)
 - chore: npm 의존성 최신화 — eslint 10, @types/node 26 (v0.29.1) (#99) (1561a34)
