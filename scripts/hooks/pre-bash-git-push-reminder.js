@@ -104,7 +104,7 @@ function checkCommand(command) {
 }
 
 function run(rawInput) {
-  let command = '';
+  let command;
   try {
     const input = typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
     command = String(input.tool_input?.command || '');

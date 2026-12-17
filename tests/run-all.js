@@ -60,7 +60,6 @@ if (testFiles.length === 0) {
 
 let totalPassed = 0;
 let totalFailed = 0;
-let totalTests = 0;
 
 for (const testFile of testFiles) {
   const testPath = path.join(testsDir, testFile);
@@ -113,7 +112,7 @@ for (const testFile of testFiles) {
   }
 }
 
-totalTests = totalPassed + totalFailed;
+const totalTests = totalPassed + totalFailed;
 
 console.log('\n╔' + '═'.repeat(BOX_W) + '╗');
 console.log(boxLine('                     Final Results'));
