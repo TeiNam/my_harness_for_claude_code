@@ -186,5 +186,4 @@ If a code block fails to run, fix it in place (see Code Samples above) and run t
 - `[skills/article-writing]` — long-form discipline, voice
 - `[skills/crosspost]` — multi-platform distribution mechanics
 - `[skills/brand-voice]` — voice consistency across destinations
-- `[skills/markdown-writing]` — the source format for most blog tools
 - `[skills/seo-geo-aeo]` — when SEO is the primary driver

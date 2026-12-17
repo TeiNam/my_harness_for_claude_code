@@ -79,9 +79,8 @@ Patterns for building maintainable, performant, accessible React applications. T
 ## Related Skills
 
 - `vite-patterns` — build, dev server, plugin recipes
-- `nextjs-turbopack` — Next.js app router specifics
-- `motion-foundations` / `motion-patterns` — interaction motion
-- `frontend-design-direction` / `liquid-glass-design` / `make-interfaces-feel-better` — visual direction
+- emil 플러그인(`emil:animate`·`emil:choreograph`·`emil:gestures`·`emil:review-animations`) — interaction motion
+- `frontend-design` / `liquid-glass-design` / `emil:emil-design-eng` — visual direction
 - `a11y-architect` (agent) — accessibility deep review
 
 **Remember**: ship behavior, not abstraction. Compose first, abstract only when the same pattern appears three times. Server state and client state belong in different tools.

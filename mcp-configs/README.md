@@ -56,7 +56,7 @@ node scripts/install/build-mcp-config.js --servers=a,b,c
 3. **키가 필요한 2개는 따로** — 9개 중 `brave-search`·`obsidian` 만 `.env` 값을 요구하고,
    비어 있으면 그 둘만 `transport closed` 로 죽고 나머지 7개는 정상 연결된다.
    `.env` 위치는 **compose 와 같은 디렉터리**(`mcp-configs/proxy/.env`, `.gitignore` 대상)다.
-4. **`playwright` 는 Orca 안에서 등록하지 않는다** — Orca 임베디드 브라우저가 같은 일을 한다:
+4. **`playwright` 는 Orca 안에서 등록하지 않는다** — 브라우저 조작은 `ego-browser` 스킬이 1순위이고(2026-12-17), 그다음 Orca 임베디드 브라우저가 같은 일을 한다:
    `orca tab create/switch/close` · `goto` · `snapshot`(element ref `@e1`) · `click`/`fill`/`type` ·
    `eval` · `screenshot` · `wait`, 게다가 **세션 프로필**로 로그인 상태를 유지한다(헤드리스
    Chromium 에는 없는 이점). E2E *테스트*는 MCP 가 아니라 러너(`npx playwright test`) 몫이라

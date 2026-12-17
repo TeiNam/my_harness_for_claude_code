@@ -4,7 +4,6 @@ description: Build and TypeScript error resolution specialist. Use when build fa
 tools: ["Read", "Write", "Edit", "Bash", "Grep", "Glob", "Skill"]
 model: sonnet
 effort: medium
-skills: [terminal-ops]
 workloads: [core]
 ---
 

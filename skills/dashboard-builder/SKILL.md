@@ -104,5 +104,3 @@ Every panel should answer a real question. If it does not, remove it.
 
 ## Related Skills
 
-- `backend-patterns`
-- `terminal-ops`

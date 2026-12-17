@@ -3,7 +3,6 @@ name: loop-operator
 description: Operate autonomous agent loops, monitor progress, and intervene safely when loops stall.
 tools: ["Read", "Grep", "Glob", "Bash", "Edit", "Skill"]
 model: sonnet
-skills: [safety-guard]
 color: orange
 workloads: [core]
 ---
@@ -37,6 +36,9 @@ Run autonomous loops safely with clear stop conditions, observability, and recov
 - eval baseline exists
 - rollback path exists
 - branch/worktree isolation is configured
+- no destructive command runs unattended: `rm -rf`, `git push --force`, `git reset --hard`,
+  `DROP TABLE`/`DROP DATABASE`, `docker system prune`, `kubectl delete`, `--no-verify`, publishes.
+  Stop the loop and escalate instead of running them.
 
 ## Early Stops
 

@@ -3,7 +3,6 @@ name: planner
 description: Expert planning specialist for complex features and refactoring. Use when users request feature implementation, architectural changes, or complex refactoring. Automatically activated for planning tasks.
 tools: ["Read", "Grep", "Glob", "Skill"]
 model: opus
-skills: [search-first]
 effort: high
 workloads: [core]
 ---
@@ -37,6 +36,7 @@ You are an expert planning specialist focused on creating comprehensive, actiona
 
 ### 2. Architecture Review
 - Analyze existing codebase structure
+- Check whether an existing library, tool, or in-repo helper already solves the need before planning custom code
 - Identify affected components
 - Review similar implementations
 - Consider reusable patterns

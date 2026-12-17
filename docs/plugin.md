@@ -52,9 +52,9 @@
   claude plugin install rea-games@rea-games
 
   # 10) emil — Emil Kowalski 의 UI 폴리시·애니메이션·제스처 스킬 21종 (~2,388 tok)
-  #     2026-12-07 설치. 상시 비용 1위(나머지 9종 합계의 절반가량)이고, 하네스의
-  #     motion-foundations·motion-patterns·make-interfaces-feel-better 와 다루는 영역이
-  #     겹친다. 중복 판정은 아직 하지 않았다.
+  #     2026-12-07 설치. 상시 비용 1위(나머지 9종 합계의 절반가량). 모션·UI 폴리시의 SSOT —
+  #     겹치던 하네스 motion-foundations·motion-patterns·make-interfaces-feel-better 는
+  #     2026-12-17 제거했다.
   claude plugin marketplace add emilkowalski/skills
   claude plugin install emil@emilkowalski
 
@@ -81,6 +81,13 @@
 #     ~/.claude/skills/archify 가 실제 디렉터리가 된다(하네스 심볼릭 아님).
 #     npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --yes
 #     갱신은 같은 명령을 다시 실행한다.
+#
+#   ego-browser — 브라우저 자동화 1순위(2026-12-17 결정, CLAUDE.md Orca Integration). ego 앱이
+#     ~/.claude/skills/ego-browser 를 자기 설치 경로로 심볼릭 링크한다. 사용자의 로그인 세션을 쓰므로
+#     상태를 바꾸는 조작은 실행 전에 확인한다. 갱신은 `ego-browser upgrade`.
+#   reverse-engineer-anything — REA MCP 서버의 스킬. REA 설치가 함께 넣는다(rea-games 가 이 층을 쓴다).
+#   rust-anything — `npm i -g rust-anything` 후 `rust-anything setup --agent claude` 가 MCP 와 함께 넣는다.
+#   find-skills — vercel-labs/skills 의 skills CLI 가 넣는 스킬 탐색 도우미.
 
 # ── 설치하지 않는 것 ──
 #

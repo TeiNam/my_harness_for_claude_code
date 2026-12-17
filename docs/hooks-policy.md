@@ -11,7 +11,7 @@ CLAUDE.md 는 결론과 명령만 담는다(매 세션 100% 로드되므로). �
 
 모델이 좋아질수록 훅을 늘리면 답변 품질이 *내려간다* — 스스로 판단해서 하려던 일을 매번
 끼어들어 되돌리기 때문이다. 그래서 훅 수는 늘릴 대상이 아니라 줄일 대상이다. 품질·관찰·
-거버넌스는 훅이 아니라 커맨드(`/quality-gate`, `/code-review`, `/cost-report`)로 사람이
+거버넌스는 훅이 아니라 커맨드(`/quality-gate`, `/code-review`)로 사람이
 부를 때 돈다.
 
 이유는 비용이 아니라 **간섭**이다. Opus 5 는 지시가 많을 때보다 *서로 반대되는 지시*가
@@ -69,7 +69,7 @@ standard 이상이라 — 앞의 둘은 `profiles` 미지정이어서 기본값 
 
 | id | 근거 |
 |---|---|
-| `stop:cost-tracker` | `metrics/costs.jsonl` 의 유일한 독자가 `harness-metrics-bridge.js` 인데 같은 날 standard+ 로 내려갔다. minimal 에선 **매 응답마다 아무도 읽지 않는 무한증가(rotation 없음) 파일을 썼다.** `/cost-report` 는 전혀 다른 외부 DB(`~/.claude-cost-tracker/usage.db`)를 본다 |
+| `stop:cost-tracker` | `metrics/costs.jsonl` 의 유일한 독자가 `harness-metrics-bridge.js` 인데 같은 날 standard+ 로 내려갔다. minimal 에선 **매 응답마다 아무도 읽지 않는 무한증가(rotation 없음) 파일을 썼다.** (그 DB 를 읽던 `/cost-report`·`cost-tracking` 은 DB 가 없어 2026-12-17 제거) |
 | `stop:session-end` | `session-data/*.tmp` 자동 저장. **`/save-session` 커맨드가 같은 파일을 직접 쓴다**(커맨드가 커버). 세션 재개 1순위는 Orca 워크트리 / 네이티브 `/resume` 다 |
 | `session:start` | minimal 주입 실적은 `Project type: {...}` 한 줄(레포 보면 아는 정보)뿐. 나머지 주입분은 observer instinct·learned-skill 요약인데 **observer 를 시작하는 코드가 하네스에 없다.** 게이팅은 `session-start-bootstrap.js` 안의 CSV 로 한다 — 부트스트랩이 이미 `run-with-flags` 를 부르므로 hooks.json 에서 한 번 더 감싸면 이중 래핑이다 |
 | `session:end:marker` | `session:start` 가 쓴 observer lease 를 지우는 짝. 쌍으로만 의미가 있어 함께 내렸다 |
@@ -167,7 +167,7 @@ node scripts/install/merge-hooks.js              # 끝난 뒤: 코어만 남기�
 | **무한 루프** | `post:harness-context-monitor`(optional) 의 `detectLoop` — 동일 서명 3회면 경고. 서명은 `hashToolCall` = **도구명 + 입력 전체**의 해시다(일부 필드만 고르면 빠뜨린 필드가 곧 오탐이 된다 — 한 파일 연속 편집, offset 페이징, `replace_all` 토글이 모두 "같은 호출"로 뭉쳤던 전례). 여기에 `/loop-start` 의 max_turns·명시적 종료 조건 |
 | **컨텍스트 폭증** | `pre:compact`·`pre:edit-write:suggest-compact`(optional), `session:start`(optional) 주입 캡(`HARNESS_SESSION_START_MAX_CHARS`, 기본 8000자), `subagent:budget`(코어). 잔량 **경고**는 없다 — 컨텍스트 퍼센트는 statusLine 훅만 볼 수 있고 그 슬롯은 claude-dashboard 가 쓴다(대신 사용자가 눈으로 본다) |
 | **동일 실수 반복** | `stop:capture-lessons`(optional) 가 반복 교정 신호를 감지 → `/lessons add` → `skills/lessons-learned`. 안정된 교훈은 `/lessons promote`. 단 rules 는 상시 로드 예산이므로 불변 제약만 올린다 |
-| **비용 폭증** | `stop:cost-tracker`(optional) + `/cost-report`. 그리고 파이프라인을 단계별로 태깅한다 — detect→fix→judge 는 `sonnet`→`sonnet`→`opus` |
+| **비용 폭증** | `stop:cost-tracker`(optional). 그리고 파이프라인을 단계별로 태깅한다 — detect→fix→judge 는 `sonnet`→`sonnet`→`opus` |
 
 **경계**: 한 세션 안의 read-edit-test 반복은 Claude Code + 위 optional 스택이 담당한다. 그 밖의
 다중 에이전트 실행(팬아웃, 블로킹 ask/reply, task DAG, worker_done 대기, 워크트리 격리)은 전부

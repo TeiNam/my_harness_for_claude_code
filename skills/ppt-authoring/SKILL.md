@@ -222,4 +222,3 @@ Fix every unchecked item and go through the list again. Send the deck only when 
 
 - `[skills/article-writing]` — for the written companion memo
 - `[skills/brand-voice]` — voice consistency across talks and posts
-- `[skills/markdown-writing]` — Marp / Slidev source authoring

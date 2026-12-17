@@ -54,7 +54,7 @@ domain rules it cannot see. Rules:
    might help — the body is paid on every invocation (currently ~10KB ≈ 2.7k
    tokens on average; `mle-reviewer` at 22KB is the ceiling). Everything else
    stays reachable through the Skill tool.
-3. **Cap at 2**, and 3 only when one is tiny (`devops` + `safety-guard`).
+3. **Cap at 2**, and 3 only when one is tiny (`devops` + `aws-cloud`).
 4. **Skip `lab` agents** — they are `--workload=...,lab` manual-only, so their
    companion skills may not be installed.
 

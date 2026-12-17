@@ -24,7 +24,7 @@ The hook stack is split in two, and **only the first half is installed by defaul
 | `hooks/hooks-optional.json` | 28 | **Opt-in.** Every quality gate, blocking check, and observer hook (`post:quality-gate`, `stop:run-tests`, `pre:write:doc-file-warning`, `post:harness-context-monitor`, `stop:capture-lessons`, `stop:desktop-notify`, …) |
 
 The design rule: hooks own hard-to-undo action blocking, nothing else; quality, observation,
-and governance run as commands (`/quality-gate`, `/code-review`, `/cost-report`) when a human
+and governance run as commands (`/quality-gate`, `/code-review`) when a human
 asks for them. The reason is interference, not cost — a warn/block hook firing on every `Edit`
 is the biggest source of instructions that contradict each other. **No core hook binds to
 `Edit`, `Write` or `Stop`.** The four lifecycle groups (`session:start`, `stop:session-end`,

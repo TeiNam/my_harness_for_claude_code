@@ -100,5 +100,5 @@ d = Document(); d.add_heading("X", level=1); d.save("t.docx")
 assert Document("t.docx").paragraphs[0].text == "X"
 ```
 
-Related: `pdf`, `xlsx`, `ppt-authoring`, `markdown-writing` (for prose you'll
+Related: `pdf`, `xlsx`, `ppt-authoring`, `tech-writer` (for prose you'll
 then pour into a template).

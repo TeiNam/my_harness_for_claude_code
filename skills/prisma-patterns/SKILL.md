@@ -373,4 +373,3 @@ await prisma.post.deleteMany({ where: { authorId: userId } });
 ## Related Skills
 
 - `nestjs-patterns` — NestJS service layer that integrates Prisma
-- `backend-patterns` — general API and service layer design
