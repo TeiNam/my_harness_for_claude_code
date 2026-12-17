@@ -78,8 +78,13 @@
   #     Claude 플러그인이 아니다(상류 morluto/rea, npm `rea-agents`). setup 이 두 가지를 넣는다:
   #     MCP 서버 `rea` 를 ~/.claude.json 에 `npx -y rea-agents@<버전> mcp` 로 직접 등록(`mcp__rea__*`,
   #     하네스 MCP 프록시 밖)하고, 스킬을 ~/.claude/skills/reverse-engineer-anything 에 복사한다.
-  #     9번 rea-games 의 분석 층이다. 2026-12-17 기준 등록 핀 6.8.0, npm 최신 7.2.0.
-  #     갱신은 `npx rea-agents@latest setup` 재실행, 확인은 `rea doctor`.
+  #     9번 rea-games 의 분석 층이다. 2026-12-17 에 7.2.0 으로 올리고 핀했다.
+  #     갱신은 `npx rea-agents@latest setup --client claude_code` 재실행, 확인은 `rea doctor`.
+  #     setup 은 등록 명령을 npx 캐시 경로(~/.npm/_npx/<hash>/…)로 쓰므로, 끝나면
+  #     `npx -y rea-agents@<버전> mcp` 로 되돌린다(캐시가 지워지면 깨진다).
+  #     Ghidra 제공자: 7.2.0 은 Ghidra 12.2+ 를 요구한다. 공식 zip 에 macOS arm64 디컴파일러가
+  #     없으므로 압축을 푼 뒤 `support/gradle/gradlew buildNatives`(JAVA_HOME=JDK 25)로 빌드하고,
+  #     등록 env `GHIDRA_INSTALL_DIR` 를 새 경로로 바꾼다.
   npx rea-agents setup
 
 # ── 플러그인이 아닌 외부 스킬 ──
