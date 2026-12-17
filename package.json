@@ -1,6 +1,6 @@
 {
   "name": "my-harness-for-claude-code",
-  "version": "0.29.0",
+  "version": "0.29.1",
   "private": true,
   "description": "Personal Claude Code harness — agents, skills, commands, hooks, rules, and MCP configs tailored to my workloads",
   "license": "MIT",
@@ -20,13 +20,13 @@
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",
-    "ajv": "^8.18.0",
-    "sql.js": "^1.14.1"
+    "ajv": "^8.20.0",
+    "sql.js": "^1.17.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.2",
-    "@types/node": "25.7.0",
-    "eslint": "^9.39.2",
-    "globals": "^17.4.0"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   }
 }

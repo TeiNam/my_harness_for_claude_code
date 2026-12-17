@@ -127,7 +127,7 @@ function parseInlineList(raw) {
 }
 
 function readWorkloads(filePath, fallback) {
-  let fm = null;
+  let fm;
   try {
     fm = readFrontmatter(filePath);
   } catch (_) {
