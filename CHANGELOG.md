@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-17
 
+- docs: README 동반 플러그인 표를 설치된 13종 + 외부 설치(REA·ego-browser 등)로 갱신 (#95) (f002691)
+- chore(changelog): 스쿼시 머지 #93 누락분 정정 (#94) (c42d1b4)
 - docs: plugin.md 목록에 REA 를 14번 항목으로 추가 (#93) (c691581)
 - chore(changelog): 스쿼시 머지 #91 누락분 정정 (#92) (165cba0)
 - refactor: 겹치는 스킬 26개 정리, 브라우저 1순위 ego-browser (v0.29.0) (#91) (b465ac9)
