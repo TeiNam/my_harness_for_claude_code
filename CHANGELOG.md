@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-18
 
+- fix(commands): cross-review 의 diff 수집·codex 호출 결함 수정 (v0.30.1) (#107) (c586dbb)
+- chore(changelog): 스쿼시 머지 #105 누락분 정정 (#106) (57af916)
 - fix(skills): obsidian-plugin-develop 예제 버그 3건 수정 + 린터 0.6.0·타입 1.16.0 기준 보정 (v0.30.0) (#105) (2601103)
 
 ## 2026-12-17
