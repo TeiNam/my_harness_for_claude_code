@@ -210,15 +210,15 @@ Windows 10+ + Developer Mode 또는 관리자 권한이 필요합니다 (심볼�
 | 플러그인 | 마켓플레이스 | 상시 | 역할 (하네스와의 관계) |
 |---|---|---|---|
 | `superpowers` | anthropics/claude-plugins-official | ~706 tok | TDD·검증·디버깅·플랜 스킬 — 하네스 자체 `tdd-workflow`·`verification-loop` 스킬은 중복이라 제거됨 |
-| `ponytail` | DietrichGebert/ponytail | ~430 tok | 최소주의 코딩 모드 |
+| `ponytail` | DietrichGebert/ponytail | ~556 tok | 최소주의 코딩 모드 |
 | `codex` | openai/codex-plugin-cc | ~327 tok | 교차 모델 세컨드 오피니언 — 하네스 자체 `codex-cli` 스킬은 중복이라 제거됨 |
 | `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill | ~709 tok | 디자인 시스템·UI 스타일링 — 하네스 자체 `design-system` 스킬은 중복이라 제거됨 |
 | `claude-dashboard` | uppinote20/claude-dashboard | ~89 tok | **statusLine 담당** — 하네스 `harness-statusline.js`는 등록 대상이 아닌 죽은 경로라 2026-08 제거. |
 | `easy-rdbms` | TeiNam/easy-rdbms | ~1,768 tok | MySQL·PostgreSQL·SQLite 모델링·리뷰 — `bcb4bcb` 에서 하네스 밖으로 뺀 RDBMS 자산의 도착지. 상시 비용 2위라 RDBMS 작업을 하지 않는 기간에는 빼도 됩니다 |
-| `humanize-korean` | epoko77-ai/im-not-ai | ~988 tok | 한글 AI 티 제거(`/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`) — 2026-09-25 하네스 사본을 걷고 상류 플러그인을 SSOT 로 삼음. 하네스에는 `humanize-web-architect`(lab)만 남음 |
+| `humanize-korean` | epoko77-ai/im-not-ai | ~581 tok | 한글 AI 티 제거(`/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`) — 2026-09-25 하네스 사본을 걷고 상류 플러그인을 SSOT 로 삼음. 하네스에는 `humanize-web-architect`(lab)만 남음 |
 | `eli5` | anthropics/claude-plugins-community | ~40 tok | 주제를 5살 눈높이 HTML 그림 설명으로(`/eli5 <topic>`) |
 | `rea-games` | erkamyaman/rea-games | ~88 tok | 게임 동작 기록·명세(GAME.md)·다른 엔진 포팅·프레임 대조 — 분석 층은 아래 REA MCP |
-| `emil` | emilkowalski/skills | ~2,388 tok | UI 폴리시·애니메이션·제스처 21종, **모션·UI 의 SSOT** — 하네스 motion 스킬 3종은 2026-12-17 제거. 상시 비용 1위 |
+| `emil` | emilkowalski/skills | ~2,689 tok | UI 폴리시·애니메이션·제스처 23종, **모션·UI 의 SSOT** — 하네스 motion 스킬 3종은 2026-12-17 제거. 상시 비용 1위 |
 | `rust-analyzer-lsp` | anthropics/claude-plugins-official | 0 tok | Rust LSP 서버 |
 | `swift-lsp` | anthropics/claude-plugins-official | 0 tok | Swift LSP 서버(SourceKit-LSP) |
 | `aws-architecture-diagram` | vidanov/aws-architecture-diagram-skill | ~60 tok | AWS 아키텍처를 공식 아이콘 draw.io 로 — 일반 `.drawio` 는 하네스 `drawio-diagram`, HTML 다이어그램은 `archify` |
