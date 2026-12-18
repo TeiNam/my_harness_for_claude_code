@@ -2,8 +2,13 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-18
+
+- fix(skills): obsidian-plugin-develop 예제 버그 3건 수정 + 린터 0.6.0·타입 1.16.0 기준 보정 (v0.30.0) (#105) (2601103)
+
 ## 2026-12-17
 
+- chore(changelog): 스쿼시 머지 #103 누락분 정정 (#104) (b195dfd)
 - ci: test 워크플로에 eslint 단계 추가 (#103) (253d3a4)
 - chore(changelog): 스쿼시 머지 #101 누락분 정정 (#102) (26f7679)
 - fix: eslint no-unused-vars 11건 정리 — 미사용 테스트 헬퍼 삭제 (#101) (0d7f5af)
