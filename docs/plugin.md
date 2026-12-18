@@ -4,14 +4,13 @@
 심볼릭 링크와 hooks·mcp 프롬프트까지만 담당). 아래 명령은 손으로 실행한다.
 
 설치된 13종(스킬형 11 + LSP 2)의 상시 컨텍스트 비용은 스킬·에이전트 `description` 합계
-약 7.6k tok 이다(LSP 서버 2종은 0 tok). `claude plugin details <name>` 실측 기준(1~12번은
-2026-12-07, 13번은 2026-12-17). 14번 REA 는 플러그인이 아니라 MCP 서버 + 스킬이라 이 집계에서 뺀다.
+약 7.6k tok 이다(LSP 서버 2종은 0 tok). `claude plugin details <name>` 실측 기준(2026-12-18 전체 재측정 — 플러그인 업데이트 후). 14번 REA 는 플러그인이 아니라 MCP 서버 + 스킬이라 이 집계에서 뺀다.
 
   # 1) superpowers — anthropics 공식 마켓플레이스 (~706 tok)
   claude plugin marketplace add anthropics/claude-plugins-official
   claude plugin install superpowers@claude-plugins-official
 
-  # 2) ponytail (~430 tok)
+  # 2) ponytail (~556 tok)
   claude plugin marketplace add DietrichGebert/ponytail
   claude plugin install ponytail@ponytail
 
@@ -34,7 +33,7 @@
   claude plugin marketplace add TeiNam/easy-rdbms
   claude plugin install easy-rdbms@easy-rdbms
 
-  # 7) humanize-korean (im-not-ai) — 한글 AI 티 제거. 2026-09-25 하네스에서 이관 (~988 tok)
+  # 7) humanize-korean (im-not-ai) — 한글 AI 티 제거. 2026-09-25 하네스에서 이관 (~581 tok)
   #    하네스 사본(skills/humanize-korean + 에이전트 9종 + /humanize·/humanize-redo)이
   #    동기화 PR 을 거듭해도 상류보다 뒤처져서 공식 플러그인으로 넘겼다.
   #    커맨드: /humanize-korean:humanize · humanize-redo · humanize-scan
@@ -51,7 +50,7 @@
   claude plugin marketplace add erkamyaman/rea-games
   claude plugin install rea-games@rea-games
 
-  # 10) emil — Emil Kowalski 의 UI 폴리시·애니메이션·제스처 스킬 21종 (~2,388 tok)
+  # 10) emil — Emil Kowalski 의 UI 폴리시·애니메이션·제스처 스킬 23종 (~2,689 tok)
   #     2026-12-07 설치. 상시 비용 1위(나머지 9종 합계의 절반가량). 모션·UI 폴리시의 SSOT —
   #     겹치던 하네스 motion-foundations·motion-patterns·make-interfaces-feel-better 는
   #     2026-12-17 제거했다.
