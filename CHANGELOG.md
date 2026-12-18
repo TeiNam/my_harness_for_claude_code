@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-18
 
+- docs: 플러그인 업데이트(2026-12-18) 후 상시 토큰 비용 재측정 반영 (#109) (cceeb8c)
+- chore(changelog): 스쿼시 머지 #107 누락분 정정 (#108) (e16d3f9)
 - fix(commands): cross-review 의 diff 수집·codex 호출 결함 수정 (v0.30.1) (#107) (c586dbb)
 - chore(changelog): 스쿼시 머지 #105 누락분 정정 (#106) (57af916)
 - fix(skills): obsidian-plugin-develop 예제 버그 3건 수정 + 린터 0.6.0·타입 1.16.0 기준 보정 (v0.30.0) (#105) (2601103)
