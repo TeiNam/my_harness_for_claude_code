@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-19
 
+- fix(skills): 위험도 높은 스킬 결함 3건 수정 (v0.30.4) (#115) (fa50e0c)
+- chore(changelog): 스쿼시 머지 #113 누락분 정정 (#114) (1eb18ad)
 - fix(hooks): 래퍼의 자식 실패 경로를 exit 0 으로 (v0.30.3) (#113) (9fed779)
 - chore(changelog): 스쿼시 머지 #111 누락분 정정 (#112) (a00fe9b)
 - fix: prompt-audit 지적 사항 반영 (v0.30.2) (#111) (5f34246)
