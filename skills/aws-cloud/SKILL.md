@@ -91,7 +91,8 @@ def handler(event, context):
   1. Smaller package — drop unused deps, use Lambda layers for shared SDKs
   2. Increase memory (CPU scales with memory; often *cheaper* per request)
   3. **Provisioned concurrency** only for latency-critical paths
-  4. SnapStart for Java/Python (free, but breaks if code touches randomness/time at init)
+  4. SnapStart for Java/Python/.NET (no extra cost on Java; Python/.NET pay snapshot
+     caching + per-restore charges; breaks if code touches randomness/time at init)
 - **Container images** when the package > 50 MB zipped or you need a custom
   runtime. Slower cold start but no layer juggling.
 - **Concurrency limits per function** prevent one runaway from starving others.
@@ -161,7 +162,11 @@ Fargate task definition essentials:
 - **Cost Anomaly Detection** is free and catches the surprises Budgets miss.
 - **Savings Plans** for steady compute (EC2 + Fargate + Lambda) — Compute Savings
   Plans flex across services.
-- **Reserved Instances** are obsolete for new commitments; use Savings Plans.
+- **Database Savings Plans** (up to 35%) for steady database spend — Aurora, RDS,
+  DynamoDB, ElastiCache, DocumentDB, Neptune, Keyspaces, Timestream, DMS,
+  OpenSearch; apply to the latest instance generations and serverless usage.
+- **Reserved Instances** only where Savings Plans don't reach — e.g. Redshift,
+  or older instance generations Database SPs don't cover.
 - **S3 Storage Lens** + **Trusted Advisor** monthly review.
 - Tag everything with `Environment`, `Service`, `Owner` from day one — adding
   tags later is a multi-week archaeology project.
@@ -172,7 +177,8 @@ Fargate task definition essentials:
   CFN, integrates with Constructs library.
 - **Terraform** when multi-cloud, or when you need readable plan diffs that
   aren't 4000 lines of CloudFormation.
-- Either way: **state in S3 + DynamoDB lock**, **plan in CI**, **apply only
+- Either way: **state in S3 with `use_lockfile = true`** (S3-native locking;
+  the DynamoDB `dynamodb_table` lock is deprecated), **plan in CI**, **apply only
   from CI** with OIDC, never from a laptop.
 - Avoid **drift** by setting `prevent_destroy` / `removalPolicy=RETAIN` on
   stateful resources (RDS, S3, KMS keys).

@@ -93,9 +93,9 @@ Savings Plan·RI 구매는 되돌릴 수 없다. 분석 결과(종류·금액·�
 
 | | Savings Plans | Reserved Instances |
 |--|--------------|--------------------|
-| 유연성 | **Compute SP**: 높음(패밀리·리전·OS 바뀌어도 적용). **EC2 Instance SP**: 중간(리전 내 패밀리 고정) | 낮음(특정 조건 고정) |
-| 대상 | Compute SP(EC2·Fargate·Lambda), EC2 Instance SP(EC2 전용) | EC2·RDS·Redshift·ElastiCache·OpenSearch. DynamoDB 는 RI 가 아니라 별도 "reserved capacity" |
-| 권장 | **대부분의 경우 SP 우선** — 워크로드가 변해도 할인 유지 | RDS·Redshift 등 SP 미지원 서비스, 또는 변동 없는 고정 워크로드 |
+| 유연성 | **Compute SP**: 높음(패밀리·리전·OS 바뀌어도 적용). **EC2 Instance SP**: 중간(리전 내 패밀리 고정). **Database SP**: 높음(엔진·패밀리·크기·AZ·리전 바뀌어도 적용, 서버리스 포함) | 낮음(특정 조건 고정) |
+| 대상 | Compute SP(EC2·Fargate·Lambda), EC2 Instance SP(EC2 전용), **Database SP**(최대 35% — Aurora·RDS·DynamoDB·ElastiCache·DocumentDB·Neptune·Keyspaces·Timestream·DMS·OpenSearch, 최신 인스턴스 세대 기준) | EC2·RDS·Redshift·ElastiCache·OpenSearch. DynamoDB 는 RI 가 아니라 별도 "reserved capacity" |
+| 권장 | **대부분의 경우 SP 우선** — 워크로드가 변해도 할인 유지 | Redshift 처럼 SP 가 없는 서비스, Database SP 가 덮지 않는 구세대 인스턴스, 또는 변동 없는 고정 워크로드 |
 
 - **커버리지**(커밋으로 덮인 사용 비율)와 **유틸리제이션**(산 커밋을 실제로 쓴 비율)을
   둘 다 본다. 유틸이 낮으면 과잉 구매(돈 낭비), 커버리지가 낮으면 절감 기회 잔존.

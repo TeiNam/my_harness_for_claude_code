@@ -54,7 +54,7 @@ import boto3
 client = boto3.client("bedrock-runtime", region_name="us-east-1")
 
 response = client.converse(
-    modelId="anthropic.claude-sonnet-5-5",
+    modelId="global.anthropic.claude-sonnet-5-5",  # inference profile ID — see below
     messages=[{"role": "user", "content": [{"text": "Summarise this PR"}]}],
     system=[{"text": "You are a senior reviewer. Be concise."}],
     # No temperature/topP: non-default sampling params return 400 on the Claude 5 family
@@ -68,7 +68,7 @@ import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-r
 
 const client = new BedrockRuntimeClient({ region: "us-east-1" });
 const out = await client.send(new ConverseCommand({
-  modelId: "anthropic.claude-sonnet-5-5",
+  modelId: "global.anthropic.claude-sonnet-5-5",
   messages: [{ role: "user", content: [{ text: "Summarise this PR" }] }],
   // No temperature/topP: non-default sampling params return 400 on the Claude 5 family
   inferenceConfig: { maxTokens: 1024 },
@@ -83,16 +83,19 @@ same across providers — switching models is a `modelId` change, nothing else.
 Bedrock model IDs come in two flavours:
 
 - **Foundation model ARN/ID** — `anthropic.claude-sonnet-5-5`
-  (region-bound; only callable in regions where the model is hosted).
+  (region-bound In-Region inference). For current Claude models this is the
+  exception, not the default: Sonnet 5.5's bare ID works on `bedrock-runtime`
+  only in `eu-west-2` — from any other region, call a geo/global profile ID.
+  Check the model card's "Programmatic Access" table per model.
 - **Cross-region inference profile** — `us.anthropic.claude-sonnet-5-5`
   (`us.*`, `eu.*`, `apac.*`, `global.*`). Routes across AZs/regions for higher
   availability and throughput. **Default to inference profiles** in production
   unless data residency forbids it. Regional/multi-region endpoints carry a 10%
   premium over `global.*`.
 
-Current Claude IDs: `anthropic.claude-opus-5-5`, `anthropic.claude-fable-5-2`,
-`anthropic.claude-sonnet-5-5`, `anthropic.claude-haiku-5-5` —
-e.g. `global.anthropic.claude-opus-5-5`, `global.anthropic.claude-fable-5-2`,
+Current Claude foundation model IDs: `anthropic.claude-opus-5-5`, `anthropic.claude-fable-5-2`,
+`anthropic.claude-sonnet-5-5`, `anthropic.claude-haiku-5-5` — invoke them through
+inference profile IDs, e.g. `global.anthropic.claude-opus-5-5`, `global.anthropic.claude-fable-5-2`,
 `global.anthropic.claude-sonnet-5-5`, `global.anthropic.claude-haiku-5-5`
 (all four verified callable through Claude Code 2026-11; Fable 5.2 is offered as
 `global.*` / `us.*` on the `bedrock-runtime` endpoint only). Opus 5.5 / Fable 5.2 reject forced
@@ -106,7 +109,7 @@ Sonnet 5.5, and `haiku` has no pinned target, unless you set
 Fast mode is not available on Bedrock.
 
 ```python
-# Cross-region profile — recommended default
+# Cross-region profile — recommended default (geo `us.*` for US residency, else `global.*`)
 modelId = "us.anthropic.claude-sonnet-5-5"
 ```
 
@@ -136,18 +139,19 @@ response = client.converse(
 
 stop_reason = response["stopReason"]
 if stop_reason == "tool_use":
-    for block in response["output"]["message"]["content"]:
-        if "toolUse" in block:
-            tool_use = block["toolUse"]
-            result = run_local(tool_use["name"], tool_use["input"])
-            messages.append(response["output"]["message"])
-            messages.append({"role": "user", "content": [{
-                "toolResult": {
-                    "toolUseId": tool_use["toolUseId"],
-                    "content": [{"json": result}],
-                }
-            }]})
-            # call converse again with updated messages
+    assistant_message = response["output"]["message"]
+    messages.append(assistant_message)  # once per turn, not per toolUse block
+    tool_results = [
+        {"toolResult": {
+            "toolUseId": block["toolUse"]["toolUseId"],
+            "content": [{"json": run_local(block["toolUse"]["name"], block["toolUse"]["input"])}],
+        }}
+        for block in assistant_message["content"]
+        if "toolUse" in block
+    ]
+    # every toolResult for this turn goes back in a single user message
+    messages.append({"role": "user", "content": tool_results})
+    # call converse again with updated messages
 ```
 
 Tool schemas are JSON Schema. Keep them tight — the model uses the description
@@ -161,13 +165,14 @@ For Claude on Bedrock, cache stable prefixes (system prompt, large docs):
 response = client.converse(
     modelId=modelId,
     system=[
-        {"text": LARGE_SYSTEM_PROMPT, "cachePoint": {"type": "default"}},
+        {"text": LARGE_SYSTEM_PROMPT},
+        {"cachePoint": {"type": "default"}},  # separate block — caches everything before it
     ],
     messages=messages,
 )
 ```
 
-Cache hits are 10% of input cost (5% on Opus 5.5, 2.5% on Fable 5.2); misses
+Cache hits are 5% of input cost on Opus 5.5 and Sonnet 5.5 (2.5% on Fable 5.2, 10% on Haiku 5.5); misses
 cost a 25% premium. Worth it for any
 prompt > ~2k tokens that gets reused.
 
@@ -185,7 +190,8 @@ response = agent_runtime.retrieve_and_generate(
         "type": "KNOWLEDGE_BASE",
         "knowledgeBaseConfiguration": {
             "knowledgeBaseId": "ABCDEFGHIJ",
-            "modelArn": "anthropic.claude-sonnet-5-5",
+            # inference profile ID/ARN; Knowledge Bases support varies per model — check its model card
+            "modelArn": "global.anthropic.claude-sonnet-5-5",
         },
     },
 )
