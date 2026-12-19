@@ -124,17 +124,28 @@ function toUserDoc(data) {
 
 ```python
 # Multi-document transaction (requires replica set or sharded cluster)
+from datetime import UTC
+
+
+class InsufficientCreditsError(Exception):
+    pass
+
+
 async def transfer_credits(from_user_id: ObjectId, to_user_id: ObjectId, amount: int):
-    async with await client.start_session() as session:
-        async with session.start_transaction():
-            await db.users.update_one(
+    now = datetime.now(UTC)
+    async with client.start_session() as session:
+        async with await session.start_transaction():
+            debited = await db.users.update_one(
                 {"_id": from_user_id, "credits": {"$gte": amount}},
-                {"$inc": {"credits": -amount}, "$set": {"updated_at": datetime.utcnow()}},
+                {"$inc": {"credits": -amount}, "$set": {"updated_at": now}},
                 session=session
             )
+            # 잔액 부족(매칭 0건)이면 입금 전에 중단 — 예외가 트랜잭션을 롤백한다
+            if debited.modified_count != 1:
+                raise InsufficientCreditsError(from_user_id)
             await db.users.update_one(
                 {"_id": to_user_id},
-                {"$inc": {"credits": amount}, "$set": {"updated_at": datetime.utcnow()}},
+                {"$inc": {"credits": amount}, "$set": {"updated_at": now}},
                 session=session
             )
             # Auto commit on normal with block exit, auto rollback on exception
