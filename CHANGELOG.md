@@ -2,8 +2,13 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-19
+
+- fix: prompt-audit 지적 사항 반영 (v0.30.2) (#111) (5f34246)
+
 ## 2026-12-18
 
+- chore(changelog): 스쿼시 머지 #109 누락분 정정 (#110) (205a97e)
 - docs: 플러그인 업데이트(2026-12-18) 후 상시 토큰 비용 재측정 반영 (#109) (cceeb8c)
 - chore(changelog): 스쿼시 머지 #107 누락분 정정 (#108) (e16d3f9)
 - fix(commands): cross-review 의 diff 수집·codex 호출 결함 수정 (v0.30.1) (#107) (c586dbb)
