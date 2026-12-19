@@ -127,7 +127,8 @@ function main() {
           ? 'signal ' + result.signal
           : 'missing exit status';
       process.stderr.write('[SessionStart] ERROR: session-start hook failed: ' + reason + '\n');
-      process.exit(1);
+      // 래퍼 쪽 실패는 비치명 오류 — 세션 시작을 막지 않도록 0 으로 끝낸다
+      process.exit(0);
     }
 
     process.exit(Number.isInteger(result.status) ? result.status : 0);
