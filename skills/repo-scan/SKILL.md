@@ -18,18 +18,18 @@ workloads: [core]
 
 ## Installation
 
+This harness already installs `~/.claude/skills/repo-scan` as a symlink to its own copy. Never copy the upstream checkout into that path — the copy lands inside the harness repo and overwrites it. Fetch the upstream scanner (its `scripts/`, `templates/` and full-mode docs) into a separate directory and run it from there:
+
 ```bash
-# Fetch only the pinned commit for reproducibility
-mkdir -p ~/.claude/skills/repo-scan
-git init repo-scan
-cd repo-scan
+# Fetch only the pinned commit for reproducibility, outside ~/.claude/skills
+git init ~/.local/share/repo-scan
+cd ~/.local/share/repo-scan
 git remote add origin https://github.com/haibindev/repo-scan.git
 git fetch --depth 1 origin 2742664
 git checkout --detach FETCH_HEAD
-cp -r . ~/.claude/skills/repo-scan
 ```
 
-> Review the source before installing any agent skill.
+> Review the source before running it. Follow the upstream `SKILL.md` in that directory for the scan commands.
 
 ## Core Capabilities
 
