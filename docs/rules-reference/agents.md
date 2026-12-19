@@ -17,7 +17,7 @@ open question is *which vehicle*.
 | The work is… | Vehicle |
 |---|---|
 | a role with a standing rubric (review, audit, translate, resolve build errors) | the matching `agents/` entry — **delegate, don't deliberate** |
-| dependent on what just happened in this conversation | **`fork`** (`/subtask`; `/fork-as <agent>` when a rubric also applies) |
+| dependent on what just happened in this conversation | **`fork`** (`/fork-as <agent>` when a rubric also applies) |
 | broad reading where only the conclusion matters (repo-wide search, audit) | `Explore` or a cold agent — keeps the transcript out of the main context |
 | 2+ genuinely independent tasks | parallel `Agent` calls in a single message |
 | answerable by one tool call (a grep, a file read, a test run) | inline — delegation has a floor cost and a one-liner is below it |

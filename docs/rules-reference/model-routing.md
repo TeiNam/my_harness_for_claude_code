@@ -277,7 +277,7 @@ needed outside Orca, flip that key instead of reviving an environment branch.
 The tiering rules below apply to whatever does the spawning.
 
 **A single subagent call is not orchestration.** Default to `fork`
-(`subagent_type: "fork"` / `/subtask`): it inherits the parent's system prompt,
+(`subagent_type: "fork"`): it inherits the parent's system prompt,
 tools, model, and history, so the harness comes along for free and the prompt
 cache is shared. Use a cold agent from `agents/` only when you want a *different*
 tier or a narrower tool set — and then declare what it needs in `skills:`
