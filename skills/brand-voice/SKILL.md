@@ -32,8 +32,8 @@ Do not use generic platform exemplars as source material.
 1. Gather 5 to 20 representative samples when available.
 2. Prefer recent material over old material unless the user says the older writing is more canonical.
 3. Separate "public launch voice" from "private working voice" if the source set clearly splits.
-4. If live X access is available, use `x-api` to pull recent original posts before drafting.
-5. If site copy matters, include the current harness landing page and repo/plugin framing.
+4. If live X access is available (an X API tool or MCP the user has configured), pull recent original posts before drafting.
+5. If site copy matters, include the user's current landing page or product copy.
 
 6. Validate the profile: rewrite two held-out samples using only the profile, compare them with the originals, and adjust the axes that drifted. Repeat until the rewrites read like the author.
 
@@ -54,18 +54,6 @@ Do not use generic platform exemplars as source material.
 Produce a reusable `VOICE PROFILE` block that downstream skills can consume directly. Use the schema in [references/voice-profile-schema.md](references/voice-profile-schema.md).
 
 Keep the profile structured and short enough to reuse in session context. The point is not literary criticism. The point is operational reuse.
-
-## harness Defaults
-
-If the user wants Affaan / harness voice and live sources are thin, start here unless newer source material overrides it:
-
-- direct, compressed, concrete
-- specifics, mechanisms, receipts, and numbers beat adjectives
-- parentheticals are for qualification, narrowing, or over-clarification
-- capitalization is conventional unless there is a real reason to break it
-- questions are rare and should not be used as bait
-- tone can be sharp, blunt, skeptical, or dry
-- transitions should feel earned, not smoothed over
 
 ## Hard Bans
 
@@ -93,8 +81,7 @@ Use this skill before or inside:
 
 - `content-engine`
 - `crosspost`
-- `lead-intelligence`
 - article or launch writing
 - cold or warm outbound across X, LinkedIn, and email
 
-If another skill already has a partial voice capture section, this skill is the canonical source of truth.
+If the project has `voice.md` / `about-me.md` from `voice-builder`, LinkedIn personal-branding posts follow those files via `post-writer`; use this profile for the other platforms and outputs.

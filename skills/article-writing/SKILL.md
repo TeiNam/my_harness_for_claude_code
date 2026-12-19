@@ -66,6 +66,7 @@ Delete and rewrite any of these:
 
 ### Newsletters
 
+- if the project root has `newsletter-voice.md` (from `newsletter-voice`), read it together with `voice.md` and `about-me.md` before drafting and follow its rules
 - keep the first screen doing real work
 - do not front-load diary filler
 - use section labels only when they improve scanability

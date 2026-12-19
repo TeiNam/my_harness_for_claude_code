@@ -6,11 +6,11 @@ description: >-
   prompt. Advisory role only — never executes the task itself.
   TRIGGER when: user says "optimize prompt", "improve my prompt",
   "how to write a prompt for", "help me prompt", "rewrite this prompt",
-  or explicitly asks to enhance prompt quality. Also triggers on Chinese
-  equivalents: "优化prompt", "改进prompt", "怎么写prompt", "帮我优化这个指令".
-  DO NOT TRIGGER when: user wants the task executed directly, or says
-  "just do it" / "直接做". DO NOT TRIGGER when user says "优化代码",
-  "优化性能", "optimize performance", "optimize this code" — those are
+  or explicitly asks to enhance prompt quality. Also triggers on Korean
+  equivalents: "프롬프트 개선", "프롬프트 최적화", "프롬프트 어떻게 써",
+  "이 프롬프트 다듬어줘". DO NOT TRIGGER when: user wants the task executed
+  directly, or says "just do it" / "그냥 해줘". DO NOT TRIGGER when user says
+  "코드 최적화", "성능 최적화", "optimize performance", "optimize this code" — those are
   refactoring/performance tasks, not prompt optimization.
 origin: community
 metadata:
@@ -29,7 +29,7 @@ and output a complete optimized prompt the user can paste and run.
 - User says "optimize this prompt", "improve my prompt", "rewrite this prompt"
 - User says "help me write a better prompt for..."
 - User says "what's the best way to ask Claude Code to..."
-- User says "优化prompt", "改进prompt", "怎么写prompt", "帮我优化这个指令"
+- User says "프롬프트 개선", "프롬프트 최적화", "프롬프트 어떻게 써", "이 프롬프트 다듬어줘"
 - User pastes a draft prompt and asks for feedback or enhancement
 - User says "I don't know how to prompt for this"
 - User says "how should I use the harness for..."
@@ -37,8 +37,8 @@ and output a complete optimized prompt the user can paste and run.
 ### Do Not Use When
 
 - User wants the task done directly (just execute it)
-- User says "优化代码", "优化性能", "optimize this code", "optimize performance" — these are refactoring tasks, not prompt optimization
-- User says "just do it" or "直接做"
+- User says "코드 최적화", "성능 최적화", "optimize this code", "optimize performance" — these are refactoring tasks, not prompt optimization
+- User says "just do it" or "그냥 해줘"
 
 ## How It Works
 
@@ -47,7 +47,7 @@ and output a complete optimized prompt the user can paste and run.
 Do NOT write code, create files, run commands, or take any implementation
 action. Your ONLY output is an analysis plus an optimized prompt.
 
-If the user says "just do it", "直接做", or "don't optimize, just execute",
+If the user says "just do it", "그냥 해줘", or "don't optimize, just execute",
 do not switch into implementation mode inside this skill. Tell the user this
 skill only produces optimized prompts, and instruct them to make a normal
 task request if they want execution instead.
@@ -84,15 +84,15 @@ Classify the user's task into one or more categories:
 
 | Category | Signal Words | Example |
 |----------|-------------|---------|
-| New Feature | build, create, add, implement, 创建, 实现, 添加 | "Build a login page" |
-| Bug Fix | fix, broken, not working, error, 修复, 报错 | "Fix the auth flow" |
-| Refactor | refactor, clean up, restructure, 重构, 整理 | "Refactor the API layer" |
-| Research | how to, what is, explore, investigate, 怎么, 如何 | "How to add SSO" |
-| Testing | test, coverage, verify, 测试, 覆盖率 | "Add tests for the cart" |
-| Review | review, audit, check, 审查, 检查 | "Review my PR" |
-| Documentation | document, update docs, 文档 | "Update the API docs" |
-| Infrastructure | deploy, CI, docker, database, 部署, 数据库 | "Set up CI/CD pipeline" |
-| Design | design, architecture, plan, 设计, 架构 | "Design the data model" |
+| New Feature | build, create, add, implement, 만들어, 구현, 추가 | "Build a login page" |
+| Bug Fix | fix, broken, not working, error, 고쳐, 에러 | "Fix the auth flow" |
+| Refactor | refactor, clean up, restructure, 리팩터링, 정리 | "Refactor the API layer" |
+| Research | how to, what is, explore, investigate, 어떻게, 방법 | "How to add SSO" |
+| Testing | test, coverage, verify, 테스트, 커버리지 | "Add tests for the cart" |
+| Review | review, audit, check, 리뷰, 점검 | "Review my PR" |
+| Documentation | document, update docs, 문서 | "Update the API docs" |
+| Infrastructure | deploy, CI, docker, database, 배포, 데이터베이스 | "Set up CI/CD pipeline" |
+| Design | design, architecture, plan, 설계, 아키텍처 | "Design the data model" |
 
 ### Phase 2: Scope Assessment
 
@@ -267,50 +267,49 @@ A compact version for experienced harness users. Vary by intent type:
 
 - "Optimize this prompt for the harness"
 - "Rewrite this prompt so Claude Code uses the right commands"
-- "帮我优化这个指令"
+- "이 프롬프트 다듬어줘"
 - "How should I prompt the harness for this task?"
 
-### Example 1: Vague Chinese Prompt (Project Detected)
+### Example 1: Vague Korean Prompt (Project Detected)
 
 **User input:**
 ```
-帮我写一个用户登录页面
+사용자 로그인 페이지 만들어줘
 ```
 
 **Phase 0 detects:** `package.json` with Next.js 15, TypeScript, Tailwind CSS
 
 **Optimized Prompt (Full):**
 ```
-使用项目现有技术栈（Next.js 15 + TypeScript + Tailwind CSS）实现用户登录页面。
+프로젝트의 기존 기술 스택(Next.js 15 + TypeScript + Tailwind CSS)으로 사용자 로그인 페이지를 구현한다.
 
-技术要求：
-- 沿用项目现有的组件结构和路由约定
-- 表单验证使用项目中已有的验证方案（检查是否已用 Zod/Yup/其他）
-- 认证方式：沿用项目现有认证方案（如无，默认 JWT）
-- 包含：邮箱/密码登录表单、表单验证、错误提示、加载状态、响应式布局
+기술 요구사항:
+- 프로젝트의 기존 컴포넌트 구조와 라우팅 규칙을 따른다
+- 폼 검증은 프로젝트에서 이미 쓰는 방식을 사용한다(Zod/Yup/기타 사용 여부 확인)
+- 인증 방식: 프로젝트의 기존 인증 방식을 따른다(없으면 기본 JWT)
+- 포함: 이메일/비밀번호 로그인 폼, 폼 검증, 에러 메시지, 로딩 상태, 반응형 레이아웃
 
-工作流：
-1. /plan 先规划组件结构和认证流程，参考现有页面的模式
-2. 测试先行（superpowers:test-driven-development）：编写登录表单的单元测试和认证流程的集成测试
-3. 实现登录页面和认证逻辑
-4. /code-review 审查实现
-5. /quality-gate 验证所有测试通过且页面正常渲染
+워크플로:
+1. /plan 으로 컴포넌트 구조와 인증 흐름을 먼저 계획하고, 기존 페이지 패턴을 참고한다
+2. 테스트 먼저(superpowers:test-driven-development): 로그인 폼 단위 테스트와 인증 흐름 통합 테스트를 작성한다
+3. 로그인 페이지와 인증 로직을 구현한다
+4. /code-review 로 구현을 리뷰한다
+5. /quality-gate 로 모든 테스트 통과와 페이지 정상 렌더링을 확인한다
 
-安全要求：
-- 密码不明文传输
-- 防止暴力破解（rate limiting）
-- XSS 防护
-- CSRF token
+보안 요구사항:
+- 비밀번호를 평문으로 전송하지 않는다
+- 무차별 대입 공격 방지(rate limiting)
+- XSS 방어
 
-验收标准：
-- 所有测试通过，覆盖率 80%+
-- 页面在移动端和桌面端正常渲染
-- 登录成功跳转到 dashboard，失败显示错误信息
+인수 기준:
+- 모든 테스트 통과, 커버리지 80%+
+- 모바일·데스크톱에서 페이지 정상 렌더링
+- 로그인 성공 시 dashboard 로 이동, 실패 시 에러 메시지 표시
 
-不要做：
-- 不要实现注册页面
-- 不要实现忘记密码功能
-- 不要修改现有的路由结构
+하지 말 것:
+- 회원가입 페이지는 구현하지 않는다
+- 비밀번호 찾기 기능은 구현하지 않는다
+- 기존 라우팅 구조를 수정하지 않는다
 ```
 
 ### Example 2: Moderate English Prompt

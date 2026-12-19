@@ -64,9 +64,9 @@ Texture: All elements must look created by hand using colored marker pens (black
 
 No Digital Fonts: All text, headings, and bullet points must appear handwritten or hand-printed in marker pen.
 
-Layout: Structure the 1080x1350 image as follows:
+Layout: Structure the vertical 4:5 image as follows:
 
-[INSERT THE BRIEF HERE — title, subtitle, core structure, key points, visual suggestions]
+[INSERT THE BRIEF HERE: title, subtitle, core structure, key points, visual suggestions]
 
 Use multi-colored markers for emphasis. Keep text large and legible. Make everything look hand-drawn with slight imperfections. Make it look like a photograph of an actual notebook page.
 
@@ -75,7 +75,7 @@ If approved in the brief, include the handwritten footer "[verified author and a
 
 Tell the user:
 
-> Paste this into a new Gemini chat with Create Image enabled and Nano Banana selected. Generate at 1080x1350.
+> Paste this into a new Gemini chat with Create Image enabled and Nano Banana selected. Generate at 4:5 aspect ratio, then resize to 1080x1350.
 
 ## Step 4. Offer iteration
 
@@ -85,10 +85,9 @@ After the prompt, offer:
 
 ## Rules
 
-- 1080x1350 pixel output is non-negotiable. Vertical format owns the LinkedIn feed.
+- 4:5 vertical output, resized to 1080x1350, is non-negotiable. Vertical format owns the LinkedIn feed.
 - Fill footer name and tagline only from confirmed user context. Use the suggested Repost footer only if it fits the user’s voice; omit unknown fields.
-- Never use em dashes in any output.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - Aim for bullets under 10 words without losing their meaning. Readability and accurate coverage must both pass.
 - Always wait for user approval of the brief before outputting the final prompt.
-- British English unless voice.md says otherwise.
 - If the user has brand-kit.md or colours.md in the project, bake their brand colours into the visual suggestions.

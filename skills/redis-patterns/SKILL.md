@@ -298,12 +298,11 @@ r = Redis(connection_pool=pool)
 ### Cluster Mode
 
 ```python
-from redis.cluster import RedisCluster
+from redis.cluster import ClusterNode, RedisCluster
 
 r = RedisCluster(
-    startup_nodes=[{"host": "redis-1", "port": 6379}],
+    startup_nodes=[ClusterNode("redis-1", 6379)],
     decode_responses=True,
-    skip_full_coverage_check=True,
 )
 ```
 
@@ -400,7 +399,3 @@ Use Pub/Sub for fire-and-forget. Switch to Streams if you need guaranteed delive
 | Pub/Sub | Broadcast with no delivery guarantees needed |
 | Sorted Set leaderboard | Ranked scoring, pagination |
 | HyperLogLog | Approximate unique count at low memory |
-
-## Related
-
-- Skill: `django-patterns` — Django cache framework integration

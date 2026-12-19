@@ -159,6 +159,5 @@ If rewrite requested, apply the fixes and output the revised post in a code bloc
 - Be honest. A generous scorer is useless.
 - If data is stale (14+ days old), suggest a refresh before scoring.
 - Inform the user before running an Apify scrape (costs money).
-- Never use em dashes in any output.
-- British English throughout.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - Keep the scorecard compact. It needs to look good on a big screen at events.

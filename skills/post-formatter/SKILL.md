@@ -66,7 +66,7 @@ Apply these global rules to every output:
 - Most lines: one sentence, 55 characters or fewer
 - Up to 4 lines may be mini-paragraphs (2 to 3 sentences, 110 characters or fewer)
 - Grade 6 words. Zero adverbs, zero jargon, zero fluff
-- No em dashes
+- No em dashes unless voice.md uses them
 - No questions unless the hook itself is a question
 - No emojis except checkmarks for numbered lists (1. 2. 3.) and the recycle symbol in the CTA
 - Rule of Three: use at most two trios per post
@@ -104,7 +104,6 @@ After the post, ask:
 
 - The code block contains only the finished post.
 - Enforce line length, word count, and lines count limits. Count them.
-- Never use em dashes.
-- British English unless voice.md specifies otherwise.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - If the user has voice.md in the project, tune tone and rhythm to match it.
 - Preserve required item coverage. Count nonblank lines and characters in the exact final copy.

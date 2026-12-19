@@ -22,8 +22,8 @@ text = "\n".join(page.extract_text() or "" for page in reader.pages)
 ```
 
 `extract_text()` is fine for digital PDFs. For **scanned** PDFs it returns
-empty — that's OCR territory (`ocrmypdf`
-skill's OCR endpoint). Tables extract poorly with pypdf; use `pdfplumber` when
+empty — that's OCR territory: run the `ocrmypdf`
+CLI (`ocrmypdf in.pdf out.pdf`) first. Tables extract poorly with pypdf; use `pdfplumber` when
 you need cell structure.
 
 ## Merge / split / rotate

@@ -98,9 +98,9 @@ Recreate the attached reference image with the following quote:
 "[CHOSEN QUOTE]"
 
 Critical constraints:
-- Output at exactly 1080 x 1350 pixels (4:5 vertical)
+- Output in a vertical 4:5 aspect ratio
 - Match the style, typography, and colour palette of the reference image
-- Keep the quote as the focal point — centred and legible
+- Keep the quote as the focal point: centred and legible
 - For an original quote, use no invented attribution. For a sourced quote, retain its verified attribution as approved in the brief.
 - Maintain the visual tone of the original but with the new text
 
@@ -109,7 +109,7 @@ The quote must be perfectly spelled and punctuated exactly as written above.
 
 Tell the user:
 
-> Paste this into a new Gemini chat with the reference image attached. Create Image mode, Nano Banana model, 1080x1350 output.
+> Paste this into a new Gemini chat with the reference image attached. Create Image mode, Nano Banana model, 4:5 aspect ratio. Resize the result to 1080x1350.
 
 ## Step 5. Honest expectation-setting
 
@@ -119,10 +119,9 @@ After the prompt, add:
 
 ## Rules
 
-- Always generate at 1080x1350. Horizontal quote graphics get lost on the LinkedIn feed.
+- Always generate at 4:5 aspect ratio, then resize to 1080x1350. Horizontal quote graphics get lost on the LinkedIn feed.
 - Never allow more than 15 words in the final quote. Longer quotes lose readability.
 - Never fabricate attribution. Quotes are written fresh, not sourced from real people unless the user asks for that.
-- Never use em dashes in any output.
-- British English unless voice.md specifies otherwise.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - Tune the quote options to the user's voice if voice.md exists.
 - If the user's voice is explicitly not motivational (analytical, contrarian-only, dry), flag the mismatch and ask if quote posts suit their positioning before generating.

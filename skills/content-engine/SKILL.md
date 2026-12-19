@@ -1,6 +1,6 @@
 ---
 name: content-engine
-description: Create platform-native content systems for X, LinkedIn, TikTok, YouTube, newsletters, and repurposed multi-platform campaigns. Use when the user wants social posts, threads, scripts, content calendars, or one source asset adapted cleanly across platforms.
+description: Create platform-native content systems for X, LinkedIn, TikTok, YouTube, newsletters, and repurposed multi-platform campaigns. Use when the user wants social posts, threads, scripts, content calendars, or one source asset adapted cleanly across platforms. LinkedIn personal-branding posts go to post-writer when the project has voice.md and about-me.md.
 origin: harness
 workloads: [writing]
 ---
@@ -12,7 +12,7 @@ Build platform-native content without flattening the author's real voice into pl
 ## When to Activate
 
 - writing X posts or threads
-- drafting LinkedIn posts or launch updates
+- drafting LinkedIn posts or launch updates (if the project has `voice.md` and `about-me.md`, hand LinkedIn personal-branding posts to `post-writer`, which follows those files)
 - scripting short-form video or YouTube explainers
 - repurposing articles, podcasts, demos, docs, or internal notes into public content
 - building a launch sequence or ongoing content system around a product, insight, or narrative
@@ -50,7 +50,6 @@ Run it first when:
 - the content is launch, outreach, or reputation-sensitive
 
 Reuse the resulting `VOICE PROFILE` here instead of rebuilding a second voice model.
-If the user wants Affaan / harness voice specifically, still treat `brand-voice` as the source of truth and feed it the best live or source-derived material available.
 
 ## Hard Bans
 
@@ -131,4 +130,3 @@ If a draft fails any item, rewrite that draft and run the gate again; deliver on
 
 - `brand-voice` for source-derived voice profiles
 - `crosspost` for platform-specific distribution
-- `x-api` for sourcing recent posts and publishing approved X output

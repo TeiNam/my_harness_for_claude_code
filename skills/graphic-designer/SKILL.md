@@ -155,5 +155,4 @@ Report the actual state: **HTML render pending**, **HTML + inspected PNG**, or *
 - Extract and distil the post content into the graphic. No copying the full post text.
 - Whiteboard style: always hand-drawn marker look, imperfect lines, coloured pens, notebook/whiteboard texture.
 - Branded style: always clean, flat, modern, using the user's brand colours.
-- Never use em dashes in any output.
-- British English throughout.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.

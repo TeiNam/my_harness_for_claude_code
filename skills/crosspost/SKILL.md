@@ -74,7 +74,7 @@ Do not build a second ad hoc voice checklist here unless the user explicitly wan
 ## Posting Order
 
 Default:
-0. show the final copy for every platform and wait for explicit approval — publishing is not reversible, so never post through `x-api` or any other tool without it
+0. show the final copy for every platform and wait for explicit approval — publishing is not reversible, so never post through any tool without it
 1. post the strongest native version first
 2. adapt for the secondary platforms
 3. stagger timing only if the user wants sequencing help
@@ -112,4 +112,3 @@ If a version fails any item, rewrite that version and run the gate again; hand o
 
 - `brand-voice` for reusable source-derived voice capture
 - `content-engine` for voice capture and source shaping
-- `x-api` for X publishing workflows

@@ -92,8 +92,7 @@ Ask:
 
 - 40 characters maximum per line. Count them.
 - No questions in the opening line.
-- No em dashes.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - No filler words. Every word earns its place.
 - Prefer digits over spelled numbers (3, not three).
-- British English unless voice.md says otherwise.
 - Preserve uncertainty in the source. Never invent a result or certainty to make a hook stronger. Count the exact characters with an available text tool before delivery. Rewrite any line over 40 characters (or any question in line 1) yourself and recount; deliver only when all 12 lines pass. Do not hand back a hook you know breaks a rule with a note asking the user to fix it.

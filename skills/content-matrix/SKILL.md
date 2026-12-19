@@ -40,7 +40,7 @@ Then call AskUserQuestion:
     "multiSelect": false,
     "options": [
       {"label": "I will type them", "description": "I have 3 to 4 content pillars to use"},
-      {"label": "Pull from voice.md", "description": "Use the topics already defined in my voice files"},
+      {"label": "Pull from about-me.md", "description": "Use the Topic pillars section in my about-me.md"},
       {"label": "Suggest them for me", "description": "Based on my about-me.md, recommend 4 pillars"}
     ]
   }
@@ -104,5 +104,4 @@ When file tools are available, also offer to append the drafted post into the sa
 - Minimum 3 pillars, maximum 5. More than 5 dilutes the matrix.
 - Every cell idea must be specific to that pillar AND that format. Do not reuse the same idea across pillars.
 - Tune the language to the user's voice if voice.md exists.
-- British English unless voice.md specifies American.
-- Never use em dashes.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.

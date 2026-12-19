@@ -160,7 +160,8 @@ async def transfer_credits(from_user_id: ObjectId, to_user_id: ObjectId, amount:
 async def watch_chat_histories(user_id: ObjectId):
     pipeline = [{"$match": {"fullDocument.user_id": user_id}}]
 
-    async with db.chat_histories.watch(
+    # PyMongo Async 의 watch() 는 코루틴: await 한 뒤 스트림 컨텍스트에 들어간다
+    async with await db.chat_histories.watch(
         pipeline,
         full_document="updateLookup"
     ) as stream:

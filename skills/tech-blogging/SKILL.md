@@ -14,7 +14,7 @@ workloads: [writing]
 Tech blog posts that work share a structure: a concrete problem, a working
 artifact, and the smallest amount of explanation that still teaches. Pair
 this skill with `article-writing` (long-form discipline), `crosspost`
-(distribution), `seo` (discoverability), and `brand-voice` (consistency
+(distribution), `seo-geo-aeo` (discoverability), and `brand-voice` (consistency
 across destinations).
 
 ## When to Activate

@@ -155,7 +155,7 @@ Create newsletter-voice.md in the project root. Single file, 800 to 1,200 words 
 
 Fill every section from the samples (or tuned archetype defaults). No generic filler. If the samples do not cover something, say "no clear pattern across samples" rather than guessing.
 
-Before Step 4, check the file against the Rules below: every rule traces to a sample (or a tuned archetype default), nothing repeats voice.md, the word count is within 800 to 1,200, and there are no em dashes. Fix the failing sections and check again until all pass.
+Before Step 4, check the file against the Rules below: every rule traces to a sample (or a tuned archetype default), nothing repeats voice.md, the word count is within 800 to 1,200, and em dash use matches voice.md (none by default). Fix the failing sections and check again until all pass.
 
 ## Step 4. Confirm and hand off
 
@@ -180,5 +180,4 @@ One file in the project root:
 - Do not duplicate content from voice.md. Reference it where relevant. newsletter-voice.md adds newsletter-specific rules only.
 - Do not bake in the user's specific names, URLs, or signoff phrases unless they appear consistently across 2 or more samples.
 - Do not produce a separate voice or banned-words file. Absence patterns live inside newsletter-voice.md as a single section.
-- British English throughout unless samples are clearly American.
-- Never use em dashes in any output file or in any draft.
+- Spelling and punctuation follow voice.md and the newsletter samples. Defaults when neither specifies: British English, no em dashes.

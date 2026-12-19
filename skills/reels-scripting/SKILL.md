@@ -1,7 +1,7 @@
 ---
 name: reels-scripting
 description: >
-  Turn a reference Instagram Reel into a script for your own Reel, tuned to your voice and repurposed from your newsletter content. Takes a Reel URL or Notion reference link, uses Apify to scrape the video, sends it to Gemini 2.5 Flash for full transcript + hook + structure analysis, then writes a new script applying the same patterns to your newsletter topic. Use this skill whenever the user says "script a reel", "reels scripting", "turn this into a reel", pastes an Instagram Reel URL, or references their Notion outlier reels database. The URL-to-video-analysis route needs APIFY_API_TOKEN and GOOGLE_AI_API_KEY; supplied input can skip the corresponding stages.
+  Turn a reference Instagram Reel into a script for your own Reel, tuned to your voice and repurposed from your newsletter content. Takes a Reel URL or Notion reference link, uses Apify to scrape the video, sends it to the current Gemini Flash model for full transcript + hook + structure analysis, then writes a new script applying the same patterns to your newsletter topic. Use this skill whenever the user says "script a reel", "reels scripting", "turn this into a reel", pastes an Instagram Reel URL, or references their Notion outlier reels database. The URL-to-video-analysis route needs APIFY_API_TOKEN and GOOGLE_AI_API_KEY; supplied input can skip the corresponding stages.
 origin: charlie947/social-media-skills
 workloads: [social-content]
 ---
@@ -25,8 +25,8 @@ When this skill triggers, go straight to Step 1. Do not summarise.
 The full Apify + Gemini video-analysis route needs:
 
 - `APIFY_API_TOKEN` environment variable (Instagram scraping)
-- `GOOGLE_AI_API_KEY` environment variable (Gemini 2.5 Flash video analysis)
-- Node.js 18+ and the `apify-client` and `@google/generative-ai` packages
+- `GOOGLE_AI_API_KEY` environment variable (Gemini Flash video analysis)
+- Node.js 22+ and the `apify-client` and `@google/genai` packages (`@google/generative-ai` is deprecated)
 
 Check only the capabilities needed for the chosen route. For URL extraction and Gemini video analysis, verify the user's existing credentials are present without printing them, then verify the provider and model are available. Missing credentials, packages, a private video or an unavailable model leave that stage pending. Explain what is missing; do not modify account configuration or silently substitute a provider.
 
@@ -63,12 +63,12 @@ Run the script. Confirm file size and metadata (views, likes, aggregate comment 
 
 A single Reel is a reference, not a verified outlier. Call it an outlier only when supplied or explicitly requested comparison data establishes its performance relative to the same creator’s recent posts; cite the sample, window and multiple. Do not invent that baseline.
 
-## Step 4. Analyse with Gemini 2.5 Flash
+## Step 4. Analyse with Gemini Flash
 
 Extend the Node script (or run a second pass) that:
 
 1. Reads the downloaded `.mp4` as base64.
-2. Calls `genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })`.
+2. Calls `new GoogleGenAI({ apiKey }).models.generateContent({ model, contents })` with the current Gemini Flash model id (for example `gemini-3.8-flash` as of 2026-12; check https://ai.google.dev/gemini-api/docs/models first, since Flash ids are retired regularly).
 3. Sends the video with this exact prompt:
 
 ```
@@ -113,7 +113,7 @@ Apply these rules (non-negotiable):
 - Mirror the hook's word count and structure from the reference analysis.
 
 ### Body
-- British English. Short sentences. No em dashes, no semicolons.
+- Short sentences. Spelling and punctuation follow voice.md; when it doesn't specify, default to British English, no em dashes, no semicolons.
 - Use "you" and "just" conversationally ("you just drop in...").
 - Never merge three or more staccato fragments. Combine into one flowing sentence.
 - Never state the conclusion. Let the facts do the work.
@@ -197,7 +197,7 @@ Deliver the reviewed script and matching caption in the project, with reference 
 - Never skip the 95/100 QA gate.
 - Always read voice.md and about-me.md before writing. Voice match is non-negotiable.
 - Never invent metrics from the reference Reel. Use only verified supplied or fetched metadata, and mark absent metrics unavailable.
-- British English. No em dashes. No semicolons.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes, no semicolons.
 - Every script includes the matching caption; include a comment trigger only when the promised delivery works.
 - If reference access fails, report the failed stage and offer supplied video/transcript input. Do not fabricate video analysis.
-- Gemini 2.5 Flash is the model. Do not substitute without the user's approval.
+- Use the current Gemini Flash model; check Google's model list (https://ai.google.dev/gemini-api/docs/models) before running. Switching to a non-Gemini provider still needs the user's approval.

@@ -105,8 +105,8 @@ Using the attached reference photo of me, generate a YouTube thumbnail at 1280 x
 
 Composition:
 - Place me [left / right / centre] filling [30-50]% of the frame
-- My expression: [tone details — e.g., shocked with wide eyes and open mouth]
-- My gaze: [direction — e.g., looking directly at camera / looking off-frame toward the text]
+- My expression: [tone details, e.g., shocked with wide eyes and open mouth]
+- My gaze: [direction, e.g., looking directly at camera / looking off-frame toward the text]
 
 Text:
 - Display "[hook phrase]" in large bold sans-serif typography
@@ -117,7 +117,7 @@ Text:
 Colour palette:
 - Primary: [hex]
 - Accent: [hex]
-- Background: [hex] — [describe treatment: flat, gradient, blurred scene, etc.]
+- Background: [hex], [describe treatment: flat, gradient, blurred scene, etc.]
 
 Supporting element: [specific description of the supporting visual]
 
@@ -139,10 +139,9 @@ Tell the user:
 ## Rules
 
 - 1280x720 pixels (16:9). YouTube's native thumbnail size.
-- Never include the reference photo path in the prompt itself — the user attaches the photo separately.
+- Never include the reference photo path in the prompt itself. The user attaches the photo separately.
 - Never allow more than 6 words of text, 5 is ideal, 3 is best.
 - Face must always be a visible focal point. No face-hidden compositions.
-- Never use em dashes.
-- British English unless voice.md specifies otherwise.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - If brand-kit.md is in the project, read it and use exact brand colours.
 - Recommend the user keep a consistent thumbnail style across videos for channel recognition.

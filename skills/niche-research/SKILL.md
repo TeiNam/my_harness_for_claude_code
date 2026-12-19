@@ -131,5 +131,4 @@ After the table, ask:
 - Keep the table compact, with the coverage note outside it.
 - If fewer than 20 themes pass the filter, say so. Do not pad with weak items.
 - Indexed results do not prove a full feed scan. Missing feed access is a limitation, not evidence of no relevant stories.
-- British English throughout. DD/MM/YYYY date format.
-- Never use em dashes.
+- Spelling, dates and punctuation follow voice.md if it exists. Defaults otherwise: British English, DD/MM/YYYY dates, no em dashes.
