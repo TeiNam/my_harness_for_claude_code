@@ -178,7 +178,8 @@ async function main() {
         ? `terminated by signal ${result.signal}`
         : 'missing exit status';
     writeStderr(`[Hook] legacy hook execution failed for ${hookId}: ${failureDetail}`);
-    process.exit(1);
+    // 래퍼 쪽 실패는 비치명 오류 — 사용자 도구 호출을 막지 않도록 0 으로 끝낸다
+    process.exit(0);
   }
 
   process.exit(Number.isInteger(result.status) ? result.status : 0);
