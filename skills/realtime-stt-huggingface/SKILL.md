@@ -142,17 +142,21 @@ plan for ~0.05 RTF on GPU.
 ```python
 from pyannote.audio import Pipeline
 
+# pyannote.audio 4.x: `token=` (not `use_auth_token=`); accept the model's HF conditions first
 pipeline = Pipeline.from_pretrained(
-    "pyannote/speaker-diarization-3.1",
-    use_auth_token=HF_TOKEN,
+    "pyannote/speaker-diarization-community-1",
+    token=HF_TOKEN,
 )
-diarization = pipeline(audio_path, num_speakers=2)
-# RTTM-style segments: speaker, start, end
+output = pipeline(audio_path, num_speakers=2)
+for turn, speaker in output.speaker_diarization:
+    print(f"{speaker} {turn.start:.1f}-{turn.end:.1f}s")
 ```
 
 For real-time: run diarization on a buffered window (e.g. last 30 s) every
-3–5 s and reconcile with ASR timestamps. Or use online diarization via
-pyannote's `OnlinePipeline` (lower quality, real-time).
+3–5 s and reconcile with ASR timestamps. pyannote.audio itself has no online
+pipeline — for streaming diarization use a separate tool such as
+[`diart`](https://github.com/juanmc2005/diart) (built on pyannote models; lower
+quality than offline, real-time; it pins `numpy<2`, so give it its own env).
 
 ## Server Skeleton (WebSocket)
 
