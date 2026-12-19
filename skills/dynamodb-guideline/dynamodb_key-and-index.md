@@ -73,7 +73,7 @@ sk = "SETTINGS"
 
 # Pattern 2 — Time sorting (ISO8601 String)
 sk = "MSG#2024-01-15T10:05:00.000Z"     # Ascending time sort
-sk = f"MSG#{datetime.utcnow().isoformat()}Z"
+sk = f"MSG#{datetime.now(UTC).isoformat(timespec='milliseconds').replace('+00:00', 'Z')}"
 
 # Pattern 3 — Hierarchical structure (begins_with range query)
 sk = "MSG#2024-01#msg789"               # Monthly filter
@@ -85,7 +85,7 @@ sk = "MSG#2024-01-15#msg789"            # Daily filter
 # ScanIndexForward=False enables reverse, but
 # for certain patterns store inverted timestamp
 MAX_TIMESTAMP = 9999999999999
-inverted_ts = MAX_TIMESTAMP - int(datetime.utcnow().timestamp() * 1000)
+inverted_ts = MAX_TIMESTAMP - int(datetime.now(UTC).timestamp() * 1000)
 sk = f"MSG#{inverted_ts:013d}"  # Ascending sort = newest first
 ```
 

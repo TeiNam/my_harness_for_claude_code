@@ -87,7 +87,7 @@ Using raw driver without ODM, so schema validation performed directly in app.
 ```python
 # Python: Input validation with Pydantic
 from pydantic import BaseModel, EmailStr
-from datetime import datetime
+from datetime import UTC, datetime
 from bson import ObjectId
 
 class UserCreate(BaseModel):
@@ -95,7 +95,7 @@ class UserCreate(BaseModel):
     display_name: str
 
 def to_user_doc(data: UserCreate) -> dict:
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
     return {
         "email": data.email,
         "display_name": data.display_name,
@@ -213,7 +213,7 @@ await db.users.update_one(
 await db.users.update_one(
     {"_id": user_id},
     {"$push": {"recent_logins": {
-        "$each": [datetime.utcnow()],
+        "$each": [datetime.now(UTC)],
         "$slice": -10  # Keep only recent 10
     }}}
 )
@@ -226,8 +226,8 @@ await db.users.update_one(
 await db.user_settings.update_one(
     {"user_id": user_id, "setting_key": key},
     {
-        "$set": {"setting_value": value, "updated_at": datetime.utcnow()},
-        "$setOnInsert": {"created_at": datetime.utcnow()}
+        "$set": {"setting_value": value, "updated_at": datetime.now(UTC)},
+        "$setOnInsert": {"created_at": datetime.now(UTC)}
     },
     upsert=True
 )
@@ -245,7 +245,7 @@ await db.user_settings.find_one({
 # Update nested field
 await db.user_settings.update_one(
     {"user_id": user_id},
-    {"$set": {"setting_data.theme": "light", "updated_at": datetime.utcnow()}}
+    {"$set": {"setting_data.theme": "light", "updated_at": datetime.now(UTC)}}
 )
 ```
 
