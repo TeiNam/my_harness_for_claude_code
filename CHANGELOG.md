@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-19
 
+- fix(skills): Python·AI·AWS 스킬 감사 결함 수정 (v0.31.1) (#119) (239c7d5)
+- chore(changelog): 스쿼시 머지 #117 누락분 정정 (#118) (b34c94d)
 - fix(skills): DB·글쓰기·소셜 스킬 감사 결함 수정 (v0.31.0) (#117) (89b54ce)
 - chore(changelog): 스쿼시 머지 #115 누락분 정정 (#116) (7c24fb9)
 - fix(skills): 위험도 높은 스킬 결함 3건 수정 (v0.30.4) (#115) (fa50e0c)
