@@ -48,8 +48,9 @@ for (const [model, expected] of CASES) {
   });
 }
 
-test('Opus 5.5 / Fable 5.x cache-read multipliers are 0.05x / 0.025x', () => {
+test('Opus 5.5 / Sonnet 5.5 / Fable 5.x cache-read multipliers are 0.05x / 0.05x / 0.025x', () => {
   assert.strictEqual(RATE_TABLE.opus.cacheRead, RATE_TABLE.opus.in * 0.05);
+  assert.strictEqual(RATE_TABLE.sonnet.cacheRead, RATE_TABLE.sonnet.in * 0.05);
   assert.strictEqual(RATE_TABLE.fable.cacheRead, RATE_TABLE.fable.in * 0.025);
   assert.strictEqual(RATE_TABLE.fable51.cacheRead, RATE_TABLE.fable51.in * 0.025);
 });

@@ -240,7 +240,7 @@ await db.contents.update_one(
     {"_id": content_id},
     {
         "$inc": {"stats.comment_count": 1},
-        "$set": {"updated_at": datetime.utcnow()}
+        "$set": {"updated_at": datetime.now(UTC)}
     }
 )
 # On query
@@ -288,7 +288,7 @@ await db.purchases.find({"user_id": user_id}).to_list(100)
 ```
 
 > WARNING: MongoDB has no auto-update hook for `updated_at`.
-> Must explicitly include `"$set": {"updated_at": datetime.utcnow()}` in all `update_one` / `update_many`.
+> Must explicitly include `"$set": {"updated_at": datetime.now(UTC)}` in all `update_one` / `update_many`.
 
 ## Collection Design Checklist
 - [ ] Read patterns (API response structure) defined before design
