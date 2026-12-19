@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-19
 
+- fix(hooks): 래퍼의 자식 실패 경로를 exit 0 으로 (v0.30.3) (#113) (9fed779)
+- chore(changelog): 스쿼시 머지 #111 누락분 정정 (#112) (a00fe9b)
 - fix: prompt-audit 지적 사항 반영 (v0.30.2) (#111) (5f34246)
 
 ## 2026-12-18
