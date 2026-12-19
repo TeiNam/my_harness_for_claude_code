@@ -66,6 +66,7 @@ def print_intro(model: str) -> None:
 
 ```python
 from textual.app import App, ComposeResult
+from textual.binding import Binding
 from textual.widgets import Static, Input, RichLog
 from textual.containers import Vertical
 
@@ -77,6 +78,9 @@ class AgentApp(App):
     #banner { border: heavy #258bff; text-align: center; }
     #model  { color: #258bff; }
     """
+    # textual 기본 종료 키는 ctrl+q 이고 ctrl+c 는 "더 이상 종료하지 않는다" 안내만 띄운다.
+    # 표준 단축키(ctrl+c 종료)를 맞추려면 priority 바인딩으로 명시한다 (ctrl+q 는 상속돼 그대로 남는다).
+    BINDINGS = [Binding("ctrl+c", "quit", "종료", priority=True)]
 
     def __init__(self, model: str) -> None:
         super().__init__()
@@ -88,7 +92,8 @@ class AgentApp(App):
         yield Static(LOGO, id="logo")
         yield Static("Your AI assistant for deep research.")
         yield Static(f"Model: {self.model}", id="model")
-        yield RichLog(id="chatlog")          # 대화/도구 이벤트
+        yield RichLog(id="chatlog")          # 대화/도구 이벤트 (확정된 메시지만)
+        yield Static("", id="live")          # 스트리밍 중인 응답 한 덩어리
         yield Input(placeholder="Ask anything…", id="editor")
         yield Static("esc 중단  ·  ctrl+c 종료  ·  /help", id="hintbar")
 
@@ -101,7 +106,7 @@ class AgentApp(App):
         log = self.query_one("#chatlog", RichLog)
         log.write(f"> {event.value}")
         event.input.value = ""
-        # 여기서 LLM 호출 (async) → 토큰 스트림을 log.write 로 흘림
+        # 여기서 LLM 호출 (async) → 아래 stream_reply 로 #live 를 갱신
 
 if __name__ == "__main__":
     AgentApp(model="claude-opus-5-5").run()
@@ -112,16 +117,25 @@ if __name__ == "__main__":
 textual은 이미 asyncio 루프 위에 돈다. Rust처럼 채널을 손수 짤 필요 없이 `async` 핸들러 안에서 SDK의 async 스트림을 `await for`로 받아 위젯을 갱신하면 된다:
 
 ```python
+from rich.markdown import Markdown
+
 async def stream_reply(self, prompt: str) -> None:
     log = self.query_one("#chatlog", RichLog)
+    live = self.query_one("#live", Static)
+    buffer = ""
     async with client.messages.stream(...) as stream:
         async for text in stream.text_stream:
-            log.write(text, expand=False)   # UI 스레드 안전 (textual이 관리)
+            buffer += text
+            live.update(buffer)   # 같은 위젯 내용만 교체 — UI 스레드 안전 (textual이 관리)
+    log.write(Markdown(buffer))   # 끝나면 한 번만 로그에 확정
+    live.update("")
 ```
+
+`RichLog.write()` 는 호출마다 새 줄을 추가한다. 토큰마다 부르면 토큰 하나가 한 줄이 되므로, 버퍼에 모아 한 위젯을 `update()` 한다.
 
 ## 이 언어 고유 함정
 
 - **`visibleLength` 불필요** — rich/textual이 셀 폭을 알아서 계산.
 - **rich vs textual 선택 실수** — 입력창·실시간 갱신이 필요하면 rich만으로는 부족하다. rich는 출력 전용, textual이 상호작용 담당.
 - **CSS로 스타일 분리** — textual은 위젯 스타일을 별도 CSS 블록/파일로 뺀다. 색 하드코딩 대신 `#id`·클래스로.
-- **키 바인딩** — textual은 `BINDINGS` 클래스 변수로 `esc`/`ctrl+c`/`↑↓`를 선언적으로 등록.
+- **키 바인딩** — textual은 `BINDINGS` 클래스 변수로 `esc`/`ctrl+c`/`↑↓`를 선언적으로 등록. 기본 종료 키는 `ctrl+q` 이고 `ctrl+c` 는 종료하지 않으므로, `ctrl+c` 종료는 `Binding("ctrl+c", "quit", priority=True)` 로 명시해야 한다.

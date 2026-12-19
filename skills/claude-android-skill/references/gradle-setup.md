@@ -40,12 +40,12 @@ project-root/
 ```toml
 [versions]
 # SDK versions
-compileSdk = "34"
+compileSdk = "36"
 minSdk = "24"
-targetSdk = "34"
+targetSdk = "36"   # Google Play: new apps/updates must target API 36 (since 2026-08-31)
 
 # Kotlin & Compose
-kotlin = "1.9.22"
+kotlin = "2.5.0"   # Compose compiler ships with Kotlin 2.x
 kotlinxCoroutines = "1.7.3"
 kotlinxSerializationJson = "1.6.2"
 kotlinxDatetime = "0.5.0"
@@ -64,15 +64,15 @@ dataStore = "1.0.0"
 protobuf = "3.25.2"
 
 # DI
-hilt = "2.50"
+hilt = "2.61"
 
 # Networking
 retrofit = "2.9.0"
 okhttp = "4.12.0"
 
 # Build
-androidGradlePlugin = "8.2.2"
-ksp = "1.9.22-1.0.17"
+androidGradlePlugin = "8.13.2"   # AGP 9.x enables built-in Kotlin — drop kotlin-android when migrating
+ksp = "2.3.16"     # KSP2 is versioned independently of Kotlin
 
 [libraries]
 # Kotlin
@@ -128,12 +128,14 @@ turbine = { group = "app.cash.turbine", name = "turbine", version = "1.0.0" }
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "androidGradlePlugin" }
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
+compose-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }
 android-library = { id = "com.android.library", version.ref = "androidGradlePlugin" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
@@ -168,6 +170,7 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
+    compileOnly(libs.compose.gradlePlugin)
 }
 
 gradlePlugin {
@@ -219,18 +222,21 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
             extensions.configure<LibraryExtension> {
                 configureKotlinAndroid(this)
-                defaultConfig.targetSdk = 34
+                defaultConfig.targetSdk = 36
             }
         }
     }
 }
 
 // KotlinAndroid.kt (shared configuration)
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+
 internal fun Project.configureKotlinAndroid(
     commonExtension: CommonExtension<*, *, *, *, *, *>,
 ) {
     commonExtension.apply {
-        compileSdk = 34
+        compileSdk = 36
 
         defaultConfig {
             minSdk = 24
@@ -240,10 +246,13 @@ internal fun Project.configureKotlinAndroid(
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17
         }
+    }
 
-        kotlinOptions {
-            jvmTarget = JavaVersion.VERSION_17.toString()
-            freeCompilerArgs = freeCompilerArgs + listOf(
+    // Kotlin 2.2+ removed the android { kotlinOptions {} } DSL — use compilerOptions
+    extensions.configure<KotlinAndroidProjectExtension> {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+            freeCompilerArgs.addAll(
                 "-opt-in=kotlin.RequiresOptIn",
                 "-opt-in=kotlinx.coroutines.ExperimentalCoroutinesApi",
             )
@@ -260,6 +269,8 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("com.android.library")
+            // Kotlin 2.x: the Compose compiler is a Kotlin plugin, versioned with Kotlin
+            pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
 
             val extension = extensions.getByType<LibraryExtension>()
             configureAndroidCompose(extension)
@@ -274,11 +285,6 @@ internal fun Project.configureAndroidCompose(
     commonExtension.apply {
         buildFeatures {
             compose = true
-        }
-
-        composeOptions {
-            kotlinCompilerExtensionVersion =
-                libs.findVersion("androidxComposeCompiler").get().toString()
         }
 
         dependencies {

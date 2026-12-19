@@ -95,11 +95,13 @@ Orca 브라우저가 실패하면 Playwright 로 넘어간다(아래 Integration
 
 ## Integration
 
-경로는 둘이다. 순서를 지킨다:
+경로는 셋이다. 순서를 지킨다:
 
-1. **Orca 임베디드 브라우저** (`orca-cli`) — 1순위. `ORCA_PANE_KEY`·`ORCA_AGENT_HOOK_PORT` 가
-   있으면 Orca 안이다. 위 표의 동작을 전부 커버하므로 여기서 멈춘다.
-2. **Playwright** — 1번이 **실패할 때만**(Orca 미실행, 임베디드 브라우저가 막히는 사이트,
+1. **`ego-browser`** — 1순위. 사용자의 로그인 세션을 그대로 쓰는 Chromium 이다. 작업 전에
+   `ego-browser skill` 로 사용법을 받는다. 되면 여기서 멈춘다.
+2. **Orca 임베디드 브라우저** (`orca-cli`) — 1번이 없거나 실패할 때. `ORCA_PANE_KEY`·
+   `ORCA_AGENT_HOOK_PORT` 가 있으면 Orca 안이다. 위 표의 동작을 전부 커버한다.
+3. **Playwright** — 1·2번이 **모두 실패할 때만**(Orca 미실행, 임베디드 브라우저가 막히는 사이트,
    영상 녹화가 필요한 경우). `npx playwright` 스크립트로 헤드리스 구동한다. 이 폴백이 잦아지면
    그때 MCP 로 등록한다: `claude mcp add -s user playwright -- npx -y @playwright/mcp
    --headless --browser chromium`.
@@ -107,4 +109,3 @@ Orca 브라우저가 실패하면 Playwright 로 넘어간다(아래 Integration
 Claude for Chrome 확장·`chrome-cli`·Puppeteer 는 이 경로에 넣지 않는다 — 조작 층(접근성
 스냅샷·element ref·대기)이 없거나 Orca 와 중복이다.
 
-Pair with `/canary-watch` for post-deploy monitoring.

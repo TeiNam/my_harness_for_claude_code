@@ -24,11 +24,29 @@ Use `calculateMetadata` on a `<Composition>` to dynamically set duration, dimens
 
 ## Setting duration based on a video
 
-Use the `getMediaMetadata()` function from the mediabunny/metadata skill to get the video duration:
+Define a small `getMediaMetadata()` helper with Mediabunny (same approach as [get-video-duration.md](get-video-duration.md) and [get-video-dimensions.md](get-video-dimensions.md)); the examples below reuse it:
+
+```tsx
+// get-media-metadata.ts
+import {Input, ALL_FORMATS, UrlSource} from 'mediabunny';
+
+export const getMediaMetadata = async (src: string) => {
+  const input = new Input({
+    formats: ALL_FORMATS,
+    source: new UrlSource(src, {getRetryDelay: () => null}),
+  });
+  const durationInSeconds = await input.computeDuration();
+  const videoTrack = await input.getPrimaryVideoTrack();
+  const dimensions = videoTrack
+    ? {width: videoTrack.displayWidth, height: videoTrack.displayHeight}
+    : null;
+  return {durationInSeconds, dimensions};
+};
+```
 
 ```tsx
 import {CalculateMetadataFunction} from 'remotion';
-import {getMediaMetadata} from '../get-media-metadata';
+import {getMediaMetadata} from './get-media-metadata';
 
 const calculateMetadata: CalculateMetadataFunction<Props> = async ({props}) => {
   const {durationInSeconds} = await getMediaMetadata(props.videoSrc);
