@@ -265,6 +265,6 @@ Two files in the project root:
 - If samples contradict each other, note the contradiction in voice.md rather than smoothing it over.
 - Keep about-me.md under 300 words.
 - Keep voice.md under 500 words.
-- British English throughout unless the samples are clearly American.
-- Never use em dashes in any output file or in any draft.
+- Match the samples' spelling (British or American); default to British English only when the samples don't show it.
+- Record the samples' em dash use in voice.md. When the samples don't use them or don't show it, default to none in output files and drafts.
 - Do not create a separate absence profile. Absence signals live inside voice.md.

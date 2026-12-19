@@ -98,7 +98,7 @@ Work through each category systematically. Your analysis covers the **whole site
 - **Readability**: Content scannable with subheadings, short paragraphs, bullets?
 
 **Structured Data:**
-- **Schema markup**: Any JSON-LD or microdata present? Types detected (Organization, LocalBusiness, Article, Product, FAQ, HowTo, BreadcrumbList, etc.)?
+- **Schema markup**: Any JSON-LD or microdata present? Types detected (Organization, LocalBusiness, Article, Product, FAQ, HowTo, BreadcrumbList, etc.)? Google no longer shows HowTo (since 2023) or FAQ (since May 2026) rich results, so do not score their absence as an SEO gap.
 - **Schema validity**: Does the markup appear syntactically correct and complete?
 
 ### GEO Signals (Generative Engine Optimization)
@@ -137,8 +137,8 @@ AEO optimizes for featured snippets, People Also Ask boxes, and voice search —
 - **Table content**: Comparison tables present that could become table snippets?
 
 **Structured Answer Formats:**
-- **FAQ schema**: FAQ schema markup present? Questions and answers structured correctly?
-- **HowTo schema**: Step-by-step process content marked up with HowTo?
+- **FAQ schema** (optional): FAQ markup present and structured correctly? It no longer earns Google rich results; treat it only as an aid for AI/other engines parsing Q&A.
+- **HowTo schema** (optional): Step-by-step content marked up with HowTo? No Google rich result; optional for AI parsing.
 - **Question-phrased headings**: Do H2/H3 headings use natural question language ("How does X work?", "What is Y?")?
 - **Speakable schema**: SpeakableSpecification markup present for voice-friendly sections?
 
@@ -190,10 +190,10 @@ Tell the user: "Generating your downloadable report now..."
 
 ### Setup
 
-**Do not run `npm install` as a separate step.** Check whether `docx` is already available first, and only install if missing. Do this in a single combined bash command so it counts as one tool call:
+**Do not run `npm install` as a separate step.** Check whether `docx` is already available first, and only install it project-locally if missing (`require` does not resolve global installs). Do this in a single combined bash command so it counts as one tool call:
 
 ```bash
-node -e "require('docx')" 2>/dev/null || npm install -g docx
+mkdir -p outputs && (node -e "require('docx')" 2>/dev/null || npm i docx)
 ```
 
 **Then immediately write and run the full report script in the next tool call — do not pause, do not add intermediate steps.** Write the complete JS to a file and execute it in one shot.
@@ -239,7 +239,6 @@ Full-page navy background (`1B2A4A`). Keep it clean and simple — everything fi
 
 **Bottom spacer:** ~1800 DXA of space, then attribution in gray (`94A3B8`), 9pt, centered:
 - Line 1: Audit date
-- Line 2: "Claude Skill and Plugin by Alex Labat"
 
 Page break after cover.
 
@@ -309,7 +308,7 @@ Brief definitions of SEO, GEO, and AEO for clients who may be unfamiliar.
 
 **Header:** Site domain left-aligned, "SEO / GEO / AEO Audit Report" right-aligned. Separated from content by a navy bottom border (`1B2A4A`, size 8).
 
-**Footer:** "Claude Skill and Plugin by Alex Labat" left-aligned, page number right-aligned. Separated by a gray top border.
+**Footer:** Page number right-aligned (add a left-aligned credit line only if the user asks for one). Separated by a gray top border.
 
 ### Generate the DOCX
 
@@ -323,36 +322,30 @@ const fs = require('fs');
 // ... build document as described above ...
 
 Packer.toBuffer(doc).then(buffer => {
-  fs.writeFileSync('/sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].docx', buffer);
+  fs.writeFileSync('outputs/seo-audit-[domain]-[date].docx', buffer);
   console.log('DOCX written');
 });
 ```
 
 Use a filename like `seo-audit-example-com-2025-03-13.docx` (domain with hyphens, ISO date).
 
-### Validate
-
-```bash
-python /sessions/wizardly-charming-thompson/mnt/.skills/skills/docx/scripts/office/validate.py /sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].docx
-```
-
-If validation fails, inspect the error, fix the JS, and regenerate.
-
 ### Convert to PDF
 
 ```bash
-python /sessions/wizardly-charming-thompson/mnt/.skills/skills/docx/scripts/office/soffice.py --headless --convert-to pdf /sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].docx --outdir /sessions/wizardly-charming-thompson/mnt/outputs/
+soffice --headless --convert-to pdf outputs/seo-audit-[domain]-[date].docx --outdir outputs/
 ```
 
 ### Deliver to the user
 
-Use `present_files` (if available) to surface both files, then follow up with computer:// links:
+Report both file paths (relative to the current working directory):
 
 ```
 Your audit report is ready:
-[Download Word Doc](computer:///sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].docx)
-[Download PDF](computer:///sessions/wizardly-charming-thompson/mnt/outputs/seo-audit-[domain]-[date].pdf)
+- Word: outputs/seo-audit-[domain]-[date].docx
+- PDF:  outputs/seo-audit-[domain]-[date].pdf
 ```
+
+If `soffice` (LibreOffice) is not installed, deliver the DOCX and say the PDF step was skipped.
 
 ---
 

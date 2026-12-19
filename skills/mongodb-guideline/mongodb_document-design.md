@@ -198,14 +198,14 @@ Most MongoDB performance issues originate from global queries.
 
 ```python
 # FAIL: Global query: full collection scan
-await db.messages.find({"text": {"$regex": "Jeju"}})
+await db.messages.find({"text": {"$regex": "Jeju"}}).to_list(100)
 
 # PASS: Owner isolation: user_id first, then other conditions
 await db.messages.find({
     "user_id": user_id,             # Always first
     "conversation_id": conv_id,     # Second isolation level
     "created_at": {"$gte": since}
-})
+}).to_list(100)
 ```
 
 ### Principle 2 — Prohibit Single Index on Type/Status Field, Use Compound Index
@@ -251,27 +251,27 @@ doc = await db.contents.find_one({"_id": content_id}, {"stats.comment_count": 1}
 
 ```python
 # FAIL: Time range only → slow even with created_at index if range is wide
-await db.events.find({"created_at": {"$gte": today_start}})
+await db.events.find({"created_at": {"$gte": today_start}}).to_list(100)
 
 # PASS: Owner + time range compound condition
 await db.events.find({
     "user_id": user_id,
     "created_at": {"$gte": today_start, "$lt": today_end}
-})
+}).to_list(100)
 ```
 
 ### Principle 5 — Isolate via Collection Design (Horizontal Separation)
 
 ```python
 # FAIL: One events collection mixing all event types
-await db.events.find({"type": "chat_message", "user_id": user_id})
-await db.events.find({"type": "login",        "user_id": user_id})
-await db.events.find({"type": "purchase",     "user_id": user_id})
+await db.events.find({"type": "chat_message", "user_id": user_id}).to_list(100)
+await db.events.find({"type": "login",        "user_id": user_id}).to_list(100)
+await db.events.find({"type": "purchase",     "user_id": user_id}).to_list(100)
 
 # PASS: Separate collection per type → smaller collections, better index efficiency
-await db.chat_messages.find({"user_id": user_id})
-await db.login_events.find({"user_id": user_id})
-await db.purchases.find({"user_id": user_id})
+await db.chat_messages.find({"user_id": user_id}).to_list(100)
+await db.login_events.find({"user_id": user_id}).to_list(100)
+await db.purchases.find({"user_id": user_id}).to_list(100)
 ```
 
 ---

@@ -140,6 +140,5 @@ After the analysis:
 - Keep the analysis direct. No fluff, no filler.
 - Never invent metrics not present in the export.
 - Flag data quality issues (missing columns, odd date ranges) instead of silently working around them.
-- Never use em dashes.
-- British English unless voice.md specifies otherwise.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - Recommend running this monthly. Patterns only surface over time.

@@ -267,6 +267,5 @@ After all 4 prompts, say:
 - No job titles in headlines.
 - No block paragraphs anywhere.
 - Each image prompt must be fully self-contained.
-- Never use em dashes.
-- British English throughout.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - Do NOT offer to write a launch post or engagement strategy after the design brief. End at the design brief.

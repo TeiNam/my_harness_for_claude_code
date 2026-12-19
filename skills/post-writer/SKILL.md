@@ -136,8 +136,7 @@ Then say:
 
 - Always read about-me.md and voice.md before writing.
 - Always output posts in a plain code block.
-- Never use em dashes in any post.
-- British English unless voice.md says otherwise.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - Do not add hashtags unless voice.md explicitly uses them.
 - Do not add engagement bait CTAs unless they appear in voice.md.
 - Keep posts between 150 and 300 words unless the user requests otherwise.

@@ -85,7 +85,7 @@ Once approved, output one Gemini image generation prompt per slide, each in its 
 Every prompt follows this structure:
 
 ```
-Act as an expert graphic designer. Create a LinkedIn carousel slide at 1080x1350 pixels (4:5 aspect ratio).
+Act as an expert graphic designer. Create a LinkedIn carousel slide in a vertical 4:5 aspect ratio.
 
 Brand style:
 - Primary colour: [HEX]
@@ -108,14 +108,14 @@ Layout instructions:
 - [Background treatment]
 
 Constraints:
-- Vertical 4:5 aspect ratio at exactly 1080x1350 pixels
+- Vertical 4:5 aspect ratio
 - No watermarks, no logos unless specified above
 - Maintain visual consistency with the other slides in the set
 ```
 
 Tell the user:
 
-> Paste each prompt into a new Gemini chat with Create Image enabled and Nano Banana selected. Generate slides one at a time for maximum control over consistency.
+> Paste each prompt into a new Gemini chat with Create Image enabled and Nano Banana selected. Generate slides one at a time for maximum control over consistency. Gemini picks its own pixel size, so generate at 4:5 aspect ratio, then resize each slide to 1080x1350.
 
 ## Step 4. Offer one-shot alternative
 
@@ -126,10 +126,9 @@ After the per-slide prompts, offer:
 ## Rules
 
 - Always gate on user approval of the brief before outputting image prompts.
-- 1080x1350 pixels per slide. No other aspect ratio.
+- 4:5 aspect ratio per slide, resized to 1080x1350 after generation. No other aspect ratio.
 - Target 15 words of body text per slide, but never remove a required fact to hit the target. Split the content during briefing when it needs more space.
 - Keep the brand style identical across every slide prompt so the set looks like one carousel.
 - Cover slide (1) and CTA slide (last) must be visually distinct from body slides.
-- Never use em dashes.
-- British English unless voice.md specifies otherwise.
+- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
 - If brand-kit.md exists in the project, read it and use its exact hex codes and typography choices.

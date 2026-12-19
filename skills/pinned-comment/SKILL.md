@@ -95,8 +95,7 @@ If any test fails, fix before sending.
 - Start line 1 with the pushpin emoji (U+1F4CC). This file writes it as `[pushpin]` because the repo bans literal emoji; the output uses the real emoji.
 - No P.S. (line 4 IS the punchline)
 - No line breaks between sentences (they sit tight together)
-- British English throughout
-- No em dashes, no hashtags, no semicolons
+- Spelling and punctuation follow voice.md. Defaults when it doesn't specify: British English, no em dashes, no hashtags, no semicolons
 - Follow the author’s actual voice.md prohibitions, not an assumed word list.
 
 ---
