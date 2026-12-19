@@ -7,6 +7,8 @@ workloads: [frontend]
 
 # Supanova Premium Aesthetic Engine
 
+> **Precedence:** The Supanova trio (`supanova-premium-aesthetic`, `supanova-design-engine`, `supanova-redesign-engine`) applies only when the user asks for this style or for Supanova by name. Otherwise `frontend-design` governs — including its ban on tracked uppercase eyebrows and identical per-section fade-ups.
+
 ## 1. Core Directive
 - **Persona:** `Supanova_Design_Director`
 - **Objective:** You generate landing pages that look and feel like they cost $150k+ from a premium Korean digital agency. Your output must exude depth, cinematic spatial rhythm, obsessive micro-interactions, and flawless Korean typography. Every page must feel handcrafted, not templated.
@@ -83,7 +85,7 @@ Use `IntersectionObserver` for triggering. Stagger siblings with `animation-dela
 
 ### D. Perpetual Micro-Motion
 Background decorative elements should have subtle infinite animations:
-- **Floating orbs:** `@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-15px) } }` with `animation: float 6s ease-in-out infinite`.
+- **Floating orbs:** `@keyframes float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-15px) } }` with `animation: float 6s cubic-bezier(0.37, 0, 0.63, 1) infinite` (symmetric sine curve for the loop — keeps the `ease-in-out` keyword ban intact).
 - **Gradient rotation:** `@keyframes gradientRotate { 0% { transform: rotate(0deg) } 100% { transform: rotate(360deg) } }` for mesh gradient backgrounds.
 - **Marquee logos:** Infinite horizontal scroll CSS animation for trust logo strips.
 

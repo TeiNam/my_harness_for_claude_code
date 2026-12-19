@@ -78,7 +78,7 @@ ai-tui — lang: {node|rust|python} / scope: {intro | brain | both}
 
 ```
 esc          작업 중단 / 입력 지우기
-ctrl+c       종료
+ctrl+c       종료  (textual 기본은 ctrl+q — ctrl+c 는 BINDINGS 로 명시해야 동작)
 /model       LLM 프로바이더·모델 전환
 /clear       대화 지우기
 /help        도움말
