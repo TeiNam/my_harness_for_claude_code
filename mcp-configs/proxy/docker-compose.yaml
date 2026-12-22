@@ -1,6 +1,6 @@
 services:
   mcp-proxy:
-    image: ghcr.io/tbxark/mcp-proxy:latest
+    image: ghcr.io/tbxark/mcp-proxy:v1.8.0   # 핀 고정 — :latest 는 상류 스키마 변경에 부팅 루프를 겪었다
     container_name: harness-mcp-proxy
     restart: unless-stopped
     ports:
@@ -28,7 +28,7 @@ services:
   # cloud 워크로드(terraform 서버 선택) 일 때만 뜬다 — `--profile terraform` 없으면 제외.
   # build-mcp-config.js 가 terraform 을 고르면 install 스크립트가 이 profile 을 켠다.
   terraform-mcp:
-    image: hashicorp/terraform-mcp-server:1.0.0
+    image: hashicorp/terraform-mcp-server:1.4.1
     container_name: harness-terraform-mcp
     profiles: ["terraform"]
     restart: unless-stopped
