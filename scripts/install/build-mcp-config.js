@@ -157,7 +157,13 @@ function build(selected, serverAllowlist = null) {
       // mcp-proxy v2 스키마부터 필수 — 없으면 컨테이너가 "mcpProxy.version is required"
       // 로 부팅 루프에 빠진다(2026-08-30, `:latest` 가 v1→v2 로 올라가며 발생).
       version: '1.0.0',
-      type: 'streamable-http'
+      type: 'streamable-http',
+      options: {
+        // mcp-proxy v1.1+ — 기동 시 아직 안 뜬 백엔드(terraform-mcp 등)를 재시도해 마운트하고,
+        // 세션을 잃은 streamable-http 백엔드(github)를 재연결한다. 기본값 false 면 재시작 전까지
+        // 라우트가 404 / degraded 로 남는다. 로컬 단일 프록시라 재시작해 줄 오케스트레이터가 없다.
+        autoReconnect: true
+      }
     },
     mcpServers: servers
   };

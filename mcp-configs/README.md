@@ -53,9 +53,15 @@ node scripts/install/build-mcp-config.js --servers=a,b,c
    양쪽에 `mcpProxy.version` 을 넣었다. **스키마가 또 바뀔 수 있다는 뜻이므로**, 재구축이
    실패하면 먼저 `docker logs harness-mcp-proxy` 를 보고 상류
    `docs/CONFIGURATION.md` 와 대조한다.
+   그래서 2026-12-23 부터 compose 이미지는 **버전을 고정**한다(`mcp-proxy:v1.8.0`·
+   `terraform-mcp-server:1.4.1`). 올릴 때는 상류 릴리스·CHANGELOG 의 BREAKING 항목을 먼저 본다.
 3. **키가 필요한 2개는 따로** — 9개 중 `brave-search`·`obsidian` 만 `.env` 값을 요구하고,
    비어 있으면 그 둘만 `transport closed` 로 죽고 나머지 7개는 정상 연결된다.
    `.env` 위치는 **compose 와 같은 디렉터리**(`mcp-configs/proxy/.env`, `.gitignore` 대상)다.
+   `.env` 가 없으면 compose 는 **실행한 셸의 환경변수**를 쓴다 — 키를 로그인 셸에서만 채우는 구성이면
+   (`~/.zshrc` 가 키체인에서 export 등) 컨테이너 재생성도 **그 셸에서** 해야 한다. 키가 없는 셸
+   (에이전트 샌드박스·비대화형 셸)에서 `up --force-recreate` 하면 github·brave-search·obsidian 이
+   빈 키로 뜬다. 확인은 `docker exec harness-mcp-proxy sh -c 'echo ${#GITHUB_PAT}'` (길이만).
 4. **`playwright` 는 Orca 안에서 등록하지 않는다** — 브라우저 조작은 `ego-browser` 스킬이 1순위이고(2026-12-17), 그다음 Orca 임베디드 브라우저가 같은 일을 한다:
    `orca tab create/switch/close` · `goto` · `snapshot`(element ref `@e1`) · `click`/`fill`/`type` ·
    `eval` · `screenshot` · `wait`, 게다가 **세션 프로필**로 로그인 상태를 유지한다(헤드리스
@@ -70,3 +76,6 @@ node scripts/install/build-mcp-config.js --servers=a,b,c
    Google Chrome.app)이라서 `Chromium distribution 'chrome' is not found` 가 난다. 서버는
    정상 연결되므로(`/mcp` 는 초록) 첫 `browser_*` 호출에서야 드러난다. 번들 브라우저는
    `npx playwright install chromium` 로 한 번 받는다(~95MB → `~/Library/Caches/ms-playwright`).
+5. **기동 순서 경쟁 — terraform 라우트 404** — 두 컨테이너가 동시에 뜨면 프록시가 아직 준비 안 된
+   terraform-mcp 를 한 번 놓치고 다시 마운트하지 않았다(v0.x). `mcpProxy.options.autoReconnect: true`
+   (v1.1+)가 기동 재시도와 세션을 잃은 streamable-http 백엔드(github)의 재연결을 맡는다.

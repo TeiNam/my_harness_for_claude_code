@@ -4,7 +4,10 @@
     "addr": ":9090",
     "name": "Harness MCP Proxy",
     "version": "1.0.0",
-    "type": "streamable-http"
+    "type": "streamable-http",
+    "options": {
+      "autoReconnect": true
+    }
   },
   "mcpServers": {
     "github": {
