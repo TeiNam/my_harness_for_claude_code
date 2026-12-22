@@ -2,8 +2,13 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-23
+
+- chore(mcp): mcp-proxy v1.8.0·terraform-mcp-server 1.4.1 로 올리고 버전 고정 (v0.31.4) (#125) (b77aaad)
+
 ## 2026-12-19
 
+- chore(changelog): 스쿼시 머지 #123 누락분 정정 (#124) (a63b00c)
 - fix: 스킬 감사 잔여 불일치 정리 (v0.31.3) (#123) (aa7a77b)
 - chore(changelog): 스쿼시 머지 #121 누락분 정정 (#122) (22f42ca)
 - fix(skills): 프론트·인프라·미디어 스킬 감사 결함 수정 (v0.31.2) (#121) (87a51d9)
