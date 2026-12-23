@@ -160,7 +160,7 @@ README.md 를 새로 쓰거나 고칠 때는 **`readme-rule` 스킬**(`skills/re
 
 ## Code Style (Node parts)
 
-- Node.js >=18, plain CommonJS in `scripts/`
+- Node.js >=22, plain CommonJS in `scripts/`
 - No TypeScript in this harness's own scripts (plain `.js`)
 - File naming: lowercase with hyphens
 - Hook scripts: prefer small, focused scripts (~200 lines is a good target for new hooks). Larger files are fine for orchestrators, lifecycle hooks (session-start, mcp-health-check), and gates (gateguard, block-no-verify) — split when a single file mixes concerns, not just because it's long.

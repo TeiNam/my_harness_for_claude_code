@@ -113,7 +113,7 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 
 ## 설치
 
-전제: Node.js >=18, MCP 를 쓰려면 Docker. 스킬이 쓰는 Python 은 uv 가 설치·관리합니다.
+전제: Node.js >=22, MCP 를 쓰려면 Docker. 스킬이 쓰는 Python 은 uv 가 설치·관리합니다.
 
 설치는 **도메인 축 6개 톱레벨 카테고리**(**개발 / 클라우드·인프라 / AI / 데이터 / 리서치·리포트 / 글쓰기**) 에서 시작합니다. 각 카테고리에서 중분류(sub-옵션: 언어·엔진·영역) 를 다중 선택하고, 자산이 많은 중분류(writing.social)만 상세 3그룹으로 한 단계 더 세분화합니다. 선택한 sub-옵션을 워크로드 키로 변환해, 그 키와 교집합인 자산만 `~/.claude/` 에 파일별 심볼릭 링크로 설치합니다. 저장소에서 수정한 내용은 즉시 반영됩니다.
 
@@ -246,7 +246,7 @@ Windows 10+ + Developer Mode 또는 관리자 권한이 필요합니다 (심볼�
 nodejs 20.19.0
 ```
 
-`engines.node`는 `>=18`. ESLint 9.x로 lint를 실행합니다.
+`engines.node`는 `>=22`(CI 는 Node 26 LTS). ESLint 10.x로 lint를 실행합니다.
 
 ## 환경 변수
 
@@ -336,7 +336,7 @@ npm run command-registry:check    # 동기화 상태만 확인 (CI용)
 
 ## 코드 스타일 (스크립트)
 
-- Node.js >=18, `scripts/` 안에서는 일반 CommonJS 사용
+- Node.js >=22, `scripts/` 안에서는 일반 CommonJS 사용
 - 자체 스크립트에 TypeScript는 도입하지 않음 (`.d.ts`로 타입 선언만 제공)
 - 파일 이름은 소문자 + 하이픈
 - 훅 스크립트는 작게 유지하고 단일 책임만 지며, 비치명적 오류 시 항상 exit 0으로 종료해 도구 호출을 막지 않음
