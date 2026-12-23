@@ -22,7 +22,7 @@ When this skill triggers, go straight to Step 1. Do not summarise the research m
 
 ## Prerequisites
 
-Use the live web search and browser capabilities actually available in Codex or Claude. No particular extension or assistant vendor is required. Read tool documentation and check access before choosing a route. Use the user's existing authorised sessions for personalised feeds; never change their connections.
+Use the live web search and browser capabilities actually available in Codex or Claude. No particular extension or assistant vendor is required. In this harness: indexed search is exa `web_search_exa` (the built-in `WebSearch` is not available on Bedrock), article text and publish dates come from `WebFetch` (ask it for the visible publish date verbatim), and logged-in feeds (Reddit home, X For You) need a real browser — `ego-browser` first, then the Orca embedded browser. Read tool documentation and check access before choosing a route. Use the user's existing authorised sessions for personalised feeds; never change their connections.
 
 Browser feed access and indexed web search are different evidence surfaces. If feeds are unavailable, continue with indexed public results and label the missing feed coverage. If no live source access exists, current research is pending; supplied dated sources can support a clearly labelled limited brief.
 

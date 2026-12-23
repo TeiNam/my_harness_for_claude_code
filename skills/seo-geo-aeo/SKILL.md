@@ -24,11 +24,18 @@ Wait for the user's reply before doing anything else. No exceptions — even if 
 
 ## Step 2: Fetch and collect data
 
-Use WebFetch to gather page data. **Never make assumptions about what a site does or doesn't have until you've actually looked.** A page can't be flagged as "missing" unless you've confirmed it doesn't exist.
+Gather page data with two tools, because they see different things:
+
+- **Raw HTML — `curl -sL <url>`** (Bash). Use it for everything in `<head>` and in markup: `<title>`, meta description and robots, canonical, Open Graph/Twitter tags, hreflang, JSON-LD and microdata, heading tags, `<nav>`/footer links, and `robots.txt`/`sitemap.xml`. `WebFetch` converts the page to markdown before reading it, so it **cannot see `<head>` at all** — asking it for meta tags or schema returns nothing, and the audit would wrongly flag them as missing. Extract with `grep -oE`, e.g. `curl -sL "$URL" | grep -oE '<meta [^>]*>|<link rel="canonical"[^>]*>|<script type="application/ld\+json">[^<]*'`.
+- **Readable content — `WebFetch`**. Use it for body copy, content depth, E-E-A-T and author signals, FAQ text, and anything you judge by reading. Name the facts you need in its `prompt`.
+
+Neither runs JavaScript. If `curl` returns a near-empty shell (client-rendered site), say so and treat schema and content found only after rendering as unverified rather than missing.
+
+**Never make assumptions about what a site does or doesn't have until you've actually looked.** A page can't be flagged as "missing" unless you've confirmed it doesn't exist.
 
 ### Phase 2a: Homepage fetch and site discovery
 
-Fetch the provided URL first. Prompt: "Return the complete raw HTML of this page including all meta tags, schema markup, heading structure, link elements, navigation menus, and body content."
+Fetch the provided URL first: `curl -sL` for the raw HTML (head tags, schema, headings, nav/footer links), and `WebFetch` for the readable body content.
 
 From this response, extract the full site structure:
 - **Navigation links**: Parse all links in `<nav>`, header, and footer elements
@@ -36,8 +43,8 @@ From this response, extract the full site structure:
 - Build a map of what pages exist: About, Team, Services, Case Studies/Portfolio, Blog, FAQ, Contact, etc.
 
 Also fetch in parallel:
-- `{domain}/robots.txt` — crawl directives and sitemap pointer
-- `{domain}/sitemap.xml` — confirms pages that exist even if not in nav
+- `curl -sL {domain}/robots.txt` — crawl directives and sitemap pointer
+- `curl -sL {domain}/sitemap.xml` — confirms pages that exist even if not in nav (read the `<loc>` list verbatim; a summary drops URLs)
 
 ### Phase 2b: Crawl key pages
 
