@@ -341,7 +341,7 @@ prompt_yes_no() {
     esac
 }
 
-# mcp 는 proxy-first: 프록시 가능한 서버(exa·context7·time 등)는
+# mcp 는 proxy-first: 프록시 가능한 서버(exa·time·fetch 등)는
 # mcp-proxy 컨테이너에서 중앙 구동하고, 클라이언트는 localhost:9090 만 바라본다.
 # OAuth·브라우저 의존 서버(sentry·playwright 등)는 클라이언트에 로컬로 남긴다.
 PROXY_DIR="$HARNESS_DIR/mcp-configs/proxy"
