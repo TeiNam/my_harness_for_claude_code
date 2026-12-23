@@ -341,7 +341,7 @@ prompt_yes_no() {
     esac
 }
 
-# mcp 는 proxy-first: 프록시 가능한 서버(exa·time·fetch 등)는
+# mcp 는 proxy-first: 프록시 가능한 서버(exa·aws-documentation·obsidian 등)는
 # mcp-proxy 컨테이너에서 중앙 구동하고, 클라이언트는 localhost:9090 만 바라본다.
 # OAuth·브라우저 의존 서버(sentry·playwright 등)는 클라이언트에 로컬로 남긴다.
 PROXY_DIR="$HARNESS_DIR/mcp-configs/proxy"
@@ -408,7 +408,7 @@ setup_mcp_proxy() {
     echo "  프록시 서버 → http://localhost:9090/<서버>/mcp (선택된 워크로드 기준, 위 목록 참고)."
     echo "  로컬 유지: sentry(OAuth)·playwright(브라우저) — .mcp.json 에 직접."
     echo "  시크릿(OBSIDIAN_API_KEY 등)은 $PROXY_DIR/.env 한 곳에만."
-    echo "  확인: curl -i http://localhost:9090/time/mcp  (405 계열이면 정상 기동)"
+    echo "  확인: curl -i http://localhost:9090/<서버>/mcp  (405 계열이면 정상 기동)"
 }
 
 # 자산 선택 출력. uninstall 일 때는 *모든* 자산을 순회해서 이전(더 넓은) 설치

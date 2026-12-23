@@ -15,7 +15,7 @@
 
 /** 사용자가 고를 수 있는 모든 워크로드 키. */
 const GROUPS = [
-  // baseline — 항상 포함 (time·fetch 만)
+  // baseline — 항상 포함 (범용 에이전트·스킬, MCP 없음)
   'core',
 
   // 리서치·리포트 — 웹 검색 + 기술 리포트 작성(tech-writer 계열)

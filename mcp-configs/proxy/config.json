@@ -14,22 +14,6 @@
       "url": "https://mcp.exa.ai/mcp",
       "transportType": "streamable-http"
     },
-    "time": {
-      "command": "uvx",
-      "args": [
-        "--with",
-        "mcp<2",
-        "mcp-server-time"
-      ]
-    },
-    "fetch": {
-      "command": "uvx",
-      "args": [
-        "--with",
-        "mcp<2",
-        "mcp-server-fetch"
-      ]
-    },
     "aws-documentation": {
       "command": "uvx",
       "args": [

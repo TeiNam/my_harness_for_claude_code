@@ -18,10 +18,10 @@ AWS 세분 워크로드(`cloud`·`ai`·`devops`·`finops`·`aws-rds`·`data-anal
 - 프록시 메모리 3.0GiB (VM 4GiB 의 80%)
 - MCP 도구 목록으로 컨텍스트 잠식
 
-그래서 **커밋된 `proxy/config.json`(6개)이 실사용 SSOT** 다:
+그래서 **커밋된 `proxy/config.json`(4개)이 실사용 SSOT** 다:
 
 ```
-exa · time · fetch · aws-documentation · obsidian · terraform
+exa · aws-documentation · obsidian · terraform
 ```
 
 빌더는 `RECOMMENDED_MAX` 초과 시 stderr 로 경고한다 — 설치 출력을 잘라 읽다가 그 경고를
@@ -55,10 +55,11 @@ node scripts/install/build-mcp-config.js --servers=a,b,c
    `docs/CONFIGURATION.md` 와 대조한다.
    그래서 2026-12-23 부터 compose 이미지는 **버전을 고정**한다(`mcp-proxy:v1.8.0`·
    `terraform-mcp-server:1.4.1`). 올릴 때는 상류 릴리스·CHANGELOG 의 BREAKING 항목을 먼저 본다.
-3. **키가 필요한 1개는 따로** — 6개 중 `obsidian`(`OBSIDIAN_API_KEY`) 만 키를 요구하고,
-   비어 있으면 그것만 연결에 실패하고 나머지 5개는 정상 연결된다. 2026-12-23 에 brave-search(웹 검색은 exa 로 충분),
+3. **키가 필요한 1개는 따로** — 4개 중 `obsidian`(`OBSIDIAN_API_KEY`) 만 키를 요구하고,
+   비어 있으면 그것만 연결에 실패하고 나머지 3개는 정상 연결된다. 2026-12-23 에 brave-search(웹 검색은 exa 로 충분),
    github(커밋·푸시는 git 자격증명, PR·이슈는 `gh` CLI 자체 인증으로 충분),
-   context7(문서 조회는 내장 WebFetch·레지스트리 조회로 충분 — `documentation-lookup` 스킬·`docs-lookup` 에이전트가 이 경로로 바뀜)을 제거했다.
+   context7(문서 조회는 내장 WebFetch·레지스트리 조회로 충분 — `documentation-lookup` 스킬·`docs-lookup` 에이전트가 이 경로로 바뀜)을, 같은 날 time·fetch(시간은 시스템 프롬프트·`date`, URL 읽기는 내장 WebFetch 와 중복)를 제거했다.
+   rea·rust-anything 은 stdio 전용이고 호스트 바이너리·프로젝트 경로·툴체인이 필요해 프록시에 넣지 않는다(로컬 등록).
    `.env` 위치는 **compose 와 같은 디렉터리**(`mcp-configs/proxy/.env`, `.gitignore` 대상)다.
    `.env` 가 없으면 compose 는 **실행한 셸의 환경변수**를 쓴다 — 키를 로그인 셸에서만 채우는 구성이면
    (`~/.zshrc` 가 키체인에서 export 등) 컨테이너 재생성도 **그 셸에서** 해야 한다. 키가 없는 셸
