@@ -63,9 +63,10 @@ function runTests() {
   else failed++;
 
   if (
-    test('research 는 웹 검색만 (exa·brave-search)', () => {
+    test('research 는 웹 검색만 (exa), brave-search 는 제외됨', () => {
       const r = build(['research']);
-      assert.ok(r.keys.includes('exa') && r.keys.includes('brave-search'), 'research → exa·brave');
+      assert.ok(r.keys.includes('exa'), 'research → exa');
+      assert.ok(!r.keys.includes('brave-search'), 'brave-search 는 카탈로그에서 제거됨');
       assert.ok(!r.keys.includes('token-optimizer'), 'token-optimizer 는 writing 으로 이동');
     })
   )

@@ -18,10 +18,10 @@ AWS 세분 워크로드(`cloud`·`ai`·`devops`·`finops`·`aws-rds`·`data-anal
 - 프록시 메모리 3.0GiB (VM 4GiB 의 80%)
 - MCP 도구 목록으로 컨텍스트 잠식
 
-그래서 **커밋된 `proxy/config.json`(9개)이 실사용 SSOT** 다:
+그래서 **커밋된 `proxy/config.json`(8개)이 실사용 SSOT** 다:
 
 ```
-github · exa · context7 · brave-search · time · fetch · aws-documentation · obsidian · terraform
+github · exa · context7 · time · fetch · aws-documentation · obsidian · terraform
 ```
 
 빌더는 `RECOMMENDED_MAX` 초과 시 stderr 로 경고한다 — 설치 출력을 잘라 읽다가 그 경고를
@@ -55,12 +55,13 @@ node scripts/install/build-mcp-config.js --servers=a,b,c
    `docs/CONFIGURATION.md` 와 대조한다.
    그래서 2026-12-23 부터 compose 이미지는 **버전을 고정**한다(`mcp-proxy:v1.8.0`·
    `terraform-mcp-server:1.4.1`). 올릴 때는 상류 릴리스·CHANGELOG 의 BREAKING 항목을 먼저 본다.
-3. **키가 필요한 2개는 따로** — 9개 중 `brave-search`·`obsidian` 만 `.env` 값을 요구하고,
-   비어 있으면 그 둘만 `transport closed` 로 죽고 나머지 7개는 정상 연결된다.
+3. **키가 필요한 2개는 따로** — 8개 중 `github`(`GITHUB_PAT`)·`obsidian`(`OBSIDIAN_API_KEY`) 만 키를 요구하고,
+   비어 있으면 그 둘만 연결에 실패하고 나머지 6개는 정상 연결된다. brave-search 는 2026-12-23 제거(웹 검색은 exa 로 충분).
+   `github` MCP 는 GitHub API 를 MCP 툴로 부를 때만 쓴다 — 커밋·푸시는 git 자격증명, PR·이슈는 `gh` CLI 자체 인증이라 이 키와 무관하다.
    `.env` 위치는 **compose 와 같은 디렉터리**(`mcp-configs/proxy/.env`, `.gitignore` 대상)다.
    `.env` 가 없으면 compose 는 **실행한 셸의 환경변수**를 쓴다 — 키를 로그인 셸에서만 채우는 구성이면
    (`~/.zshrc` 가 키체인에서 export 등) 컨테이너 재생성도 **그 셸에서** 해야 한다. 키가 없는 셸
-   (에이전트 샌드박스·비대화형 셸)에서 `up --force-recreate` 하면 github·brave-search·obsidian 이
+   (에이전트 샌드박스·비대화형 셸)에서 `up --force-recreate` 하면 github·obsidian 이
    빈 키로 뜬다. 확인은 `docker exec harness-mcp-proxy sh -c 'echo ${#GITHUB_PAT}'` (길이만).
 4. **`playwright` 는 Orca 안에서 등록하지 않는다** — 브라우저 조작은 `ego-browser` 스킬이 1순위이고(2026-12-17), 그다음 Orca 임베디드 브라우저가 같은 일을 한다:
    `orca tab create/switch/close` · `goto` · `snapshot`(element ref `@e1`) · `click`/`fill`/`type` ·

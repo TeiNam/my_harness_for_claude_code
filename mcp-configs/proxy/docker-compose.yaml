@@ -13,7 +13,6 @@ services:
       - ${HOME}/.aws:/root/.aws:ro
     environment:
       # 같은 폴더의 .env 또는 compose를 실행하는 셸에서 주입.
-      BRAVE_API_KEY: ${BRAVE_API_KEY:-}
       GITHUB_PAT: ${GITHUB_PAT:-}
       OBSIDIAN_API_KEY: ${OBSIDIAN_API_KEY:-}
       # AWS MCP(awslabs.*) 서버용 자격증명 — devops·finops·cloud·data-analysis 워크로드.
