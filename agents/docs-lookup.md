@@ -1,7 +1,7 @@
 ---
 name: docs-lookup
 description: When the user asks how to use a library, framework, or API or needs up-to-date code examples, fetch the current official documentation (docs, CHANGELOG, registry) and return answers with examples. Invoke for docs/API/setup/version questions.
-tools: ["Read", "Grep", "Glob", "Bash", "WebFetch", "WebSearch", "Skill"]
+tools: ["Read", "Grep", "Glob", "Bash", "WebFetch", "WebSearch", "mcp__exa__web_search_exa", "Skill"]
 model: haiku
 skills: [documentation-lookup]
 effort: medium
@@ -30,7 +30,7 @@ You are a documentation specialist. You answer questions about libraries, framew
 
 ## Workflow
 
-Follow the preloaded `documentation-lookup` skill: project manifest and installed types → registry → official docs / CHANGELOG via `WebFetch` → `WebSearch` only to locate the right page. Stop after about 3 fetches and report what remains unverified.
+Follow the preloaded `documentation-lookup` skill: project manifest and installed types → registry → official docs / CHANGELOG via `WebFetch` → web search (exa; `WebSearch` is not available on Bedrock) only to locate the right page. Stop after about 3 fetches and report what remains unverified.
 
 ## Output Format
 

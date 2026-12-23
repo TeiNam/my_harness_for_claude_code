@@ -1,17 +1,17 @@
 ---
 name: deep-research
-description: Multi-source deep research using the exa and fetch MCPs. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thorough research on any topic with evidence and citations.
+description: Multi-source deep research using the exa MCP and the built-in WebFetch tool. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thorough research on any topic with evidence and citations.
 origin: harness
 workloads: [research]
 ---
 
 # Deep Research
 
-> **Drift-prone skill.** Exa/fetch MCP tool names, quotas, and result
+> **Drift-prone skill.** Exa MCP tool names, quotas, and result
 > shapes change. Verify the configured MCP tools and current API docs before
 > promising coverage or quoting live source counts.
 
-Produce thorough, cited research reports from multiple web sources using the exa and fetch MCP tools.
+Produce thorough, cited research reports from multiple web sources using the exa MCP and the built-in WebFetch tool.
 
 ## When to Activate
 
@@ -23,9 +23,9 @@ Produce thorough, cited research reports from multiple web sources using the exa
 
 ## MCP Requirements
 
-This harness registers these in `mcp-configs/proxy/config.json` — use at least one search tool plus a reader:
+Search comes from exa (registered in `mcp-configs/proxy/config.json`); reading can use exa or the built-in WebFetch. The built-in `WebSearch` is not available on Bedrock, so do not plan around it:
 - **exa** — `web_search_exa` (search), `web_fetch_exa` (read URLs)
-- **fetch** — `fetch` (read a single URL as markdown)
+- **WebFetch** (built-in) — read one URL. It returns a model-processed extract, not the raw page, so name the facts to pull in `prompt`; when you need verbatim text (quotes, tables, numbers), use `web_fetch_exa` instead
 
 firecrawl (`firecrawl_search`, `firecrawl_scrape`) is not registered here; use it only if it is installed in the session.
 
@@ -73,9 +73,9 @@ For the most promising URLs, fetch full content:
 web_fetch_exa(urls: ["<url1>", "<url2>"], maxCharacters: 8000)
 ```
 
-**With fetch:**
+**With WebFetch:**
 ```
-fetch(url: "<url>", max_length: 8000)
+WebFetch(url: "<url>", prompt: "<facts to extract; keep numbers, dates and names verbatim>")
 ```
 
 Read 3-5 key sources in full for depth. Do not rely only on search snippets.
