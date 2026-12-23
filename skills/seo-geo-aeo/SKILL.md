@@ -29,7 +29,30 @@ Gather page data with two tools, because they see different things:
 - **Raw HTML — `curl -sL <url>`** (Bash). Use it for everything in `<head>` and in markup: `<title>`, meta description and robots, canonical, Open Graph/Twitter tags, hreflang, JSON-LD and microdata, heading tags, `<nav>`/footer links, and `robots.txt`/`sitemap.xml`. `WebFetch` converts the page to markdown before reading it, so it **cannot see `<head>` at all** — asking it for meta tags or schema returns nothing, and the audit would wrongly flag them as missing. Extract with `grep -oE`, e.g. `curl -sL "$URL" | grep -oE '<meta [^>]*>|<link rel="canonical"[^>]*>|<script type="application/ld\+json">[^<]*'`.
 - **Readable content — `WebFetch`**. Use it for body copy, content depth, E-E-A-T and author signals, FAQ text, and anything you judge by reading. Name the facts you need in its `prompt`.
 
-Neither runs JavaScript. If `curl` returns a near-empty shell (client-rendered site), say so and treat schema and content found only after rendering as unverified rather than missing.
+Neither runs JavaScript. If `curl` returns a near-empty shell or the content you expect is missing (client-rendered site), **render the page with `ego-browser`** before concluding anything is missing. Run `ego-browser skill` first for the installed version's API, then read the rendered DOM in one round and finish the task space in the next:
+
+```bash
+ego-browser nodejs <<'EOF'
+const task = await createTaskSpace("seo render <domain>");
+const page = task.page("p1");
+await page.goto("<url>");
+console.log(JSON.stringify(await page.evaluate(() => ({
+  title: document.title,
+  canonical: document.querySelector('link[rel="canonical"]')?.href ?? null,
+  robots: document.querySelector('meta[name="robots"]')?.content ?? null,
+  description: document.querySelector('meta[name="description"]')?.content ?? null,
+  og: [...document.querySelectorAll('meta[property^="og:"]')].map((m) => [m.getAttribute("property"), m.content]),
+  jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent),
+  headings: [...document.querySelectorAll("h1,h2")].map((h) => `${h.tagName}: ${h.textContent.trim()}`),
+  textLength: document.body.innerText.length,
+}))));
+EOF
+ego-browser nodejs <<'EOF'
+await (await useTaskSpace("seo render <domain>")).finish({ keep: [] });
+EOF
+```
+
+Report raw and rendered results side by side. Anything that appears **only after rendering** is itself a finding: Google renders JavaScript, but many AI crawlers and answer engines read only the raw HTML, so render-only content, schema, or meta tags are a GEO/AEO risk. If ego-browser is unavailable, fall back to the Orca embedded browser (`orca goto` + `orca eval`); if neither is available, mark render-dependent items as unverified rather than missing.
 
 **Never make assumptions about what a site does or doesn't have until you've actually looked.** A page can't be flagged as "missing" unless you've confirmed it doesn't exist.
 
