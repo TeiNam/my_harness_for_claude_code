@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-23
 
+- refactor: fetch MCP 참조를 내장 WebFetch 로 전환, 검색은 exa 로 (v0.38.0) (#139) (4ee9e63)
+- chore(changelog): 스쿼시 머지 #137 누락분 정정 (#138) (fc0d544)
 - chore: 의존성·CI 갱신 — Actions v7, Node 26 CI, engines >=22 (v0.37.0) (#137) (54d0551)
 - chore(changelog): 스쿼시 머지 #135 누락분 정정 (#136) (75975d2)
 - fix(agents): deep-researcher 에 exa 검색·읽기 툴 추가 (v0.36.0) (#135) (8a812e6)
