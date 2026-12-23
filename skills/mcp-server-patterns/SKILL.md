@@ -1,13 +1,13 @@
 ---
 name: mcp-server-patterns
-description: Build MCP servers with Node/TypeScript SDK — tools, resources, prompts, Zod validation, stdio vs Streamable HTTP. Use Context7 or official MCP docs for latest API.
+description: Build MCP servers with Node/TypeScript SDK — tools, resources, prompts, Zod validation, stdio vs Streamable HTTP. Check the official MCP docs for the latest API.
 origin: harness
 workloads: [core]
 ---
 
 # MCP Server Patterns
 
-The Model Context Protocol (MCP) lets AI assistants call tools, read resources, and use prompts from your server. Use this skill when building or maintaining MCP servers. The SDK API evolves; check Context7 (query-docs for "MCP") or the official MCP documentation for current method names and signatures.
+The Model Context Protocol (MCP) lets AI assistants call tools, read resources, and use prompts from your server. Use this skill when building or maintaining MCP servers. The SDK API evolves; check the official MCP documentation for current method names and signatures.
 
 For the broader routing decision of when a capability should be a rule, a skill, MCP, or a plain CLI/API workflow, weigh it against the harness layout in `CLAUDE.md`.
 
@@ -24,11 +24,11 @@ Use when: implementing a new MCP server, adding tools or resources, choosing std
 - **Prompts**: Reusable, parameterised prompt templates the client can surface (e.g. in Claude Desktop). Register with `registerPrompt()` or equivalent.
 - **Transport**: stdio for local clients (e.g. Claude Desktop); Streamable HTTP is preferred for remote (Cursor, cloud). Legacy HTTP/SSE is for backward compatibility.
 
-The Node/TypeScript SDK registers capabilities with `registerTool()` / `registerResource()` / `registerPrompt()` (the older positional `tool()` / `resource()` helpers are deprecated); the official SDK has changed over time. Always verify against the current [MCP docs](https://modelcontextprotocol.io) or Context7.
+The Node/TypeScript SDK registers capabilities with `registerTool()` / `registerResource()` / `registerPrompt()` (the older positional `tool()` / `resource()` helpers are deprecated); the official SDK has changed over time. Always verify against the current [MCP docs](https://modelcontextprotocol.io).
 
 ### Connecting with stdio
 
-For local clients, create a stdio transport and pass it to your server’s connect method. The exact API varies by SDK version (e.g. constructor vs factory). See the official MCP documentation or query Context7 for "MCP stdio server" for the current pattern.
+For local clients, create a stdio transport and pass it to your server’s connect method. The exact API varies by SDK version (e.g. constructor vs factory). See the official MCP documentation for the current pattern.
 
 Keep server logic (tools + resources) independent of transport so you can plug in stdio or HTTP in the entrypoint.
 
@@ -74,7 +74,7 @@ serveStdio(() => {
 });
 ```
 
-On SDK v1 (`@modelcontextprotocol/sdk`, import from `@modelcontextprotocol/sdk/server/mcp.js`), `registerTool` has the same `(name, config, callback)` shape but `inputSchema` is a raw Zod shape (`{ query: z.string() }`), and you connect a `StdioServerTransport` manually. Resources follow the same pattern with `registerResource()`. Check the [v1→v2 migration guide](https://ts.sdk.modelcontextprotocol.io/v2/migration/upgrade-to-v2) or Context7 before copying signatures.
+On SDK v1 (`@modelcontextprotocol/sdk`, import from `@modelcontextprotocol/sdk/server/mcp.js`), `registerTool` has the same `(name, config, callback)` shape but `inputSchema` is a raw Zod shape (`{ query: z.string() }`), and you connect a `StdioServerTransport` manually. Resources follow the same pattern with `registerResource()`. Check the [v1→v2 migration guide](https://ts.sdk.modelcontextprotocol.io/v2/migration/upgrade-to-v2) before copying signatures.
 
 Use **Zod** (or the SDK’s preferred schema format) for input validation.
 
@@ -88,6 +88,6 @@ Use **Zod** (or the SDK’s preferred schema format) for input validation.
 
 ## Official SDKs and Docs
 
-- **JavaScript/TypeScript**: `@modelcontextprotocol/server` / `@modelcontextprotocol/client` (npm, SDK v2; v1 was the single `@modelcontextprotocol/sdk`). Use Context7 with library name "MCP" for current registration and transport patterns.
+- **JavaScript/TypeScript**: `@modelcontextprotocol/server` / `@modelcontextprotocol/client` (npm, SDK v2; v1 was the single `@modelcontextprotocol/sdk`). Check the SDK README for current registration and transport patterns.
 - **Go**: Official Go SDK on GitHub (`modelcontextprotocol/go-sdk`).
 - **C#**: Official C# SDK for .NET.

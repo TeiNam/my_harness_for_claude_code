@@ -274,23 +274,23 @@ nodejs 20.19.0
 
 | 서버 | 위치 | 이유 |
 |---|---|---|
-| exa, context7, time, fetch, drawio, token-optimizer, aws-documentation, obsidian | **proxy** | 헤드리스·정적 시크릿(또는 무인증) — 컨테이너 구동 |
+| exa, time, fetch, drawio, token-optimizer, aws-documentation, obsidian | **proxy** | 헤드리스·정적 시크릿(또는 무인증) — 컨테이너 구동 |
 | aws-iam, aws-iac, aws-eks, aws-ecs, aws-serverless, aws-lambda-tool, aws-cloudwatch, aws-prometheus, aws-support, aws-billing-cost, aws-pricing, aws-redshift, aws-knowledge | **proxy** | AWS MCP(`awslabs.*`) — SSO 자격증명(`~/.aws` 마운트) 필요. devops·finops·cloud·data-analysis 워크로드에서만 선택 |
 | terraform | **proxy** | Go 바이너리라 프록시 안에서 못 돌려 별도 컨테이너(`terraform-mcp:8080`), 프록시가 내부 네트워크로 전달 |
 | sentry | **local** | 런타임 OAuth 리다이렉트 — 프록시 경유 불가 |
 | playwright, agent-browser | **local** | 호스트 브라우저·바이너리 필요 |
 | higgsfield, zapier | **local** | 런타임 OAuth (샘플 카탈로그에만 포함) |
 
-- **워크로드별 선택 빌드**: 설치 시 모든 MCP 를 한꺼번에 띄우지 않습니다. `scripts/install/build-mcp-config.js` 가 선택한 워크로드와 매칭되는 `route=proxy` 서버만 골라 `proxy/config.json` 을 빌드합니다. 범용(exa·context7·time·fetch·token-optimizer)은 `core` 라 항상 포함, 나머지는 성격별 — `obsidian`(obsidian), `drawio`(frontend), 그리고 AWS MCP 는 `cloud`(Knowledge·Docs·IAM), `devops`(IaC·EKS·ECS·Serverless·Lambda·CloudWatch·Prometheus·Support), `finops`(Billing·Pricing), `data-analysis`(Redshift 등)로 나뉩니다. `terraform` 이 선택되면 compose 의 `terraform-mcp` profile 도 함께 켜집니다. 전체 목록의 SSOT 는 `mcp-configs/mcp-servers.json`(각 서버 `route`·`workloads` 표시)이고, `config.json` 은 그 산출물입니다.
+- **워크로드별 선택 빌드**: 설치 시 모든 MCP 를 한꺼번에 띄우지 않습니다. `scripts/install/build-mcp-config.js` 가 선택한 워크로드와 매칭되는 `route=proxy` 서버만 골라 `proxy/config.json` 을 빌드합니다. 범용(exa·time·fetch·token-optimizer)은 `core` 라 항상 포함, 나머지는 성격별 — `obsidian`(obsidian), `drawio`(frontend), 그리고 AWS MCP 는 `cloud`(Knowledge·Docs·IAM), `devops`(IaC·EKS·ECS·Serverless·Lambda·CloudWatch·Prometheus·Support), `finops`(Billing·Pricing), `data-analysis`(Redshift 등)로 나뉩니다. `terraform` 이 선택되면 compose 의 `terraform-mcp` profile 도 함께 켜집니다. 전체 목록의 SSOT 는 `mcp-configs/mcp-servers.json`(각 서버 `route`·`workloads` 표시)이고, `config.json` 은 그 산출물입니다.
 - **AWS MCP 인증은 SSO 전용**: `awslabs.*` 서버는 IAM 장기 액세스 키가 아니라 SSO(IAM Identity Center)로만 인증합니다. `aws configure sso` → `aws sso login --profile <name>` 후 `.env` 의 `AWS_PROFILE` 에 프로필 이름을 넣으면, 프록시 컨테이너가 `~/.aws:/root/.aws:ro` 마운트로 SSO 캐시를 읽습니다. 세션 만료 시 `aws sso login` 재실행 후 컨테이너 재기동. 프로덕션 IAM·비용 서버는 read-only 권장.
 - 프록시 에셋: `mcp-configs/proxy/` (`docker-compose.yaml` · `config.json` · `.env.example`). `install.sh` 가 설치 중 물어보고(또는 `--with-mcp` 로 바로) `docker compose up -d` 로 기동합니다. **docker 가 없으면** 설치 명령을 안내하고 넘어갑니다. brew 가 있으면 `brew install colima docker docker-compose && colima start`, 없으면 Colima/Docker Desktop 링크를 띄우고, 재실행 커맨드는 `./install.sh --with-mcp` 입니다. 데몬 미동작·compose v2 부재도 각각 켜는 법을 안내합니다.
-- 활성 클라이언트 설정: `.mcp.json` — 프록시 서버는 `http://localhost:9090/<서버>/mcp` URL 로, 로컬 서버(sentry·playwright)는 직접 명령으로 적습니다. 현재 이 저장소의 `.mcp.json` 에는 `context7` 하나만 선언돼 있고, 프록시가 실제로 띄우는 나머지 서버(`proxy/config.json` 기준 7개)는 필요할 때 같은 형식으로 추가합니다.
+- 활성 클라이언트 설정: `.mcp.json` — 프록시 서버는 `http://localhost:9090/<서버>/mcp` URL 로, 로컬 서버(sentry·playwright)는 직접 명령으로 적습니다. 현재 이 저장소의 `.mcp.json` 은 비어 있고, 프록시가 실제로 띄우는 서버(`proxy/config.json` 기준 6개)는 필요할 때 같은 형식으로 추가합니다.
 - 복사용 카탈로그: `mcp-configs/mcp-servers.json` — 각 서버에 `route: proxy|local` 표시.
 - 시크릿(`OBSIDIAN_API_KEY`)은 프록시 한 곳에만 — `.mcp.json` 에는 URL만 남아 키가 흩어지지 않습니다. 컨텍스트 윈도 보호를 위해 동시 활성 서버는 10개 이하로 유지합니다.
 
 ### API 키 넣기
 
-`obsidian` 만 키가 필요합니다(`exa`·`context7`·`time` 은 불필요). 두 가지 중 하나:
+`obsidian` 만 키가 필요합니다(`exa`·`time`·`fetch` 는 불필요). 두 가지 중 하나:
 
 **1) 셸 rc (권장)** — 여러 프로젝트에서 재사용, 파일에 안 남음. `~/.zshrc` 또는 `~/.bashrc` 에:
 

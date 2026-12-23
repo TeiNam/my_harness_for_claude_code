@@ -16,18 +16,6 @@
       "url": "https://mcp.exa.ai/mcp",
       "description": "Web search and research via Exa (remote, 무인증) — 프록시가 그대로 전달."
     },
-    "context7": {
-      "route": "proxy",
-      "workloads": [
-        "core"
-      ],
-      "command": "npx",
-      "args": [
-        "-y",
-        "@upstash/context7-mcp@latest"
-      ],
-      "description": "Live documentation lookup — 프록시 컨테이너 안 npx 로 구동. documentation-lookup skill 과 함께 사용."
-    },
     "time": {
       "route": "proxy",
       "workloads": [

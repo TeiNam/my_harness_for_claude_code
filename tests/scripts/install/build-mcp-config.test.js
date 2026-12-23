@@ -28,9 +28,9 @@ function runTests() {
   let failed = 0;
 
   if (
-    test('core 는 baseline 3개만 (context7·time·fetch), 특화 서버 제외', () => {
+    test('core 는 baseline 2개만 (time·fetch), 특화 서버 제외', () => {
       const r = build([]);
-      assert.deepStrictEqual(r.keys.slice().sort(), ['context7', 'fetch', 'time']);
+      assert.deepStrictEqual(r.keys.slice().sort(), ['fetch', 'time']);
       assert.ok(!r.keys.includes('exa'), 'exa 는 research 로 이동 → core 아님');
       assert.ok(!r.needsTerraform);
     })
