@@ -16,32 +16,6 @@
       "url": "https://mcp.exa.ai/mcp",
       "description": "Web search and research via Exa (remote, 무인증) — 프록시가 그대로 전달."
     },
-    "time": {
-      "route": "proxy",
-      "workloads": [
-        "core"
-      ],
-      "command": "uvx",
-      "args": [
-        "--with",
-        "mcp<2",
-        "mcp-server-time"
-      ],
-      "description": "Current time + IANA timezone conversion — 프록시 컨테이너 안 uvx. mcp<2 핀: SDK 2.x 에서 Server.list_tools 가 사라져 기동 실패."
-    },
-    "fetch": {
-      "route": "proxy",
-      "workloads": [
-        "core"
-      ],
-      "command": "uvx",
-      "args": [
-        "--with",
-        "mcp<2",
-        "mcp-server-fetch"
-      ],
-      "description": "URL fetch + HTML→markdown 변환 — 프록시 컨테이너 안 uvx, 무인증. mcp<2 핀: SDK 2.x 에서 Server.list_tools 가 사라져 기동 실패."
-    },
     "drawio": {
       "route": "proxy",
       "workloads": [
