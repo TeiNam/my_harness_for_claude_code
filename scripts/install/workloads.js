@@ -19,7 +19,7 @@ const GROUPS = [
   'core',
 
   // 리서치·리포트 — 웹 검색 + 기술 리포트 작성(tech-writer 계열)
-  'research', // exa · brave-search (웹 검색·자료조사)
+  'research', // exa (웹 검색·자료조사)
   'report', // tech-writer / tech-doc-* / doc-clarity / doc-quality / tech-fidelity (기술 리포트 작성·검증)
 
   // 백엔드 카테고리 sub-옵션

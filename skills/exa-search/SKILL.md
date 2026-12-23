@@ -103,4 +103,4 @@ web_fetch_exa(urls: ["<spec URL>", "<adoption write-up URL>"], maxCharacters: 80
 
 ## Related Skills
 
-- `deep-research` — Full research workflow using exa, brave-search, and fetch together
+- `deep-research` — Full research workflow using exa and fetch together

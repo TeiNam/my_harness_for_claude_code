@@ -1,17 +1,17 @@
 ---
 name: deep-research
-description: Multi-source deep research using the exa, brave-search, and fetch MCPs. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thorough research on any topic with evidence and citations.
+description: Multi-source deep research using the exa and fetch MCPs. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thorough research on any topic with evidence and citations.
 origin: harness
 workloads: [research]
 ---
 
 # Deep Research
 
-> **Drift-prone skill.** Exa/Brave/fetch MCP tool names, quotas, and result
+> **Drift-prone skill.** Exa/fetch MCP tool names, quotas, and result
 > shapes change. Verify the configured MCP tools and current API docs before
 > promising coverage or quoting live source counts.
 
-Produce thorough, cited research reports from multiple web sources using the exa, brave-search, and fetch MCP tools.
+Produce thorough, cited research reports from multiple web sources using the exa and fetch MCP tools.
 
 ## When to Activate
 
@@ -25,7 +25,6 @@ Produce thorough, cited research reports from multiple web sources using the exa
 
 This harness registers these in `mcp-configs/proxy/config.json` — use at least one search tool plus a reader:
 - **exa** — `web_search_exa` (search), `web_fetch_exa` (read URLs)
-- **brave-search** — `brave_web_search`, `brave_news_search`
 - **fetch** — `fetch` (read a single URL as markdown)
 
 firecrawl (`firecrawl_search`, `firecrawl_scrape`) is not registered here; use it only if it is installed in the session.
@@ -59,15 +58,9 @@ For EACH sub-question, search using available MCP tools:
 web_search_exa(query: "<description of the ideal page>", objective: "<what should rank first, facts to pull>", numResults: 8)
 ```
 
-**With brave-search:**
-```
-brave_web_search(query: "<sub-question keywords>", count: 10, freshness: "py")
-brave_news_search(query: "<keywords>", count: 10, freshness: "pm")
-```
-
 **Search strategy:**
 - Use 2-3 different keyword variations per sub-question
-- Mix general and news-focused queries
+- Mix general and news-focused queries (put the recency you need — a year, "latest", "announced" — into the exa description)
 - Aim for 15-30 unique sources total
 - Prioritize: academic, official, reputable news > blogs > forums
 

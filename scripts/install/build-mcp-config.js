@@ -39,7 +39,6 @@ const RECOMMENDED_MAX = 8;
 // 카탈로그의 시크릿 플레이스홀더 → 실행 config 의 ${ENV} 참조.
 const SECRET_PLACEHOLDERS = {
   YOUR_GITHUB_PAT_HERE: '${GITHUB_PAT}',
-  YOUR_BRAVE_API_KEY_HERE: '${BRAVE_API_KEY}',
   YOUR_OBSIDIAN_API_KEY_HERE: '${OBSIDIAN_API_KEY}'
 };
 

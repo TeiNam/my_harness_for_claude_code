@@ -40,23 +40,6 @@
       ],
       "description": "Live documentation lookup — 프록시 컨테이너 안 npx 로 구동. documentation-lookup skill 과 함께 사용."
     },
-    "brave-search": {
-      "route": "proxy",
-      "workloads": [
-        "research"
-      ],
-      "command": "npx",
-      "args": [
-        "-y",
-        "@brave/brave-search-mcp-server",
-        "--transport",
-        "stdio"
-      ],
-      "env": {
-        "BRAVE_API_KEY": "YOUR_BRAVE_API_KEY_HERE"
-      },
-      "description": "Independent web/local search — 프록시 컨테이너 안 npx. 시크릿은 프록시 .env 에 한 번만. api.search.brave.com/app/keys"
-    },
     "time": {
       "route": "proxy",
       "workloads": [
@@ -1008,7 +991,7 @@
   },
   "_comments": {
     "usage": "route=proxy 서버는 mcp-configs/proxy/config.json 에 넣고 컨테이너로 구동, 클라이언트는 http://localhost:9090/<키>/mcp 로 연결. route=local 서버는 클라이언트 .mcp.json 에 직접 복사.",
-    "env_vars": "proxy 서버 시크릿(GITHUB_PAT·BRAVE_API_KEY)은 mcp-configs/proxy/.env 에 한 번만 둔다. 클라이언트에는 URL 만 남아 시크릿이 흩어지지 않는다.",
+    "env_vars": "proxy 서버 시크릿(GITHUB_PAT·OBSIDIAN_API_KEY)은 mcp-configs/proxy/.env 에 한 번만 둔다. 클라이언트에는 URL 만 남아 시크릿이 흩어지지 않는다.",
     "context_warning": "Keep under 10 MCPs enabled to preserve context window"
   }
 }
