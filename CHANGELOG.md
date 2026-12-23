@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-23
 
+- chore(mcp): 프록시에서 github MCP 제거 (v0.33.0) (#129) (58597d2)
+- chore(changelog): 스쿼시 머지 #127 누락분 정정 (#128) (3a30681)
 - chore(mcp): 프록시에서 brave-search 제거 (v0.32.0) (#127) (6ca53f2)
 - chore(changelog): 스쿼시 머지 #125 누락분 정정 (#126) (bdc790f)
 - chore(mcp): mcp-proxy v1.8.0·terraform-mcp-server 1.4.1 로 올리고 버전 고정 (v0.31.4) (#125) (b77aaad)
