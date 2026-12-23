@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-23
 
+- chore: 의존성·CI 갱신 — Actions v7, Node 26 CI, engines >=22 (v0.37.0) (#137) (54d0551)
+- chore(changelog): 스쿼시 머지 #135 누락분 정정 (#136) (75975d2)
 - fix(agents): deep-researcher 에 exa 검색·읽기 툴 추가 (v0.36.0) (#135) (8a812e6)
 - chore(changelog): 스쿼시 머지 #133 누락분 정정 (#134) (a5dbd37)
 - chore(mcp): 프록시에서 time·fetch 제거 — exa·aws-documentation·terraform·obsidian 4개만 유지 (v0.35.0) (#133) (5b8b933)
