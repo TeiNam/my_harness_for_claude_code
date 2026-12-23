@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-23
 
+- feat(skills): seo-geo-aeo 가 JS 렌더 사이트를 ego-browser 로 렌더링해 확인 (v0.40.0) (#143) (8c851ca)
+- chore(changelog): 스쿼시 머지 #141 누락분 정정 (#142) (1d9ad5d)
 - fix(skills): 원본 HTML 이 필요한 곳은 curl, 본문 읽기는 WebFetch 로 분리 (v0.39.0) (#141) (1ac46e8)
 - chore(changelog): 스쿼시 머지 #139 누락분 정정 (#140) (4ec1274)
 - refactor: fetch MCP 참조를 내장 WebFetch 로 전환, 검색은 exa 로 (v0.38.0) (#139) (4ee9e63)
