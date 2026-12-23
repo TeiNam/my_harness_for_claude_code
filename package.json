@@ -19,7 +19,6 @@
     "eval:skills": "node scripts/eval-skills.js"
   },
   "dependencies": {
-    "@iarna/toml": "^2.2.5",
     "ajv": "^8.20.0",
     "sql.js": "^1.17.0"
   },
@@ -27,6 +26,6 @@
     "@eslint/js": "^10.0.1",
     "@types/node": "26.6.12",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0"
+    "globals": "^17.15.1"
   }
 }
