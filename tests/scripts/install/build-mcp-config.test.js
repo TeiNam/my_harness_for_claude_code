@@ -28,9 +28,9 @@ function runTests() {
   let failed = 0;
 
   if (
-    test('core 는 baseline 4개만 (github·context7·time·fetch), 특화 서버 제외', () => {
+    test('core 는 baseline 3개만 (context7·time·fetch), 특화 서버 제외', () => {
       const r = build([]);
-      assert.deepStrictEqual(r.keys.slice().sort(), ['context7', 'fetch', 'github', 'time']);
+      assert.deepStrictEqual(r.keys.slice().sort(), ['context7', 'fetch', 'time']);
       assert.ok(!r.keys.includes('exa'), 'exa 는 research 로 이동 → core 아님');
       assert.ok(!r.needsTerraform);
     })
@@ -116,8 +116,8 @@ function runTests() {
 
   if (
     test('서버 단위 선택(allowlist)은 워크로드를 무시한다', () => {
-      const r = build([], ['github', 'aws-iac', 'exa']);
-      assert.deepStrictEqual(r.keys.slice().sort(), ['aws-iac', 'exa', 'github']);
+      const r = build([], ['time', 'aws-iac', 'exa']);
+      assert.deepStrictEqual(r.keys.slice().sort(), ['aws-iac', 'exa', 'time']);
     })
   )
     passed++;
@@ -139,12 +139,12 @@ function runTests() {
         workloads: ['core'],
         type: 'http',
         url: 'https://x',
-        headers: { Authorization: 'Bearer YOUR_GITHUB_PAT_HERE' },
+        headers: { Authorization: 'Bearer YOUR_OBSIDIAN_API_KEY_HERE' },
         description: 'x'
       });
       assert.ok(!('route' in out) && !('workloads' in out) && !('description' in out) && !('type' in out));
       assert.strictEqual(out.transportType, 'streamable-http');
-      assert.strictEqual(out.headers.Authorization, 'Bearer ${GITHUB_PAT}');
+      assert.strictEqual(out.headers.Authorization, 'Bearer ${OBSIDIAN_API_KEY}');
     })
   )
     passed++;

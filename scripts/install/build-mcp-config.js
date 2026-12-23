@@ -38,7 +38,6 @@ const RECOMMENDED_MAX = 8;
 
 // 카탈로그의 시크릿 플레이스홀더 → 실행 config 의 ${ENV} 참조.
 const SECRET_PLACEHOLDERS = {
-  YOUR_GITHUB_PAT_HERE: '${GITHUB_PAT}',
   YOUR_OBSIDIAN_API_KEY_HERE: '${OBSIDIAN_API_KEY}'
 };
 
@@ -46,7 +45,7 @@ const USAGE = [
   'usage: build-mcp-config.js [--workload=a,b] [--servers=x,y] [--dry-run] [--list]',
   '',
   '  --workload=core,cloud   워크로드 CSV (core 는 항상 포함)',
-  '  --servers=github,exa    서버 단위 명시 선택 (워크로드 매칭 건너뜀)',
+  '  --servers=exa,context7  서버 단위 명시 선택 (워크로드 매칭 건너뜀)',
   '  --dry-run               config.json 을 쓰지 않고 미리보기',
   '  --list                  선택된 서버 키만 stdout 으로',
   '  --help                  이 도움말'
@@ -84,7 +83,7 @@ function parseArgs(argv) {
 }
 
 /** 카탈로그 값의 문자열 안 플레이스홀더를 ${ENV} 로 치환(재귀).
- *  플레이스홀더가 "Bearer YOUR_GITHUB_PAT_HERE" 처럼 다른 텍스트에 박혀 있을 수
+ *  플레이스홀더가 "Bearer YOUR_..._HERE" 처럼 다른 텍스트에 박혀 있을 수
  *  있으므로 부분 문자열 치환한다. */
 function substituteSecrets(value) {
   if (typeof value === 'string') {
@@ -205,7 +204,7 @@ function main() {
     process.stderr.write(
       `[build-mcp-config] [!] ${keys.length}개 — 권장 상한 ${RECOMMENDED_MAX}개 초과. ` +
         `동시 활성 MCP 가 많으면 컨텍스트 윈도를 잠식합니다.\n` +
-        `  필요한 것만 골라 재빌드: node scripts/install/build-mcp-config.js --servers=github,exa,...\n` +
+        `  필요한 것만 골라 재빌드: node scripts/install/build-mcp-config.js --servers=exa,context7,...\n` +
         `  (전체 목록: --list)\n`
     );
   }
