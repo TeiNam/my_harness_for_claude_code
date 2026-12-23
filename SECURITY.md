@@ -4,7 +4,7 @@ This is a personal harness, not a published product — there is no security dis
 
 ## Secrets Handling
 
-`mcp-configs/`, the committed `.mcp.json`, and your local `~/.claude/settings.json` may carry MCP server credentials. Never commit real tokens — the committed `.mcp.json` uses `${VAR}` env-var references only (`GITHUB_PAT`, `OBSIDIAN_API_KEY`); resolve real values at spawn time from env-vars or the OS keychain.
+`mcp-configs/`, the committed `.mcp.json`, and your local `~/.claude/settings.json` may carry MCP server credentials. Never commit real tokens — the committed `.mcp.json` uses `${VAR}` env-var references only (e.g. `OBSIDIAN_API_KEY`); resolve real values at spawn time from env-vars or the OS keychain.
 
 Quick audit (catches a literal secret that slipped past the `${VAR}` convention):
 

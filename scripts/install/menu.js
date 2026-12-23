@@ -127,7 +127,7 @@ function findCategory(id) {
 /**
  * 메뉴로 설치할 때 고르지 않아도 항상 따라오는 워크로드.
  *
- * `core` 는 baseline(github·context7·time·fetch MCP + 범용 에이전트)이고, 여기에
+ * `core` 는 baseline(context7·time·fetch MCP + 범용 에이전트)이고, 여기에
  * 글쓰기(`writing`)와 기술 문서(`report`)를 더한다 — 소유자의 실제 작업에서 글·문서
  * 비중이 높아 매번 고르는 것이 의미가 없다. 두 그룹 합계 상시 비용은 약 1.7k tok
  * (스킬은 description 만 로드되고 본문은 호출할 때 읽힌다).

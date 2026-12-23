@@ -341,7 +341,7 @@ prompt_yes_no() {
     esac
 }
 
-# mcp 는 proxy-first: 프록시 가능한 서버(github·exa·context7·time)는
+# mcp 는 proxy-first: 프록시 가능한 서버(exa·context7·time 등)는
 # mcp-proxy 컨테이너에서 중앙 구동하고, 클라이언트는 localhost:9090 만 바라본다.
 # OAuth·브라우저 의존 서버(sentry·playwright 등)는 클라이언트에 로컬로 남긴다.
 PROXY_DIR="$HARNESS_DIR/mcp-configs/proxy"
@@ -387,13 +387,6 @@ setup_mcp_proxy() {
     ensure_compose || return 1
 
     # 시크릿: 셸 rc export 가 우선(빈 .env 를 덮음). rc 에 없으면 proxy/.env 에서 읽음.
-    if [ -z "${GITHUB_PAT:-}" ]; then
-        echo "  API 키 넣는 법 (하나 택):"
-        echo "    1) 셸 rc (권장) — ~/.zshrc 또는 ~/.bashrc 에:"
-        echo "         export GITHUB_PAT=\"ghp_...\"      # github.com/settings/tokens"
-        echo "       그다음 'source ~/.zshrc' 후 이 설치를 다시 실행."
-        echo "    2) $PROXY_DIR/.env 에 직접 값 채우기 (.env.example 참고)."
-    fi
     if [ ! -f "$PROXY_DIR/.env" ]; then
         run cp "\"$PROXY_DIR/.env.example\"" "\"$PROXY_DIR/.env\""
     fi
@@ -414,7 +407,7 @@ setup_mcp_proxy() {
 
     echo "  프록시 서버 → http://localhost:9090/<서버>/mcp (선택된 워크로드 기준, 위 목록 참고)."
     echo "  로컬 유지: sentry(OAuth)·playwright(브라우저) — .mcp.json 에 직접."
-    echo "  시크릿(GITHUB_PAT·OBSIDIAN_API_KEY)은 $PROXY_DIR/.env 한 곳에만."
+    echo "  시크릿(OBSIDIAN_API_KEY 등)은 $PROXY_DIR/.env 한 곳에만."
     echo "  확인: curl -i http://localhost:9090/time/mcp  (405 계열이면 정상 기동)"
 }
 

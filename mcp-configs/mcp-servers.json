@@ -7,18 +7,6 @@
     "proxy_url": "프록시 경유 서버는 클라이언트에서 http://localhost:9090/<서버키>/mcp 로 붙는다."
   },
   "mcpServers": {
-    "github": {
-      "route": "proxy",
-      "workloads": [
-        "core"
-      ],
-      "type": "http",
-      "url": "https://api.githubcopilot.com/mcp/",
-      "headers": {
-        "Authorization": "Bearer YOUR_GITHUB_PAT_HERE"
-      },
-      "description": "GitHub operations (PRs, issues, repos) via the official remote server. 프록시 config.json 에 정적 PAT 헤더로 넣는다. PAT: github.com/settings/tokens"
-    },
     "exa": {
       "route": "proxy",
       "workloads": [
@@ -991,7 +979,7 @@
   },
   "_comments": {
     "usage": "route=proxy 서버는 mcp-configs/proxy/config.json 에 넣고 컨테이너로 구동, 클라이언트는 http://localhost:9090/<키>/mcp 로 연결. route=local 서버는 클라이언트 .mcp.json 에 직접 복사.",
-    "env_vars": "proxy 서버 시크릿(GITHUB_PAT·OBSIDIAN_API_KEY)은 mcp-configs/proxy/.env 에 한 번만 둔다. 클라이언트에는 URL 만 남아 시크릿이 흩어지지 않는다.",
+    "env_vars": "proxy 서버 시크릿(OBSIDIAN_API_KEY)은 mcp-configs/proxy/.env 에 한 번만 둔다. 클라이언트에는 URL 만 남아 시크릿이 흩어지지 않는다.",
     "context_warning": "Keep under 10 MCPs enabled to preserve context window"
   }
 }
