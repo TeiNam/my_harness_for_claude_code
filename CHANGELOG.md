@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-23
 
+- chore(mcp): 프록시에서 context7 제거, 문서 조회를 WebFetch 경로로 전환 (v0.34.0) (#131) (2f51473)
+- chore(changelog): 스쿼시 머지 #129 누락분 정정 (#130) (ee4fd6c)
 - chore(mcp): 프록시에서 github MCP 제거 (v0.33.0) (#129) (58597d2)
 - chore(changelog): 스쿼시 머지 #127 누락분 정정 (#128) (3a30681)
 - chore(mcp): 프록시에서 brave-search 제거 (v0.32.0) (#127) (6ca53f2)
