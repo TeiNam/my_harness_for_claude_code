@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-23
 
+- fix(agents): deep-researcher 에 exa 검색·읽기 툴 추가 (v0.36.0) (#135) (8a812e6)
+- chore(changelog): 스쿼시 머지 #133 누락분 정정 (#134) (a5dbd37)
 - chore(mcp): 프록시에서 time·fetch 제거 — exa·aws-documentation·terraform·obsidian 4개만 유지 (v0.35.0) (#133) (5b8b933)
 - chore(changelog): 스쿼시 머지 #131 누락분 정정 (#132) (0e75873)
 - chore(mcp): 프록시에서 context7 제거, 문서 조회를 WebFetch 경로로 전환 (v0.34.0) (#131) (2f51473)
