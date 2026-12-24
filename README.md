@@ -103,7 +103,7 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 이 하네스는 "같은 모델을 AWS 계정·IAM·과금 경계 안에서" 쓰는 시나리오를 1급으로 다룹니다.
 
 - **`aws-bedrock` 스킬** — Converse API, `bedrock-runtime` 모델 호출(Claude / Nova / Llama / Mistral / Cohere / Titan), Bedrock Agents·Knowledge Bases(관리형 RAG). 그리고 Guardrails(PII·금칙어·문맥 필터), Titan/Cohere 임베딩, prompt caching, provisioned throughput, 크로스 리전 inference profile. Bedrock vs 직접 provider SDK 선택 기준표 포함.
-- **`aws-cloud` 스킬** — IAM 최소 권한, VPC 엔드포인트·PrivateLink, 리전 레지던시, CloudWatch / CloudTrail 관측, 비용 가드레일.
+- **`aws-cloud` 스킬** — 신규로 쓰지 말아야 할 서비스와 대안, 컴퓨팅 선택표, IAM·네트워크·로그 기본값, 첫날 비용 가드레일, IaC 원칙.
 - **`aws-finops` 스킬** — FinOps Foundation Framework(Inform/Optimize/Operate) 기반 비용관리. Cost Explorer·CUR·Budgets·Anomaly Detection, 태깅·Cost Categories, Savings Plans vs RI, Compute Optimizer, 단위경제학, showback/chargeback. `finops` 워크로드.
 - **`cost-aware-llm-pipeline` 스킬** — 토큰·비용 추적과 모델 라우팅으로 Bedrock 호출 비용을 통제.
 - **`claude-api` 스킬** — Bedrock과 Anthropic 직접 SDK를 함께 쓸 때의 스트리밍·tool use·캐싱 패턴.

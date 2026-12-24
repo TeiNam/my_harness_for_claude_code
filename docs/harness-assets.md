@@ -35,7 +35,7 @@ Filled-in (real content, not placeholder):
 - **Codex (교차 모델 세컨드 오피니언)**: codex **플러그인**(openai/codex-plugin-cc — 설치는 `docs/plugin.md`) — `codex:rescue` 스킬·`codex:codex-rescue` 에이전트로 다른 모델 패밀리의 독립적 리뷰(adversarial 검토)·tie-break·대규모 기계적 편집 오프로드. 하네스 자체 `skills/codex-cli` 는 플러그인과 중복이라 제거됨(2026-07-26). Codex 출력은 검증 대상인 제안이지 정답 아님.
 - **문서 생성 (PDF)**: `skills/pdf/`(pypdf 읽기·병합·폼필·분할, reportlab/weasyprint 생성, CJK 폰트 등록). `docx`·`xlsx` 는 라이브러리 튜토리얼뿐이라 2026-12-25 제거 — 모델이 python-docx·openpyxl 로 직접 처리한다. 슬라이드는 `ppt-authoring`+`frontend-slides`.
 - **다이어그램 생성**: `archify` 는 2026-09-25 하네스 밖으로 뺐다 — 상류(tt-a1i/archify)가 Claude 플러그인이 아니라 skills CLI 로 배포하고(`npx skills add tt-a1i/archify -g`) 갱신이 잦아, 2.5MB·77파일 벤더링이 매번 뒤처졌다. 설치는 `docs/plugin.md` 참고. 하네스에는 `skills/drawio-diagram/`(draw.io/mxGraph XML, MCP 검증 루프)이 남는다 — archify 는 self-contained HTML 산출, drawio 는 .drawio 파일 산출.
-- **Cloud**: `skills/aws-cloud/` (IAM, S3, Lambda, ECS/Fargate, RDS, networking, cost guardrails)
+- **Cloud**: `skills/aws-cloud/` (바뀐 서비스 표, 서비스 선택, IAM·네트워크·로그 기본값, 첫날 비용 가드레일, IaC)
 - **FinOps**: `skills/aws-finops/` — FinOps Foundation Framework(Inform/Optimize/Operate) + AWS Cost Management(Cost Explorer·CUR·Budgets·Anomaly, 태깅·Cost Categories, Savings Plans vs RI, Compute Optimizer, 단위경제학, showback/chargeback). `finops` 워크로드. AWS 청구서·커밋먼트 계층 담당(인프라 구성은 `aws-cloud`, LLM 토큰비용은 `cost-aware-llm-pipeline`).
 - **Backend**: `skills/fastapi-backend-best-practices/` (api-design, async-patterns, deployment, domain-modeling, project-structure, security, testing), `skills/rust-patterns/`
 - **Fable 운영 (`core`)**: `skills/fable-mode/` — Fable 5.2 세션의 역할(단독 난제 해결·오케스트레이션 마스터·최종 판정)과 공식 Fable 5.2 지침에 맞춘 운영 규칙, 위임 브리프 양식, Opus→Fable 승격 기준. Fable 세션에서 모델 미지정 서브에이전트가 Fable 을 상속하는 비용 함정을 막는다(실측). `evals/skills/fable-*` 로 측정.
@@ -70,6 +70,25 @@ Filled-in (real content, not placeholder):
 | `gemini-infographic` | 거의 그대로 `graphic-designer` Style 1 에 있었다 — 임의 원문 입력·브리프 승인·4:5→1080x1350 만 추가 |
 | `quote-post` | 9개 명언 옵션·15단어·출처 날조 금지·레퍼런스 재현 프롬프트 → `graphic-designer` Style 3 |
 | `niche-research` | 7일 컷오프·게시일 검증·피드는 ego-browser→Orca·댓글 수집 금지·스토리 표 → `deep-research` Niche Scan Mode. 단 워크로드가 `social-content` → `research` 로 바뀐다 |
+
+## 본문 축소 이력 — 2026-12-25 (개수는 61종 그대로)
+
+모델이 이미 아는 튜토리얼을 걷고 다섯 가지만 남겼다: 되돌리기 어려운 행위 앞의 확인 절차, 오너의 선택,
+모델이 자주 틀리는 사실, 번들 자산, 스스로 재구성하지 못하는 절차. **남긴 문장은 실행하거나 공식 문서로
+확인했다** — 그 과정에서 스킬이 틀리게 가르치던 것이 나왔다.
+
+| 스킬 | 줄 수 | 바로잡은 것 |
+|------|------|------|
+| `deployment-patterns` | 456 → 61 | `railway up --commit` 은 없는 옵션이다. 롤백은 대시보드에서 한다. 같은 `/health` 를 liveness·readiness 에 함께 쓰던 예시도 뺐다 |
+| `docker-patterns` | 373 → 56 | `postgres:18` 부터 볼륨 경로가 바뀌었다. 명령별로 무엇이 지워지는지 표로 정리 |
+| `redis-patterns` | 401 → 32 | 2016년 이후 릴리스가 없는 `redlock-py` 권장 제거 |
+| `aws-cloud` | 199 → 66 | App Runner(신규 고객 종료), Performance Insights, X-Ray SDK 를 권하던 문장을 현재 대안으로 교체 |
+| `duckdb-patterns` | 320 → 53 | 단일 파일 `COPY` 는 옵션 없이도 덮어쓴다. 쓰는 프로세스가 있으면 읽기 전용 접속도 막힌다. CSV 표본 뒤의 소수가 조용히 반올림된다. SQL 에 S3 키를 쓰던 예시 제거 |
+| `e2e-testing` | 333 → 51 | `page.click` 이 기다리지 않는다는 설명과 CSS `data-testid` 우선 권장이 공식 문서와 달랐다. Web3 절 제거 |
+
+`evals/skills/` 케이스가 있는 스킬은 줄이기 전후를 Opus 5.6·Sonnet 5.6 으로 3회씩 쟀다(`npm run eval:skills`).
+`deploy-rollback`·`docker-volume`·`redis-flush` 는 줄인 뒤에도 두 모델 모두 3/3 이다. 스킬이 없을 때 Sonnet 은
+`deploy-rollback` 이 3/3 이었다가 0/3 이 되는 등 흔들렸다 — 확인 절차를 남긴 이유다.
 
 ## 제거 이력 — 2026-12-25 (90 → 72종)
 

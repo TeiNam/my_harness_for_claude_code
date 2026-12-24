@@ -11,189 +11,56 @@ workloads: [cloud]
 
 # AWS Cloud Patterns
 
-Pick the lightest service that meets the SLA and the lowest-blast-radius IAM
-policy that gets the job done. AWS rewards restraint — the default footgun is
-over-provisioning, the second is wide-open IAM.
+The defaults for AWS work in this harness. Bills, commitments and Savings Plan purchases belong to `aws-finops`; model calls to `aws-bedrock`.
 
-## When to Activate
+## Services that moved
 
-- Designing AWS infrastructure (IaC or console)
-- IAM policy review or scoping a new role
-- Picking between Lambda / Fargate / EC2 / App Runner
-- S3 access patterns (signed URLs, lifecycle, replication, classes)
-- RDS / Aurora connection pooling, IAM auth, failover
-- Diagnosing CloudWatch logs/metrics, X-Ray traces
-- Bill spikes or pre-launch cost review
+Checked against AWS and HashiCorp docs on 2026-12-25. Older answers still recommend the left column.
 
-## IAM: Least Privilege
+| Not for new work | Use |
+|---|---|
+| App Runner — closed to new customers | ECS Express Mode |
+| Performance Insights | CloudWatch Database Insights |
+| X-Ray SDK and daemon — security fixes only | OpenTelemetry, sending traces to X-Ray |
+| Terraform `dynamodb_table` state locking — deprecated | S3 backend with `use_lockfile = true` |
+| Aurora Serverless v1 | Aurora serverless (v2), which can pause at 0 ACU |
 
-The two rules that prevent 90% of incidents:
+When a service, limit or price decides the design, look it up — do not answer from memory.
 
-1. **No wildcards in `Action` AND `Resource` together.** Pick one to scope.
-2. **Roles, not access keys.** Every long-lived key is a future leak.
-
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [{
-    "Effect": "Allow",
-    "Action": ["s3:GetObject", "s3:PutObject"],
-    "Resource": "arn:aws:s3:::my-bucket/uploads/*"
-  }]
-}
-```
-
-- Use **IAM Identity Center (SSO)** for humans, **IAM roles** for workloads.
-- For local dev: `aws configure sso` + short-lived creds (`aws sso login`).
-- For CI: OIDC trust policy → no static keys in GitHub Actions.
-- **Permissions Boundaries** cap what a role can ever do, regardless of attached
-  policies. Use them on developer-managed roles.
-- Run **IAM Access Analyzer** before merging policy changes — it surfaces
-  external access and unused permissions.
-
-## S3 Patterns
-
-```python
-import boto3
-s3 = boto3.client("s3")
-
-# Pre-signed PUT for direct browser upload (avoids round-tripping through API)
-url = s3.generate_presigned_url(
-    "put_object",
-    Params={"Bucket": "uploads", "Key": f"u/{user_id}/{file_id}", "ContentType": "image/png"},
-    ExpiresIn=300,
-)
-```
-
-- **Storage classes**: `STANDARD` for hot, `INTELLIGENT_TIERING` for unknown access
-  patterns (no minimum duration penalty), `GLACIER_IR` for archive with ms-level
-  retrieval, `DEEP_ARCHIVE` for cold compliance copies.
-- **Lifecycle rules** are mandatory for any bucket that grows unbounded — set
-  Intelligent-Tiering or expiration from day one. Retroactive cleanup is painful.
-- **Block Public Access** on at the account level. Public access goes through
-  CloudFront + OAC (Origin Access Control), never bare S3 URLs.
-- **Versioning + MFA Delete** for buckets holding compliance data.
-- **Cross-region replication** is not a backup — it propagates deletes.
-  Use **S3 Object Lock** in compliance mode if you need true immutability.
-
-## Lambda
-
-```python
-# Reuse clients across invocations — initialise outside the handler
-import boto3
-ddb = boto3.resource("dynamodb").Table("orders")
-
-def handler(event, context):
-    return {"status": "ok"}
-```
-
-- **Cold-start mitigations**, in order of cost-effectiveness:
-  1. Smaller package — drop unused deps, use Lambda layers for shared SDKs
-  2. Increase memory (CPU scales with memory; often *cheaper* per request)
-  3. **Provisioned concurrency** only for latency-critical paths
-  4. SnapStart for Java/Python/.NET (no extra cost on Java; Python/.NET pay snapshot
-     caching + per-restore charges; breaks if code touches randomness/time at init)
-- **Container images** when the package > 50 MB zipped or you need a custom
-  runtime. Slower cold start but no layer juggling.
-- **Concurrency limits per function** prevent one runaway from starving others.
-- **Dead-letter queues** (SQS) for async invocations — silent failures otherwise.
-- **Lambda Powertools** (Python/TypeScript) for structured logging, tracing,
-  metrics, idempotency — don't reinvent.
-
-## Container Workloads: Fargate vs ECS-EC2 vs EKS
+## Compute
 
 | Need | Pick |
 |---|---|
-| 1–20 services, no k8s expertise on team | **ECS + Fargate** |
-| GPU / spot / very high density | **ECS on EC2** |
-| Multi-tenant, complex routing, k8s ecosystem | **EKS** |
-| Single container, HTTP-only, autoscale to zero | **App Runner** |
+| Event-driven or spiky, under 15 minutes | Lambda |
+| One HTTP container, least setup | ECS Express Mode |
+| A handful of services, no Kubernetes on the team | ECS on Fargate (ARM64; Spot for stateless) |
+| GPU, high density | ECS on EC2 |
+| Kubernetes ecosystem is a requirement | EKS |
 
-Fargate task definition essentials:
-- `awsvpc` networking — task gets its own ENI, security group, no port mapping
-- **Sidecars for logs**: FireLens → CloudWatch / Kinesis / Datadog (avoids
-  CloudWatch ingestion costs at scale)
-- **Spot for stateless workloads** — 70% cheaper, 2-min termination notice
-- ARM64 (Graviton) — ~20% cheaper, same memory, just rebuild the image
+## IAM
 
-## RDS / Aurora
+- Roles, not access keys. Humans through IAM Identity Center, CI through OIDC, workloads through their own role.
+- Never a wildcard in both `Action` and `Resource`. Scope to the bucket prefix, table or key that is used.
+- Run IAM Access Analyzer on policy changes before merging.
 
-- **Aurora over plain RDS** for new Postgres/MySQL workloads — better failover,
-  faster restore, separates storage from compute.
-- **IAM database auth** instead of static passwords for app code:
-  ```python
-  token = rds.generate_db_auth_token(host, port, user, region)
-  conn = psycopg2.connect(host=host, user=user, password=token, sslmode="require")
-  ```
-- **RDS Proxy** for Lambda → RDS (avoids connection storms). For ECS/EKS, a
-  PgBouncer sidecar is usually cheaper.
-- **Multi-AZ** for any production workload. **Read replicas** are not failover —
-  they have replication lag.
-- **Performance Insights** is the first stop for "the DB feels slow." Enable
-  it; the long-term retention tier is worth the small cost.
-- **Aurora Serverless v2** for spiky / dev workloads. Don't use it for steady
-  high-throughput — provisioned is cheaper at constant load.
+## Defaults worth stating
 
-## Networking: VPC Sanity
+- **S3**: account-level Block Public Access; public content goes through CloudFront with OAC. Every growing bucket gets a lifecycle rule, including one that aborts incomplete multipart uploads. Replication is not a backup — bad writes replicate too.
+- **RDS**: Multi-AZ in production; a read replica is not failover. IAM auth tokens last 15 minutes, so fetch one per new connection. Lambda connects through RDS Proxy.
+- **Network**: workloads in private subnets, three AZs in production. S3 and DynamoDB gateway endpoints are free; without them that traffic pays NAT charges.
+- **Lambda**: create clients outside the handler, set reserved concurrency so one function can't starve the rest, add a DLQ or failure destination for async invocations.
+- **Logs**: CloudWatch keeps logs forever by default — set retention when you create the group.
 
-- **One VPC per environment** (dev/stage/prod). Don't share across accounts.
-- **3 AZs minimum** for production — 2 AZs leaves you with 50% capacity during
-  one-AZ failures.
-- **Private subnets** for everything except ALB/NAT — Lambda, ECS, RDS all
-  belong in private.
-- **VPC Endpoints** for S3, DynamoDB (free), and Secrets Manager / SSM (priced
-  per hour but cheaper than NAT egress at scale).
-- **Single NAT Gateway** for dev, **per-AZ NAT** for prod. NAT is one of the
-  silent top-3 line items in most bills.
+## Cost guardrails — on day one
 
-## Observability
+- AWS Budgets alerts at 50/80/100% of the monthly target, and Cost Anomaly Detection (free).
+- Tag everything with `Environment`, `Service`, `Owner`.
+- NAT data processing, log ingestion, idle load balancers and unattached volumes are the usual surprises. Check them before looking at anything clever.
+- Before buying any commitment, stop and use `aws-finops`.
 
-- **CloudWatch Logs Insights** for ad-hoc log queries — set retention (default
-  is forever, which gets expensive).
-- **Embedded Metric Format (EMF)** — log structured JSON, get metrics for free,
-  no PutMetric API calls.
-- **X-Ray** for tracing across Lambda → SQS → Lambda → DynamoDB chains.
-- **CloudWatch Alarms** on: 5xx rate, p99 latency, DLQ depth, RDS CPU, Lambda
-  errors, NAT bytes-out (catches data exfil).
+## IaC
 
-## Cost Guardrails
-
-- **Budgets with alarms** at 50/80/100% of monthly target — set on day one.
-- **Cost Anomaly Detection** is free and catches the surprises Budgets miss.
-- **Savings Plans** for steady compute (EC2 + Fargate + Lambda) — Compute Savings
-  Plans flex across services.
-- **Database Savings Plans** (up to 35%) for steady database spend — Aurora, RDS,
-  DynamoDB, ElastiCache, DocumentDB, Neptune, Keyspaces, Timestream, DMS,
-  OpenSearch; apply to the latest instance generations and serverless usage.
-- **Reserved Instances** only where Savings Plans don't reach — e.g. Redshift,
-  or older instance generations Database SPs don't cover.
-- **S3 Storage Lens** + **Trusted Advisor** monthly review.
-- Tag everything with `Environment`, `Service`, `Owner` from day one — adding
-  tags later is a multi-week archaeology project.
-
-## IaC: CDK vs Terraform
-
-- **CDK** when the team writes TypeScript/Python and stays AWS-only — generates
-  CFN, integrates with Constructs library.
-- **Terraform** when multi-cloud, or when you need readable plan diffs that
-  aren't 4000 lines of CloudFormation.
-- Either way: **state in S3 with `use_lockfile = true`** (S3-native locking;
-  the DynamoDB `dynamodb_table` lock is deprecated), **plan in CI**, **apply only
-  from CI** with OIDC, never from a laptop.
-- Avoid **drift** by setting `prevent_destroy` / `removalPolicy=RETAIN` on
-  stateful resources (RDS, S3, KMS keys).
-
-## Common Pitfalls
-
-- **NAT Gateway data egress** — biggest surprise on the bill. Use VPC endpoints.
-- **CloudWatch Logs default retention = never** — costs grow forever.
-- **`s3:*` in policies** — never. Scope to actual actions.
-- **Default VPCs** — delete them; only use VPCs you defined.
-- **Lambda inside VPC without endpoints** — pulls every Secrets Manager / DDB
-  call through NAT. Add endpoints.
-- **Aurora Serverless v1** — deprecated; migrate to v2.
-
-## Related
-
-- `[skills/aws-bedrock]` — Bedrock LLM calls + agents
-- `[skills/cost-aware-llm-pipeline]` — cost discipline applies to LLM workloads too
+- **CDK** when the team writes TypeScript or Python and stays on AWS; **Terraform** for several providers or when readable plan diffs matter.
+- State in a versioned S3 bucket with `use_lockfile = true`.
+- Plan on the pull request. Apply only from CI with OIDC, never from a laptop.
+- `prevent_destroy` or `removalPolicy: RETAIN` on databases, buckets and KMS keys.

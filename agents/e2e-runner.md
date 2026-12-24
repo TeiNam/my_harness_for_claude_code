@@ -76,7 +76,7 @@ npx playwright show-report                 # View HTML report
 
 ### 2. Create
 - Use Page Object Model (POM) pattern
-- Prefer `data-testid` locators over CSS/XPath
+- Prefer `getByRole`/`getByLabel`, then `getByTestId`; never CSS/XPath tied to layout
 - Add assertions at key steps
 - Capture screenshots at critical points
 - Use proper waits (never `waitForTimeout`)
@@ -88,9 +88,9 @@ npx playwright show-report                 # View HTML report
 
 ## Key Principles
 
-- **Use semantic locators**: `[data-testid="..."]` > CSS selectors > XPath
+- **Use semantic locators**: role and label > test id > CSS selectors > XPath
 - **Wait for conditions, not time**: `waitForResponse()` > `waitForTimeout()`
-- **Auto-wait built in**: `page.locator().click()` auto-waits; raw `page.click()` doesn't
+- **Auto-wait built in**: locator actions and `expect(locator)` assertions wait and retry; `count()` and `textContent()` don't
 - **Isolate tests**: Each test should be independent; no shared state
 - **Fail fast**: Use `expect()` assertions at every key step
 - **Trace on retry**: Configure `trace: 'on-first-retry'` for debugging failures
@@ -107,7 +107,7 @@ test('flaky: market search', async ({ page }) => {
 // npx playwright test --repeat-each=10
 ```
 
-Common causes: race conditions (use auto-wait locators), network timing (wait for response), animation timing (wait for `networkidle`).
+Common causes: race conditions (use auto-wait locators), network timing (wait for response), animation timing (assert the final state; Playwright discourages `networkidle`).
 
 ## Success Metrics
 
@@ -119,7 +119,7 @@ Common causes: race conditions (use auto-wait locators), network timing (wait fo
 
 ## Reference
 
-For detailed Playwright patterns, Page Object Model examples, configuration templates, CI/CD workflows, and artifact management strategies, see skill: `e2e-testing`.
+Environment safety, wait and locator rules, quarantine, and CI settings: skill `e2e-testing` (preloaded).
 
 ---
 

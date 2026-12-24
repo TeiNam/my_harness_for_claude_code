@@ -10,6 +10,9 @@
  *
  * 유료 실행이라 npm test 에 넣지 않는다. 리포트는 항상 --no-publish 로 로컬에만 남긴다.
  *
+ * `fable-orchestrate`·`fable-solo-hard` 는 `--model fable` 에서만 의미가 있다. 다른 모델은 스킬을 읽고
+ * "Fable 로 올리자"고 답하는데(2026-12-25 Sonnet 5.6 확인), 정책에 맞는 답이라 채점 기준과 어긋난다.
+ *
  * Usage:
  *   node scripts/eval-skills.js [--model haiku|sonnet|opus] [--runs N] [--case <name>] [--max-cost-usd N]
  */
