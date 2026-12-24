@@ -124,7 +124,7 @@ Map intent + scope + tech stack (from Phase 0) to specific harness components.
 | Documentation | /update-docs, /update-codemaps | tech-writer, readme-rule | doc-updater |
 | Infrastructure | /plan, /quality-gate | docker-patterns, deployment-patterns, aws-cloud | devops, architect |
 | Design (MEDIUM-HIGH) | /plan | — | planner, architect |
-| Design (EPIC) | /plan-prd, /plan | architecture-decision-records | planner, architect |
+| Design (EPIC) | /plan-prd, /plan | — | planner, architect |
 
 #### By Tech Stack
 

@@ -42,6 +42,17 @@ Filled-in (real content, not placeholder):
 - **Humanize (한글 AI 티 제거)**: 2026-09-25 상류 공식 플러그인 `humanize-korean@im-not-ai` 로 이관했다(스킬 4 + 에이전트 9, 상시 ~988 tok). 하네스 사본이 동기화 PR(#44·#48)을 거듭해도 상류보다 뒤처졌기 때문이다(이관 시점 monolith 14줄·taxonomist 10줄 차이). 커맨드는 `/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`. 잃은 것: 하네스가 덧붙이던 `effort`·`skills:` preload·`tools` 제한·`workloads` 게이팅 — 모델 티어는 상류 frontmatter 를 따른다. 하네스에는 상류에 없는 `humanize-web-architect`(lab, 웹 확장 설계)만 남긴다.
 - **Social Content (LinkedIn 개인 브랜딩 콘텐츠 제작)**: origin: charlie947/social-media-skills. 기술 문서/블로깅용 `writing` 워크로드와 분리했으므로 글쓰기 카테고리에서 "기술 문서"만 고르면 이 13종은 끌려오지 않는다. 설치 시 글쓰기 › 소셜 상세 tier(`--writing-social=`)로 파이프라인 단계별 3그룹을 골라 담는다 — **`social-voice`**(`voice-builder`(voice.md/about-me.md 생성), `newsletter-voice`, `profile-optimizer`) → **`social-content`**(콘텐츠 제작·검증: `post-writer`(프레임워크 모드 포함), `hook-generator`, `content-matrix`, `pinned-comment`, `reels-scripting`, `post-scorer`, `analytics-dashboard`) → **`social-visual`**(`graphic-designer`(화이트보드·브랜드 인포그래픽·명언 그래픽), `gemini-carousel`, `youtube-thumbnail`). `reels-scripting`은 `APIFY_API_TOKEN`·`GOOGLE_AI_API_KEY` 환경변수 필요.
 
+## 통합 이력 — 2026-12-25 (65 → 61종, 개발)
+
+같은 기준으로 개발 쪽 4개를 정리했다. 3개는 받는 쪽이 이미 대부분을 덮고 있어 빠진 몇 줄만 옮겼고, 1개는 워크로드 밖이라 그냥 지웠다. preload 는 25 → 23/35.
+
+| 제거 | 옮긴 핵심 → 받은 곳 |
+|---|---|
+| `mongodb-patterns` | 트랜잭션 callback API(`with_transaction` 자동 재시도 · core API 는 재시도 없음 · 60s 한도 · 6.2+ 캐시 초과는 재시도 안 됨 · 세션 동시 사용 금지)·버전 게이트·진단 명령·안티패턴·"쓰는 인덱스와 explain 기대값 명시" → `mongodb-guideline` 의 `mongodb_connection-and-features.md`(예제도 callback API 로 교체). ESR 예외(ERS)·범위 연산자 목록 → `mongodb_index-strategy.md` |
+| `mle-workflow` | `mle-reviewer` 가 체크리스트·안티패턴을 거의 그대로 갖고 있었다 — prediction contract 항목과 "무거운 MLOps 를 요구하지 않는다" 보정만 더하고 preload 제거 |
+| `architecture-decision-records` | `docs/adr/NNNN-*.md` + `README.md` 인덱스 규약 · 승인 전에는 쓰지 않음 · 상태 수명주기 · 제안 신호 → `architect` 본문(예시 ADR 을 규약으로 교체). preload 제거 |
+| `recsys-pipeline-architect` | 옮긴 것 없음 — 추천·랭킹 파이프라인은 오너 워크로드 밖 |
+
 ## 통합 이력 — 2026-12-25 (72 → 65종, 글쓰기·소셜)
 
 같은 기준(모델이 스킬 없이도 하는가)에서 본문 대부분은 일반론이지만 **오너 규칙 몇 줄**이 있던 7개를 형제 스킬에 합치고 지웠다.

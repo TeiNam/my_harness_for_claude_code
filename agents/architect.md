@@ -3,7 +3,6 @@ name: architect
 description: Software architecture specialist for system design, scalability, and technical decision-making. Use when planning new features, refactoring large systems, or making architectural decisions.
 tools: ["Read", "Grep", "Glob", "Skill"]
 model: opus
-skills: [architecture-decision-records]
 effort: high
 workloads: [core]
 ---
@@ -117,41 +116,13 @@ For each design decision, document:
 
 ## Architecture Decision Records (ADRs)
 
-For significant architectural decisions, create ADRs:
+Record significant, hard-to-reverse decisions as ADRs. Your output is the draft — it is written to disk only after the user approves it; if they decline, nothing is written.
 
-```markdown
-# ADR-001: Use Redis for Semantic Search Vector Storage
-
-## Context
-Need to store and query 1536-dimensional embeddings for semantic market search.
-
-## Decision
-Use Redis Stack with vector search capability.
-
-## Consequences
-
-### Positive
-- Fast vector similarity search (<10ms)
-- Built-in KNN algorithm
-- Simple deployment
-- Good performance up to 100K vectors
-
-### Negative
-- In-memory storage (expensive for large datasets)
-- Single point of failure without clustering
-- Limited to cosine similarity
-
-### Alternatives Considered
-- **PostgreSQL pgvector**: Slower, but persistent storage
-- **Pinecone**: Managed service, higher cost
-- **Weaviate**: More features, more complex setup
-
-## Status
-Accepted
-
-## Date
-2025-01-15
-```
+- **Layout**: `docs/adr/NNNN-kebab-title.md` (4 digits, next after the highest existing number) plus one row in the index `docs/adr/README.md`: `| [NNNN](NNNN-title.md) | Title | status | YYYY-MM-DD |`. If `docs/adr/` does not exist, ask before creating it (index header + blank `template.md`).
+- **Sections**: Context → Decision → Alternatives Considered (why each was rejected) → Consequences (positive / negative / risks) → Status → Date. Readable in 2 minutes; context ≤ 10 lines; present tense ("We use X").
+- **Status**: `proposed → accepted → deprecated | superseded by ADR-NNNN`. A superseded ADR links its replacement; a backfilled ADR keeps the original decision date.
+- **When to suggest one**: explicit signals ("let's go with X", "the trade-off is worth it", "record this as an ADR") or implicit ones — a framework/library comparison that reached a conclusion, a schema choice with stated rationale, monolith vs services or REST vs GraphQL, auth strategy, deployment infrastructure. Implicit signals → suggest, never auto-create. Skip trivial choices (naming, formatting).
+- **"Why did we choose X?"**: read `docs/adr/README.md`, then the matching ADR's Context and Decision. If none exists, say so and offer to record one.
 
 ## System Design Checklist
 

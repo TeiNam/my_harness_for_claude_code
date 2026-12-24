@@ -67,6 +67,9 @@ await db.contents.create_index(
 )
 ```
 
+- Range operators are `$gt`/`$lt`/`$gte`/`$lte`, `$ne`, `$nin`, `$regex`, and `$in` with more than 200 elements (a small `$in` behaves as equality). Treat them as the R.
+- Exception (**ERS**): when the range predicate is *very* selective, putting it before the sort key can win by shrinking the set before an in-memory sort — measure both with `explain("executionStats")`.
+
 ### 3. Multikey Index — Array Field (Concept Not in RDBMS)
 
 When indexing an array field, **each array element is stored as a separate index entry**.

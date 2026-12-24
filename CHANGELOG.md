@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-25
 
+- refactor(skills): 글쓰기·소셜 스킬 7개를 형제 스킬에 합치고 제거 (v0.43.0) (#7) (0b59b37)
 - chore(changelog): 스쿼시 머지 #5 누락분 정정 (#6) (747d7d1)
 - refactor(skills): 모델이 이미 아는 일반론 스킬 18개 제거 (v0.42.0) (#5) (2fbd232)
 

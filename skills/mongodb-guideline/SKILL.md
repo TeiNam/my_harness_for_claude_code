@@ -2,8 +2,9 @@
 name: mongodb-guideline
 description: >
   MongoDB 7.0+ schema design, collection/index creation, query optimization, sharding,
-  and async connection management. Triggers: createCollection, createIndex,
-  aggregation, $lookup, $match, $group, TTL index, async client,
+  async connection management, transactions, and runtime diagnostics. Triggers:
+  createCollection, createIndex, aggregation, $lookup, $match, $group, TTL index,
+  async client, with_transaction, explain, COLLSCAN, slow query, keyset pagination,
   embedded document, content schema, metadata, document design,
   chat/log storage, user settings, content/metadata operations.
 origin: custom
@@ -63,7 +64,4 @@ workloads: [mongodb]
 - `mongodb_document-design.md` — Embed vs Reference strategy, content-centric design, global query avoidance
 - `mongodb_index-strategy.md` — MongoDB index strategies that differ from RDBMS, multikey/partial/TTL
 - `mongodb_shard-key.md` — Shard key selection principles, pattern-specific guides
-- `mongodb_connection-and-features.md` — Async connection (PyMongo Async `AsyncMongoClient`; motor deprecated as of 2026-05), transactions, change streams
-
-## Related
-- `mongodb-patterns` — Runtime query/aggregation/index/transaction/connection pool/diagnostic patterns (this guideline covers design conventions; patterns covers execution patterns).
+- `mongodb_connection-and-features.md` — Async connection (PyMongo Async `AsyncMongoClient`; motor deprecated as of 2026-05), transactions (callback API), change streams, runtime diagnostics (`explain`·`currentOp`·profiler)

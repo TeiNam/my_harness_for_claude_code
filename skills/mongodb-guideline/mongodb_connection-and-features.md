@@ -9,6 +9,7 @@
 - Change Streams (Real-Time Change Detection)
 - Aggregation Pipeline Helpers
 - MongoDB-Specific Features
+- Runtime Checks and Diagnostics
 - Performance Checklist
 
 ## Async Connection Pool (Python)
@@ -122,8 +123,10 @@ function toUserDoc(data) {
 
 ## Transaction Management
 
+Use a transaction only when a write spans multiple documents or collections and must be atomic — single-document writes are already atomic. Requires a replica set (4.0+) or sharded cluster (4.2+); standalone servers do not support transactions.
+
 ```python
-# Multi-document transaction (requires replica set or sharded cluster)
+# Multi-document transaction — callback API (with_transaction)
 from datetime import UTC
 
 
@@ -133,23 +136,32 @@ class InsufficientCreditsError(Exception):
 
 async def transfer_credits(from_user_id: ObjectId, to_user_id: ObjectId, amount: int):
     now = datetime.now(UTC)
+
+    # 일시 오류면 드라이버가 이 콜백을 통째로 다시 실행한다 — DB 밖 부수효과(HTTP·메일 발송)는 넣지 않는다
+    async def debit_then_credit(session):
+        debited = await db.users.update_one(
+            {"_id": from_user_id, "credits": {"$gte": amount}},
+            {"$inc": {"credits": -amount}, "$set": {"updated_at": now}},
+            session=session
+        )
+        # 잔액 부족(매칭 0건)이면 입금 전에 중단 — 예외가 트랜잭션을 롤백한다
+        if debited.modified_count != 1:
+            raise InsufficientCreditsError(from_user_id)
+        await db.users.update_one(
+            {"_id": to_user_id},
+            {"$inc": {"credits": amount}, "$set": {"updated_at": now}},
+            session=session
+        )
+
     async with client.start_session() as session:
-        async with await session.start_transaction():
-            debited = await db.users.update_one(
-                {"_id": from_user_id, "credits": {"$gte": amount}},
-                {"$inc": {"credits": -amount}, "$set": {"updated_at": now}},
-                session=session
-            )
-            # 잔액 부족(매칭 0건)이면 입금 전에 중단 — 예외가 트랜잭션을 롤백한다
-            if debited.modified_count != 1:
-                raise InsufficientCreditsError(from_user_id)
-            await db.users.update_one(
-                {"_id": to_user_id},
-                {"$inc": {"credits": amount}, "$set": {"updated_at": now}},
-                session=session
-            )
-            # Auto commit on normal with block exit, auto rollback on exception
+        # 커밋, TransientTransactionError·UnknownTransactionCommitResult 재시도는 드라이버가 맡는다
+        await session.with_transaction(debit_then_credit)
 ```
+
+- The **core API** (`session.start_transaction()`) does **not** retry: you must retry the whole transaction on `TransientTransactionError` and the commit on `UnknownTransactionCommitResult` yourself. Use it only when you need manual control.
+- Individual writes inside a transaction are never retried, regardless of `retryWrites` — only the whole transaction is.
+- Default runtime limit is 60s (`transactionLifetimeLimitSeconds`); longer transactions are aborted. Since MongoDB 6.2, `TransactionTooLargeForCache` (over 75% of cache) is not retried — split the work instead.
+- A session is **not** safe for concurrent use — never share one across concurrent coroutines.
 
 > WARNING: MongoDB transactions have high performance cost. Prohibit transaction use if resolvable with single-document atomic operations (`$set`, `$inc`, etc.).
 
@@ -249,11 +261,32 @@ await db.user_settings.update_one(
 )
 ```
 
+## Runtime Checks and Diagnostics
+
+Check the server version before using version-gated features (`db.version()`, or `(await client.server_info())["version"]`): transactions need a replica set 4.0+ or sharded cluster 4.2+, `$lookup` on sharded collections 5.1+, time-series collections 5.0+.
+
+```js
+db.coll.find(query).explain("executionStats")  // winningPlan.stage: IXSCAN, not COLLSCAN; totalDocsExamined ≈ nReturned
+db.currentOp({ "secs_running": { $gt: 5 } })   // long-running ops
+db.coll.aggregate([{ $indexStats: {} }])        // unused indexes (drop them)
+db.setProfilingLevel(1, { slowms: 100 })         // log queries > 100ms
+```
+
+- COLLSCAN on a hot path → missing or unused index. A rising `totalDocsExamined / nReturned` ratio → the index lost selectivity.
+- Aggregation order: `$match` → `$sort` (index-backed) → `$project`/`$group` → `$lookup` last. After `$group`/`$project`/`$unwind` the documents are synthetic and `$sort` can no longer use an index. The optimizer reorders some stages, but author `$match` first rather than relying on it.
+- `allowDiskUse: true` lets a large `$group`/`$sort` spill to disk — treat spilling as a signal to add an index or pre-aggregate.
+- Requests block once `maxPoolSize` is reached; size the pool to real concurrency, not higher (idle sockets cost server memory).
+- When writing a query or pipeline, name the index it relies on and the expected `explain` plan (IXSCAN). Flag any unbounded result set.
+
 ## Performance Checklist
-- [ ] Connection pool configured (`maxPoolSize`, `minPoolSize`)
+- [ ] Connection pool configured (`maxPoolSize`, `minPoolSize`); one client per process, never per request
 - [ ] Write concern `w: "majority"` verified
 - [ ] Transactions used only when single-document operations cannot replace
 - [ ] Confirmed no COLLSCAN with `explain()`
 - [ ] `$match`, `$sort` in aggregation pipeline placed at front
 - [ ] `$lookup` minimized — if needed, limit fields with `pipeline` sub-option
 - [ ] Index usage statistics periodically checked (`$indexStats`)
+- [ ] No unbounded `find()` on user-facing paths — always `limit`
+- [ ] Keyset pagination (range on an indexed field, see `paginate()` above), not `skip()`
+- [ ] No `$where` / JS evaluation — no index, injection risk
+- [ ] Regex anchored (`/^foo/`) so it can use an index
