@@ -2,8 +2,13 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-24
+
+- ci: GitHub Actions 워크플로를 Gitea Actions(.gitea/workflows)로 이전 (#1) (4e59f21)
+
 ## 2026-12-23
 
+- chore(changelog): 스쿼시 머지 #143 누락분 정정 (#144) (5baf162)
 - feat(skills): seo-geo-aeo 가 JS 렌더 사이트를 ego-browser 로 렌더링해 확인 (v0.40.0) (#143) (8c851ca)
 - chore(changelog): 스쿼시 머지 #141 누락분 정정 (#142) (1d9ad5d)
 - fix(skills): 원본 HTML 이 필요한 곳은 curl, 본문 읽기는 WebFetch 로 분리 (v0.39.0) (#141) (1ac46e8)
