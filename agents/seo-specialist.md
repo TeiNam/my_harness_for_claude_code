@@ -71,4 +71,4 @@ Fix: Exact change to make
 ## Reference
 
 Use `skills/seo-geo-aeo` for the canonical SEO / GEO / AEO audit workflow and
-implementation guidance (URL 감사 → 3축 신호 분석 → 스코어 → 리포트 산출).
+scoring (범위 확인 → 수집 → 3축 신호 → 점수와 보고). 문서 파일은 요청받았을 때만 만든다.

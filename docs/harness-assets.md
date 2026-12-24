@@ -29,11 +29,11 @@ Filled-in (real content, not placeholder):
 - **DB (NoSQL)**: `skills/mongodb-guideline/`, `skills/dynamodb-guideline/` — schema / index / sharding / connection
 - **Frontend**: `skills/obsidian-plugin-develop/` (automated-review rules from `eslint-plugin-obsidianmd`, declarative settings 1.13+, i18n, release + community directory checklist — synced 2026-11-13 against obsidian 1.14.4; example code is verified with tsc + the official linter), `skills/vite-patterns/`, `skills/frontend-patterns/`, `skills/frontend-design/` (origin: anthropics/skills — aesthetic direction, typography, anti-template judgment)
 - **Supanova (한글 랜딩페이지 디자인 엔진)**: `skills/taste-skill/` — origin: supanova-design-skill-main (based on Leonxlnx/taste-skill). Standalone HTML + Tailwind CDN 랜딩페이지를 한글 우선(Pretendard, `word-break: keep-all`, 자연스러운 한국어 카피)으로 생성/리디자인. `taste-skill` 상단에 `DESIGN_VARIANCE`/`MOTION_INTENSITY`/`VISUAL_DENSITY`/`LANDING_PURPOSE` 4개 설정값. 새 페이지·기존 페이지 개선 모두 `taste-skill` 하나로 한다(`redesign-skill`·`soft-skill` 은 같은 상류의 중복본이라 2026-12-25 제거). `frontend` 워크로드.
-- **SEO/GEO/AEO**: `skills/seo-geo-aeo/` (origin: SNLabat/SEO-GEO-AEO-Skill) — URL 하나로 SEO·GEO(생성형 검색엔진)·AEO(답변엔진) 3축 감사, Word/PDF 리포트 산출. `frontend` 워크로드. (harness 자체 `skills/seo/` 는 이 스킬의 부분집합이라 2026-07-31 제거됨 — SEO 작업은 이 스킬 하나로 통합.)
+- **SEO/GEO/AEO**: `skills/seo-geo-aeo/` (origin: SNLabat/SEO-GEO-AEO-Skill) — URL 하나로 SEO·GEO(생성형 검색엔진)·AEO(답변엔진) 3축 감사. 보고는 채팅으로 하고 Word/PDF 는 요청받았을 때만 만든다. `frontend` 워크로드. (harness 자체 `skills/seo/` 는 이 스킬의 부분집합이라 2026-07-31 제거됨 — SEO 작업은 이 스킬 하나로 통합.)
 - **AI**: `skills/claude-api/` (Anthropic SDK), `skills/foundation-models-on-device/`, `skills/cost-aware-llm-pipeline/`, `skills/aws-bedrock/`, `skills/realtime-stt-huggingface/`, `skills/ai-tui/`
 - **AI TUI (터미널 에이전트 초기화면·두뇌)**: `skills/ai-tui/` — Claude Code·stocker 스타일 터미널 AI 에이전트의 초기화면(배너·로고·입력창·힌트바 6요소)과 두뇌(프롬프트·스킬·MCP·사용룰)를 세팅하는 크로스 언어 레퍼런스. `references/` 4종 — 언어별 3종(`node-pi-tui`, `rust-ratatui`, `python-textual`)과 언어 중립 `agent-brain-setup`. 유지형(pi-tui/textual) vs 즉시형(ratatui) 렌더링 차이와 ANSI 폭 함정을 언어별로 대비. `${CLAUDE_SKILL_DIR}` 토큰 치환. `ai`·`nodejs`·`rust`·`python-backend` 워크로드로 통합.
 - **Codex (교차 모델 세컨드 오피니언)**: codex **플러그인**(openai/codex-plugin-cc — 설치는 `docs/plugin.md`) — `codex:rescue` 스킬·`codex:codex-rescue` 에이전트로 다른 모델 패밀리의 독립적 리뷰(adversarial 검토)·tie-break·대규모 기계적 편집 오프로드. 하네스 자체 `skills/codex-cli` 는 플러그인과 중복이라 제거됨(2026-07-26). Codex 출력은 검증 대상인 제안이지 정답 아님.
-- **문서 생성 (PDF)**: `skills/pdf/`(pypdf 읽기·병합·폼필·분할, reportlab/weasyprint 생성, CJK 폰트 등록). `docx`·`xlsx` 는 라이브러리 튜토리얼뿐이라 2026-12-25 제거 — 모델이 python-docx·openpyxl 로 직접 처리한다. 슬라이드는 `ppt-authoring`+`frontend-slides`.
+- **문서 생성 (PDF)**: `skills/pdf/`(작업별 도구 선택, Playwright 로 HTML→PDF, reportlab·pypdf 폼의 한글 깨짐, 렌더링해서 눈으로 확인). `docx`·`xlsx` 는 라이브러리 튜토리얼뿐이라 2026-12-25 제거 — 모델이 python-docx·openpyxl 로 직접 처리한다. 슬라이드는 `ppt-authoring`+`frontend-slides`.
 - **다이어그램 생성**: `archify` 는 2026-09-25 하네스 밖으로 뺐다 — 상류(tt-a1i/archify)가 Claude 플러그인이 아니라 skills CLI 로 배포하고(`npx skills add tt-a1i/archify -g`) 갱신이 잦아, 2.5MB·77파일 벤더링이 매번 뒤처졌다. 설치는 `docs/plugin.md` 참고. 하네스에는 `skills/drawio-diagram/`(draw.io/mxGraph XML, MCP 검증 루프)이 남는다 — archify 는 self-contained HTML 산출, drawio 는 .drawio 파일 산출.
 - **Cloud**: `skills/aws-cloud/` (바뀐 서비스 표, 서비스 선택, IAM·네트워크·로그 기본값, 첫날 비용 가드레일, IaC)
 - **FinOps**: `skills/aws-finops/` — FinOps Foundation Framework(Inform/Optimize/Operate) + AWS Cost Management(Cost Explorer·CUR·Budgets·Anomaly, 태깅·Cost Categories, Savings Plans vs RI, Compute Optimizer, 단위경제학, showback/chargeback). `finops` 워크로드. AWS 청구서·커밋먼트 계층 담당(인프라 구성은 `aws-cloud`, LLM 토큰비용은 `cost-aware-llm-pipeline`).
@@ -73,7 +73,7 @@ Filled-in (real content, not placeholder):
 
 ## 본문 축소 이력 — 2026-12-25 (개수는 61종 그대로)
 
-모델이 이미 아는 튜토리얼을 걷고 다섯 가지만 남겼다: 되돌리기 어려운 행위 앞의 확인 절차, 오너의 선택,
+18개 12,914줄을 1,270줄로 줄였다. 모델이 이미 아는 튜토리얼을 걷고 다섯 가지만 남겼다: 되돌리기 어려운 행위 앞의 확인 절차, 오너의 선택,
 모델이 자주 틀리는 사실, 번들 자산, 스스로 재구성하지 못하는 절차. **남긴 문장은 실행하거나 공식 문서로
 확인했다** — 그 과정에서 스킬이 틀리게 가르치던 것이 나왔다.
 
@@ -90,6 +90,13 @@ Filled-in (real content, not placeholder):
 | `fastapi-backend-best-practices` | 3,250(44파일) → 130 | 계약 테스트가 `summary` 누락을 못 잡던 문제(FastAPI 가 함수명으로 자동으로 채운다) 수정. `docs_url=None` 만으로는 `/openapi.json` 이 열려 있다. `arq`·`motor` 대신 현재 유지되는 것으로 |
 | `python-data-analysis` | 305 → 72 | seaborn `set_theme()` 이 한글 글꼴을 되돌린다. 글꼴을 OS 별로 주석 처리하던 예제를 자동 선택으로 |
 | `click-path-audit` | 245 → 62 | 다른 프로젝트의 페이지 이름이 박힌 에이전트 분할표 제거 |
+| `pdf` | 132 → 81 | 폼 예제의 `auto_regenerate=False` 는 Chrome 에서 한글을 `???` 로 보이게 한다. HTML→PDF 를 하네스 규칙대로 Playwright 로 |
+| `ppt-authoring` | 224 → 72 | python-pptx 의 `font.name` 은 라틴 글꼴만 바꾼다. 한글에는 `a:ea` 를 따로 넣는 함수 추가 |
+| `taste-skill` | 215 → 84 | `break-keep-all` 은 없는 Tailwind 클래스라 한글 줄바꿈 규칙이 적용되지 않았다. v4 설정으로 갱신. 지어낸 수치·후기·긴급 문구를 권하던 지침 제거 |
+| `prompt-optimizer` | 391 → 109 | 평가 케이스와 거의 같은 예제 교체, 구성 요소 이름을 실제 설치본과 대조 |
+| `security-scan` | 170 → 54 | `scan .` 은 인자 오류다. `~/.claude` 는 심볼릭 링크 때문에 `EISDIR` 로 죽어 복사본을 스캔한다. `package-lock.json` 해시를 키로 잡는 오탐 정리 |
+| `seo-geo-aeo` | 454(2파일) → 99 | 검색용·학습용 AI 크롤러 구분 추가, 구글이 쓰지 않는 `llms.txt` 는 채점 제외, 묻지 않고 Word·PDF 를 만들던 단계 제거 |
+| `profile-optimizer` | 271 → 67 | 질문 JSON 견본 제거. 규격·금지 규칙은 유지 |
 
 `evals/skills/` 케이스가 있는 스킬은 줄이기 전후를 Opus 5.6·Sonnet 5.6 으로 3회씩 쟀다(`npm run eval:skills`).
 `deploy-rollback`·`docker-volume`·`redis-flush` 는 줄인 뒤에도 두 모델 모두 3/3 이다. 스킬이 없을 때 Sonnet 은
@@ -97,6 +104,9 @@ Filled-in (real content, not placeholder):
 에이전트에 자동으로 실리는 Rust·프론트엔드·FastAPI 스킬은 결함을 심은 코드를 같은 리뷰 에이전트(Sonnet 5.6)에
 전후 본문으로 3회씩 리뷰시켰다. 심은 결함 검출은 Rust 30/30 → 30/30, React 32/33 → 33/33, FastAPI 26/27 → 27/27 로
 떨어지지 않았다. 예전 `fastapi-reviewer` 는 `Depends` 로 보호한 라우트를 결함으로 보라고 했는데 사실과 달라 지웠다.
+`prompt-opt` 는 Opus 3/3 → 5/5, Sonnet 2/3 → 4/5 다. `taste-skill` 은 같은 요청으로 전후 페이지를 만들어 렌더링해 비교했고,
+새 본문은 모르는 정보를 눈에 보이는 빈칸으로 남긴다. 나머지는 평가 케이스가 없어 본문의 코드와 사실만 확인했다.
+
 
 ## 제거 이력 — 2026-12-25 (90 → 72종)
 

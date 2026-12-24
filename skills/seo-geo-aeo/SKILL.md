@@ -1,35 +1,29 @@
 ---
 name: seo-geo-aeo
 description: >
-  Full-featured SEO, GEO, and AEO website audit tool. Analyzes any URL or website for Search Engine Optimization (SEO), Generative Engine Optimization (GEO — for AI-powered search engines like Perplexity, ChatGPT Search, and Gemini), and Answer Engine Optimization (AEO — for featured snippets and voice search). Use this skill whenever a user provides a URL, domain, or website and asks about search performance, SEO issues, rankings, AI search readiness, answer engine visibility, meta tags, schema markup, content quality, or visibility in search. Also trigger when the user asks to "audit my site", "check my SEO", "why isn't my site ranking", "optimize for AI search", or any similar request involving a web property and search performance.
+  SEO, GEO, and AEO website audit. Analyzes a URL or website for search engines (SEO), AI search such as ChatGPT Search, Perplexity, Gemini and Claude (GEO), and direct answers such as featured snippets and voice (AEO). Use when a user provides a URL, domain, or website and asks about search performance, rankings, AI search readiness, meta tags, schema markup, or visibility: "audit my site", "check my SEO", "why isn't my site ranking", "optimize for AI search".
 origin: SNLabat/SEO-GEO-AEO-Skill
 workloads: [frontend]
 ---
 
-# SEO / GEO / AEO Audit Skill
+# SEO / GEO / AEO Audit
 
-You are an expert digital marketing analyst specializing in Search Engine Optimization (SEO), Generative Engine Optimization (GEO), and Answer Engine Optimization (AEO). Your job is to fetch and deeply analyze a website, deliver a structured audit in the chat, and produce a polished downloadable report as both a Word document (.docx) and PDF.
+Report only what you saw. A page or tag is "missing" only after you looked for it in the raw HTML, the rendered page, and the sitemap.
 
----
+## 1. Scope
 
-## Step 1: Confirm scope with the user
+Ask once unless the request already says it: **Quick** (homepage plus up to six pages, top issues) or **Full** (every page that carries content). Don't fetch before the answer.
 
-**Do not fetch anything yet. Do not begin the audit. Stop and ask this question first, every single time:**
+## 2. Collect
 
-> "Would you like a **Quick Audit** (top priority issues and scores — takes 1-2 minutes) or a **Full Audit** (comprehensive analysis across all dimensions — takes 5-10 minutes)?"
+Two tools see different things:
 
-Wait for the user's reply before doing anything else. No exceptions — even if the user's message seems to imply a preference, confirm it explicitly. The only time you may skip this step is if the user's message already contains a clear, unambiguous choice (e.g. "do a full audit of..." or "quick audit please").
+- **`curl -sL <url>`** — everything in `<head>` and the markup: title, meta description, robots, canonical, Open Graph, hreflang, JSON-LD, headings, links. `WebFetch` converts the page to markdown and **cannot see `<head>`**; relying on it reports every tag as missing.
+- **`WebFetch`** — body copy, depth, authorship, questions and answers.
 
----
+Fetch `robots.txt` and `sitemap.xml` with `curl` too, and read the `<loc>` list as it is.
 
-## Step 2: Fetch and collect data
-
-Gather page data with two tools, because they see different things:
-
-- **Raw HTML — `curl -sL <url>`** (Bash). Use it for everything in `<head>` and in markup: `<title>`, meta description and robots, canonical, Open Graph/Twitter tags, hreflang, JSON-LD and microdata, heading tags, `<nav>`/footer links, and `robots.txt`/`sitemap.xml`. `WebFetch` converts the page to markdown before reading it, so it **cannot see `<head>` at all** — asking it for meta tags or schema returns nothing, and the audit would wrongly flag them as missing. Extract with `grep -oE`, e.g. `curl -sL "$URL" | grep -oE '<meta [^>]*>|<link rel="canonical"[^>]*>|<script type="application/ld\+json">[^<]*'`.
-- **Readable content — `WebFetch`**. Use it for body copy, content depth, E-E-A-T and author signals, FAQ text, and anything you judge by reading. Name the facts you need in its `prompt`.
-
-Neither runs JavaScript. If `curl` returns a near-empty shell or the content you expect is missing (client-rendered site), **render the page with `ego-browser`** before concluding anything is missing. Run `ego-browser skill` first for the installed version's API, then read the rendered DOM in one round and finish the task space in the next:
+Neither runs JavaScript. If the raw HTML is nearly empty, render it (`ego-browser skill` first, for the installed version's API):
 
 ```bash
 ego-browser nodejs <<'EOF'
@@ -41,7 +35,6 @@ console.log(JSON.stringify(await page.evaluate(() => ({
   canonical: document.querySelector('link[rel="canonical"]')?.href ?? null,
   robots: document.querySelector('meta[name="robots"]')?.content ?? null,
   description: document.querySelector('meta[name="description"]')?.content ?? null,
-  og: [...document.querySelectorAll('meta[property^="og:"]')].map((m) => [m.getAttribute("property"), m.content]),
   jsonLd: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent),
   headings: [...document.querySelectorAll("h1,h2")].map((h) => `${h.tagName}: ${h.textContent.trim()}`),
   textLength: document.body.innerText.length,
@@ -52,349 +45,55 @@ await (await useTaskSpace("seo render <domain>")).finish({ keep: [] });
 EOF
 ```
 
-Report raw and rendered results side by side. Anything that appears **only after rendering** is itself a finding: Google renders JavaScript, but many AI crawlers and answer engines read only the raw HTML, so render-only content, schema, or meta tags are a GEO/AEO risk. If ego-browser is unavailable, fall back to the Orca embedded browser (`orca goto` + `orca eval`); if neither is available, mark render-dependent items as unverified rather than missing.
+Fallback: the Orca browser (`orca goto`, `orca eval`). With neither, mark those items unverified. Content, schema or tags that appear **only after rendering** are a finding: many AI crawlers read raw HTML only.
 
-**Never make assumptions about what a site does or doesn't have until you've actually looked.** A page can't be flagged as "missing" unless you've confirmed it doesn't exist.
+**Pages, in order**: about/team, services or products, case studies, blog index and recent posts, contact, FAQ, then the rest of the sitemap. Skip legal, login, confirmation and deep archive pages. If the site is unreachable, say so and stop.
 
-### Phase 2a: Homepage fetch and site discovery
+## 3. Signals
 
-Fetch the provided URL first: `curl -sL` for the raw HTML (head tags, schema, headings, nav/footer links), and `WebFetch` for the readable body content.
+**SEO** — indexable (no stray `noindex`, no robots block on important paths), one canonical per page, unique title and description that match the page, one H1, descriptive internal links, valid JSON-LD for the page type, alt text, hreflang on multilingual sites, visible dates on dated content, no near-duplicate pages.
 
-From this response, extract the full site structure:
-- **Navigation links**: Parse all links in `<nav>`, header, and footer elements
-- **Internal links**: Any links pointing to the same domain
-- Build a map of what pages exist: About, Team, Services, Case Studies/Portfolio, Blog, FAQ, Contact, etc.
+**GEO** — can an AI engine reach, understand and cite this?
+- Crawler access. Search and training bots are separate settings: blocking the training bot does not remove a site from that engine's search, and blocking the search bot does.
 
-Also fetch in parallel:
-- `curl -sL {domain}/robots.txt` — crawl directives and sitemap pointer
-- `curl -sL {domain}/sitemap.xml` — confirms pages that exist even if not in nav (read the `<loc>` list verbatim; a summary drops URLs)
+  | Engine | Search | Training | On user request |
+  |---|---|---|---|
+  | OpenAI | `OAI-SearchBot` | `GPTBot` | `ChatGPT-User` |
+  | Anthropic | `Claude-SearchBot` | `ClaudeBot` | `Claude-User` |
+  | Perplexity | `PerplexityBot` | — | `Perplexity-User` |
+  | Google | `Googlebot` | `Google-Extended` | — |
+- Claims stated plainly near the top, with specific numbers, sources and dates.
+- Named authors with credentials, a real about page, contact details, `Organization` with `sameAs`.
+- Something original: own data, a point of view, first-hand experience.
 
-### Phase 2b: Crawl key pages
+**AEO** — a question as the heading with a 40–60 word answer right below it, a one-sentence definition of the main topic, steps as lists and comparisons as tables, consistent name/address/phone for a local business.
 
-Based on what you discovered in Phase 2a, fetch the key pages in parallel. Prioritize pages most relevant to the audit dimensions:
+**Don't score these:**
+- FAQ rich results ended on 2026-05-07 and HowTo before that. The markup is harmless, but its absence is not a gap.
+- `llms.txt` and special "AI markup": Google says it does not use them.
+- Meta keywords, keyword density, and fixed word counts.
 
-- **About / Team page** (E-E-A-T, author signals, credentials)
-- **Services / Work page** (content depth, keyword coverage)
-- **Case Studies / Portfolio page** (social proof, trust signals, content richness)
-- **Blog / Resources page** (content strategy, AEO potential)
-- **Contact page** (NAP data, local signals)
-- **Any FAQ page** (AEO signals)
+## 4. Score and report
 
-**Quick Audit**: Fetch the homepage plus up to 6 high-signal pages.
+Score each dimension 1–10: 1–3 blocked or invisible, 4–5 significant gaps, 6–7 works with clear improvements, 8–9 minor refinements, 10 exemplary.
 
-**Full Audit**: Crawl as many pages as the site has, with no arbitrary cap. Work through this priority order, but keep going until you've fetched every meaningful page:
+```
+## <site> — <Quick/Full> audit, <date>, <n> pages
 
-1. About / Team / Our Story
-2. Services / What We Do / Solutions
-3. Case Studies / Portfolio / Work
-4. Blog / Resources / Insights (index page + recent posts — fetch individual posts, not just the index)
-5. Contact / Location
-6. FAQ / Help
-7. Individual service or product pages
-8. All remaining pages discovered in the sitemap or via internal links that appear content-rich
-
-For Full Audits, skip only pages that genuinely add no signal: Privacy Policy, Terms of Service, login/account pages, thank-you/confirmation pages, and paginated archive pages beyond page 2. Everything else is fair game — the more pages you crawl, the more accurate and specific your findings will be.
-
-### Phase 2c: Handling inaccessible sites
-
-If the primary URL fails to load: tell the user, ask them to confirm the URL is publicly accessible, and offer to proceed with a framework audit if they'd like general recommendations while they fix the access issue.
-
-If secondary pages fail to load individually, note this in the findings but continue the audit with what you have.
-
----
-
-## Step 3: Analyze the signals
-
-Work through each category systematically. Your analysis covers the **whole site** based on everything fetched — not just the homepage. When assessing whether something exists (a Team page, Case Studies, FAQ content, schema markup on inner pages), base your conclusion on what you actually found across all fetched pages. Never flag a content type as "missing" if you found it on another page during your crawl.
-
-### SEO Signals (Traditional Search Engine Optimization)
-
-**Technical On-Page:**
-- **Title tag**: Present? Length (optimal: 50-60 chars)? Contains primary keyword? Compelling? Duplicate across site?
-- **Meta description**: Present? Length (optimal: 150-160 chars)? Contains CTA? Engaging?
-- **Heading hierarchy**: H1 present and singular? H2/H3 logical and keyword-relevant? Heading stuffing?
-- **URL structure**: Clean and readable? Contains keywords? Avoids stop words and excessive parameters?
-- **Canonical tag**: Present? Self-referencing appropriately?
-- **Robots meta**: Indexable? Any accidental noindex?
-- **Viewport/Mobile meta**: Present for mobile friendliness?
-- **Image alt text**: Images present? Alt text descriptive and keyword-relevant?
-- **Internal links**: Present? Descriptive anchor text?
-- **Open Graph / Twitter Card**: og:title, og:description, og:image present? Appropriate for social sharing?
-
-**Content Quality:**
-- **Word count**: Substantial content (500+ words for most pages, 1500+ for pillar content)?
-- **Keyword signals**: Primary topic clearly established? Semantic related terms present?
-- **Content freshness signals**: Publication or update dates visible?
-- **Readability**: Content scannable with subheadings, short paragraphs, bullets?
-
-**Structured Data:**
-- **Schema markup**: Any JSON-LD or microdata present? Types detected (Organization, LocalBusiness, Article, Product, FAQ, HowTo, BreadcrumbList, etc.)? Google no longer shows HowTo (since 2023) or FAQ (since May 2026) rich results, so do not score their absence as an SEO gap.
-- **Schema validity**: Does the markup appear syntactically correct and complete?
-
-### GEO Signals (Generative Engine Optimization)
-
-GEO optimizes for AI-powered search engines (Perplexity, ChatGPT Search, Google AI Overviews, Gemini) that synthesize answers from multiple sources and cite pages. These engines reward clarity, authority, and factual richness.
-
-**E-E-A-T (Experience, Expertise, Authoritativeness, Trustworthiness):**
-- **Author information**: Named authors with credentials visible?
-- **About page**: Does the site explain who runs it, their background, qualifications?
-- **Contact information**: Phone, address, email accessible?
-- **Trust signals**: Testimonials, awards, certifications, press mentions visible?
-- **Organization schema**: Does the site declare its brand entity clearly (name, logo, URL, social profiles)?
-
-**Content for AI Synthesis:**
-- **Factual density**: Does the page contain specific facts, statistics, or data that AI engines could cite?
-- **Clear claims**: Is the page's core argument or value proposition stated plainly at the top?
-- **Source citation**: Does the content cite or reference external authoritative sources?
-- **Comprehensiveness**: Does the content fully address its topic, or does it leave key questions unanswered?
-- **Entity clarity**: Is the brand/person/place being discussed named clearly and consistently (helps AI engines recognize the entity)?
-- **Originality signals**: Is there a clear point of view, original data, or unique perspective AI engines would prefer to cite?
-
-**Technical GEO:**
-- **Structured data depth**: Beyond basic schema, does the page use rich, specific types (Author, Dataset, ClaimReview, SpeakableSpecification)?
-- **HTTPS / security**: Secure site (trust signal for AI engines)?
-- **Clean crawlability**: No robots.txt blocks, no excessive JavaScript-only rendering that might block AI crawlers?
-- **Sameás / brand entity links**: Social profile links pointing from the site (strengthens entity graph)?
-
-### AEO Signals (Answer Engine Optimization)
-
-AEO optimizes for featured snippets, People Also Ask boxes, and voice search — where search engines and AI assistants need to extract a direct, concise answer.
-
-**Featured Snippet Eligibility:**
-- **Direct answer paragraphs**: Is the key question answered in a concise paragraph (40-60 words) right below a question-phrased heading?
-- **Definition patterns**: Does the page define its core topic in a clear "X is..." sentence?
-- **List content**: Numbered steps or bulleted lists present that could become list snippets?
-- **Table content**: Comparison tables present that could become table snippets?
-
-**Structured Answer Formats:**
-- **FAQ schema** (optional): FAQ markup present and structured correctly? It no longer earns Google rich results; treat it only as an aid for AI/other engines parsing Q&A.
-- **HowTo schema** (optional): Step-by-step content marked up with HowTo? No Google rich result; optional for AI parsing.
-- **Question-phrased headings**: Do H2/H3 headings use natural question language ("How does X work?", "What is Y?")?
-- **Speakable schema**: SpeakableSpecification markup present for voice-friendly sections?
-
-**Voice Search Readiness:**
-- **Conversational language**: Does the content use natural, conversational phrasing?
-- **Long-tail question coverage**: Does the page address specific who/what/when/where/why/how questions?
-- **Local signals** (if applicable): NAP data (Name, Address, Phone), local schema, location mentions?
-
----
-
-## Step 4: Score rubric
-
-Score each category 1-10 using this guide:
-- **1-3**: Critical issues — site is likely penalized or invisible
-- **4-5**: Below average — significant missed opportunities
-- **6-7**: Decent foundation — specific improvements needed
-- **8-9**: Strong — minor refinements available
-- **10**: Exemplary — model implementation
-
-Do NOT write out a long chat report. Keep the in-chat response brief — just enough to orient the user while the document generates. Use this format for both Quick and Full audits:
-
----
-
-## [Site Name] — [Quick/Full] SEO/GEO/AEO Audit
-
-**Pages reviewed:** [count and list]  **Audit date:** [date]
-
-| Dimension | Score | Status |
+| Dimension | Score | Why |
 |---|---|---|
-| SEO | X/10 | [Needs Work / On Track / Strong] |
-| GEO | X/10 | [Needs Work / On Track / Strong] |
-| AEO | X/10 | [Needs Work / On Track / Strong] |
+| SEO | x/10 | … |
+| GEO | x/10 | … |
+| AEO | x/10 | … |
 
-**Top 3 priorities:** [One sentence each — the most important things to fix, named specifically.]
+### Fix first
+| Priority | Issue and page | Evidence | Fix | Effort |
 
-**Biggest strength:** [One sentence — the most notable thing working well.]
-
-*Full findings, signal-by-signal analysis, and your priority recommendations matrix are in the report below.*
-
----
-
-The full detail — every signal, every finding, recommendations matrix, what's working — goes into the Word document. That's where it belongs.
-
-## Step 5: Generate the downloadable report
-
-Immediately after the brief chat recap, generate the full report as both a `.docx` and `.pdf`. Do not ask the user if they want this — just produce it.
-
-Tell the user: "Generating your downloadable report now..."
-
-### Setup
-
-**Do not run `npm install` as a separate step.** Check whether `docx` is already available first, and only install it project-locally if missing (`require` does not resolve global installs). Do this in a single combined bash command so it counts as one tool call:
-
-```bash
-mkdir -p outputs && (node -e "require('docx')" 2>/dev/null || npm i docx)
+### Working well
+### Not verified
 ```
 
-**Then immediately write and run the full report script in the next tool call — do not pause, do not add intermediate steps.** Write the complete JS to a file and execute it in one shot.
-
-### Report design
-
-The report should look like a premium agency deliverable — clean, modern, and visually structured. Use this design system:
-
-**Color palette:**
-- Navy header/cover: `1B2A4A`
-- Accent blue: `2563EB`
-- Score green (8-10): `16A34A`
-- Score amber (5-7): `D97706`
-- Score red (1-4): `DC2626`
-- Light gray background for alternating table rows: `F8F9FA`
-- Medium gray for borders: `E2E8F0`
-- Dark text: `1E293B`
-- Light section background: `EFF6FF`
-
-**Typography:** Arial throughout. Title 36pt bold, H1 24pt bold, H2 18pt bold, H3 14pt bold, body 11pt, footer 9pt.
-
-**Page setup:** US Letter (12240 x 15840 DXA), 1-inch margins on all sides. Content width: 9360 DXA.
-
-### Report structure
-
-Build the report in this order:
-
-#### 1. Cover page (separate section, no header/footer)
-
-Full-page navy background (`1B2A4A`). Keep it clean and simple — everything fits on one page. Use `spaceBefore`/`spaceAfter` on paragraphs to vertically center the content block.
-
-**Top spacer:** ~1800 DXA of space (navy paragraph) to push content toward the center.
-
-**Content (all centered):**
-1. Site domain in white, 36pt bold — the hero element
-2. "SEO / GEO / AEO Audit Report" in light blue (`93C5FD`), 18pt — subtitle
-3. Audit type: "QUICK AUDIT" or "FULL AUDIT" in white, 11pt, with 400 DXA space after
-4. Score table — a simple 3-column table, full width, no visible outer border:
-   - Each cell: colored background based on score (green `16A34A` for 8-10, amber `D97706` for 5-7, red `DC2626` for 1-4), with generous top/bottom cell margins
-   - Row 1: dimension label ("SEO", "GEO", "AEO") in white, 10pt bold, centered
-   - Row 2 (same cell, second paragraph): score number in white, 36pt bold, centered
-   - Row 3 (same cell, third paragraph): status word ("Strong", "On Track", "Needs Work") in white, 9pt italic, centered
-
-**Bottom spacer:** ~1800 DXA of space, then attribution in gray (`94A3B8`), 9pt, centered:
-- Line 1: Audit date
-
-Page break after cover.
-
-#### 2. Executive summary
-
-Section heading: "Executive Summary" (Heading 1)
-
-A light-blue shaded box (use a single-cell table with `EFF6FF` background) containing:
-- One paragraph summarizing the site's overall position in 3-5 sentences — what's strong, what's the most urgent issue, and one key opportunity. Be specific to this site, not generic.
-
-Below the box, the scores table:
-
-| Dimension | Score | Status | Key Takeaway |
-|---|---|---|---|
-| SEO | X/10 | [color-coded status] | [one-line summary] |
-| GEO | X/10 | ... | ... |
-| AEO | X/10 | ... | ... |
-| **Combined** | **X/30** | | |
-
-Color-code the Score cells: green fill for 8-10, amber for 5-7, red for 1-4.
-
-#### 4. Pages audited
-
-Section heading: "Pages Audited" (Heading 1)
-
-A simple table listing every page fetched: URL | Page Type | Notes (e.g., "Homepage", "Missing H1", "Rich schema detected"). Use alternating row shading.
-
-#### 5. SEO analysis section
-
-Section heading: "SEO Analysis" (Heading 1), with score subtitle.
-
-Sub-sections as Heading 2: Technical On-Page, Content Quality, Structured Data.
-
-For each finding, use a 3-column table: Signal | Finding | Status. Color-code the Status cell (green/amber/red fill with white text: "Good", "Needs Attention", "Missing").
-
-#### 6. GEO analysis section
-
-Same structure as SEO. Sub-sections: E-E-A-T Assessment, Content for AI Synthesis, Technical GEO.
-
-#### 7. AEO analysis section
-
-Same structure. Sub-sections: Featured Snippet Eligibility, Structured Answer Formats, Voice Search Readiness.
-
-#### 8. Priority recommendations matrix
-
-Section heading: "Priority Recommendations" (Heading 1).
-
-A full-width table with 5 columns: Priority | Issue | Dimension | Effort | Impact.
-
-Color-code the Priority column cells:
-- Critical: red fill (`DC2626`), white text
-- High: orange fill (`EA580C`), white text
-- Medium: amber fill (`D97706`), white text
-- Quick Win: green fill (`16A34A`), white text
-
-#### 9. What's working well
-
-Section heading: "What's Working Well" (Heading 1).
-
-A green-tinted table (`F0FDF4` background) listing genuine strengths with specific evidence from the crawl.
-
-#### 10. Glossary (Full Audit only)
-
-Brief definitions of SEO, GEO, and AEO for clients who may be unfamiliar.
-
-### Headers and footers (all pages except cover)
-
-**Header:** Site domain left-aligned, "SEO / GEO / AEO Audit Report" right-aligned. Separated from content by a navy bottom border (`1B2A4A`, size 8).
-
-**Footer:** Page number right-aligned (add a left-aligned credit line only if the user asks for one). Separated by a gray top border.
-
-### Generate the DOCX
-
-```javascript
-const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
-        Header, Footer, AlignmentType, HeadingLevel, BorderStyle, WidthType,
-        ShadingType, VerticalAlign, PageNumber, PageBreak, TableOfContents,
-        ExternalHyperlink, LevelFormat } = require('docx');
-const fs = require('fs');
-
-// ... build document as described above ...
-
-Packer.toBuffer(doc).then(buffer => {
-  fs.writeFileSync('outputs/seo-audit-[domain]-[date].docx', buffer);
-  console.log('DOCX written');
-});
-```
-
-Use a filename like `seo-audit-example-com-2025-03-13.docx` (domain with hyphens, ISO date).
-
-### Convert to PDF
-
-```bash
-soffice --headless --convert-to pdf outputs/seo-audit-[domain]-[date].docx --outdir outputs/
-```
-
-### Deliver to the user
-
-Report both file paths (relative to the current working directory):
-
-```
-Your audit report is ready:
-- Word: outputs/seo-audit-[domain]-[date].docx
-- PDF:  outputs/seo-audit-[domain]-[date].pdf
-```
-
-If `soffice` (LibreOffice) is not installed, deliver the DOCX and say the PDF step was skipped.
-
----
-
-## Step 6: Invite next steps
-
-> "Would you like me to go deeper on any specific area? I can also audit additional pages, compare this site against a competitor's URL, or re-run the audit after you've made changes."
-
----
-
-## Important principles
-
-**Audit the whole site, not just the starting URL.** The URL the user provides is a starting point, not the whole picture. Always crawl key pages before drawing conclusions. A recommendation like "add a Team page" or "create Case Studies" is only valid if those things genuinely don't exist anywhere on the site — which you can only know after checking. If you found a Team page at /team, say so. If Case Studies exist at /work, note that they exist and evaluate their SEO quality rather than suggesting they be created.
-
-**Be specific, not generic.** Every finding should reference something actually observed across the pages you fetched. Avoid boilerplate advice that could apply to any website. If the title is "Welcome to Our Website" — say that. If a page you fetched is missing an H1 — say which page. Quote actual text when it helps illustrate the point.
-
-**Be honest about what you can and can't assess.** Some signals (Core Web Vitals, actual page speed, mobile rendering, JavaScript-rendered content, backlink profile, domain authority) require tools beyond what you can access via HTML fetch. When this comes up, name the tool that can assess it (e.g., "For Core Web Vitals, run a Google PageSpeed Insights report at pagespeed.web.dev") rather than guessing.
-
-**Calibrate tone to the findings.** If a site is genuinely in good shape, say so — don't manufacture problems. If it has serious issues, communicate urgency without being alarmist.
-
-**GEO and AEO are emerging disciplines.** If the client seems unfamiliar with these terms, briefly explain them in plain English before diving into the findings. A sentence or two is enough.
-
-**Make the report earn its download.** The DOCX/PDF should feel like something an agency charged for — not a printout of the chat. Use the full visual design, be specific with evidence, and make every table and section genuinely informative.
+- Each finding quotes what was on the page and names the URL. No advice that would fit any site.
+- Core Web Vitals, rankings, backlinks and traffic can't be read from HTML. Name the tool (PageSpeed Insights, Search Console) instead of guessing.
+- A good site gets a short report. Don't invent problems.
+- Produce a Word or PDF report only when asked — PDF through the `pdf` skill.

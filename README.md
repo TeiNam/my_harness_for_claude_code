@@ -88,12 +88,12 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 - **백엔드**: `fastapi-backend-best-practices`(레이아웃·인증/OpenAPI 계약 테스트·라이브러리 선택), `rust-patterns`
 - **프론트엔드**: `obsidian-plugin-develop`(자동 리뷰 규칙 + 선언형 설정(1.13+) + i18n + 릴리스·커뮤니티 디렉터리 체크리스트), `vite-patterns`, `frontend-patterns`, `frontend-design`(anthropics/skills — 심미적 방향성·타이포그래피)
 - **랜딩페이지 디자인 (Supanova)**: `taste-skill` — 한글 우선 Standalone HTML + Tailwind CDN 랜딩페이지 생성/리디자인 엔진(origin: supanova-design-skill-main, based on Leonxlnx/taste-skill). `frontend` 워크로드.
-- **SEO/GEO/AEO**: `seo-geo-aeo`(origin: SNLabat/SEO-GEO-AEO-Skill) — SEO·생성형 검색엔진(GEO)·답변엔진(AEO) 3축 웹사이트 감사, Word/PDF 리포트. 기존 `seo` 스킬과 별개, `frontend` 워크로드.
+- **SEO/GEO/AEO**: `seo-geo-aeo`(origin: SNLabat/SEO-GEO-AEO-Skill) — SEO·생성형 검색엔진(GEO)·답변엔진(AEO) 3축 웹사이트 감사(요청 시 Word/PDF). 기존 `seo` 스킬과 별개, `frontend` 워크로드.
 - **AI / 클라우드**: `claude-api`, `aws-bedrock`, `aws-cloud`, `aws-finops`(FinOps Foundation Framework + AWS 비용관리), `realtime-stt-huggingface`, `cost-aware-llm-pipeline`
 - **데이터 분석**: `python-data-analysis`(pandas/polars/duckdb 도구), `duckdb-patterns`
 - **Codex (교차 모델)**: codex 플러그인(openai/codex-plugin-cc, `docs/plugin.md`) — 다른 모델 패밀리의 독립 리뷰·tie-break·대규모 기계적 편집 오프로드. 하네스 자체 스킬은 플러그인과 중복이라 제거.
 - **보안 감사**: `security-audit`(origin: cloudflare/security-audit-skill, MIT) — 코드베이스 전체 감사·변경 1건 diff review·위협 모델 초안. 찾은 결함은 두 번째 에이전트가 검증합니다. 상류를 그대로 벤더링했고 `core` 워크로드입니다. `security-reviewer` 에이전트가 이 스킬을 preload 하고, `.claude` 설정 스캔은 `security-scan`.
-- **문서 생성**: `pdf`(pypdf·reportlab·weasyprint, CJK 폰트) — 프로그래밍 방식 PDF 산출. Word·Excel 은 모델이 python-docx·openpyxl 로 직접 처리한다. 슬라이드는 `ppt-authoring`·`frontend-slides`. `core` 워크로드.
+- **문서 생성**: `pdf`(HTML→PDF 는 Playwright, 편집은 pypdf, 좌표 배치는 reportlab — 한글 깨짐 처리 포함). Word·Excel 은 모델이 python-docx·openpyxl 로 직접 처리한다. 슬라이드는 `ppt-authoring`·`frontend-slides`. `core` 워크로드.
 - **글쓰기**: `brand-voice`(장문 초안 포함), `crosspost`(리퍼포징·블로그 크로스포스트 포함), `frontend-slides`, `ppt-authoring`, `tech-writer`(한/영 기술 문서 작성·윤문 오케스트레이터, 5개 전용 에이전트)
 - **소셜 콘텐츠 (LinkedIn 개인 브랜딩)**: 13종, origin: charlie947/social-media-skills. `writing`과 분리된 별도 워크로드이며, 파이프라인 단계별 3그룹으로 나뉩니다 — **`social-voice`**(`voice-builder`, `newsletter-voice`, `profile-optimizer`) → **`social-content`**(`post-writer`(프레임워크 모드 포함), `post-scorer`, `hook-generator`, `content-matrix`, `pinned-comment`, `reels-scripting`, `analytics-dashboard`) → **`social-visual`**(`graphic-designer`(화이트보드·브랜드 인포그래픽·명언 그래픽), `gemini-carousel`, `youtube-thumbnail`). 설치 시 글쓰기 › 소셜 상세 tier(`--writing-social=`)로 골라 담습니다.
 - **한글 AI 티 제거**: 상류 공식 플러그인 `humanize-korean@im-not-ai`(epoko77-ai/im-not-ai) 로 이관(2026-09-25) — 10대 카테고리 84패턴 탐지·윤문, route_hint 3경로. 설치는 아래 동반 플러그인 표.

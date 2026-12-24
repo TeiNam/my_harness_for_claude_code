@@ -8,264 +8,60 @@ workloads: [social-voice]
 
 # Profile Optimizer
 
-## Codex and Claude runtime
+## Ground rules
 
-- Use this skill in Codex or Claude with the tools actually available in the current task. `AskUserQuestion` examples describe the questions, not a required API: use an available question tool within its limits, or ask in chat. Reuse answers and source material already supplied.
-- Work in the user-selected project. Read its `about-me.md`, `voice.md` and relevant brand files before personalised work. Confirm the intended author if files conflict or contain starter defaults. Ask for missing facts or run `voice-builder`; never inherit the maintainer's identity, accounts or private files.
-- Resolve bundled `references/` relative to this skill folder. For an explicitly requested profile refresh, read and update the canonical `about-me.md`, `voice.md` or `newsletter-voice.md` in place, preserving unrelated user facts and rules. Consumers must reread those canonical files. Use a new filename only for new deliverables that would collide with unrelated existing files. Installation alone never starts an interview or writes files. Do not write persistent learnings unless requested.
-- Use supplied evidence first. Verify external claims through available search/source tools when needed. If a source or integration is unavailable, name the missing capability and offer supplied text/export input. Never invent facts, first-person experience, metrics or a successful tool run.
-- Connect only services needed for the chosen route through the user's existing account. Never print credentials or overwrite connections. Drafting, saving and reviewing do not authorise publishing, sending messages or changing accounts.
+- Read `about-me.md`, `voice.md` and any brand file in the project first, and say what you took from them. If they conflict or still hold starter text, ask whose profile this is.
+- **Use only facts the user supplied.** No invented numbers, clients, awards or life story. Where a fact would make the line stronger, leave `[…]` and ask for it.
+- Drafting is not publishing. Don't change the account or post anything.
+- Spelling and punctuation follow `voice.md`; without one, British English and no em dashes.
 
-## Visual completion state
+## 1. Inputs
 
-This skill's image prompts are **prompt-ready**, not generated or visually reviewed assets. Keep its named Gemini workflow unless the user requests another generator. A missing image service does not block writing a prompt. When images are supplied or generated, open and inspect each export at full size and feed size (about 360px wide, 320px for thumbnails). Check exact copy, dimensions, clipping, legibility, brand colours, font appearance, logos and reference fidelity. Fix and re-inspect failed exports. Record any unavailable export or inspection as pending. An image prompt or raster export is not an editable design file.
+Start here without an introduction. Ask only for what the files don't answer, in at most two rounds (`AskUserQuestion` if available):
 
-## CRITICAL: Auto-start on load
+- Goal: booked calls, inbound leads, newsletter subscribers, or job offers
+- Main offer, and who it is for
+- Proof that can be shown: years, results, media
+- Brand colours as hex, or permission to suggest
+- Up to two external links for the Featured section
+- The current profile: pasted, a screenshot or PDF, or start fresh
 
-When this skill triggers, go straight to Step 1. Do not summarise. Do not explain what you will produce. Start input gathering immediately.
+## 2. Headline — three options, then the user picks
 
-## Step 1. Gather inputs
+Direct (outcome + audience), pain-focused (problem + audience), differentiator (angle + audience).
 
-Check the project for about-me.md. If it exists, pre-fill name, audience, topics, and POV from it. Skip those questions and tell the user what you pulled.
+- 50 characters at most, sentence case, core value first.
+- No job titles (Founder, CEO, Designer) and no filler.
+- Count the characters of each option and rewrite any that fails before showing them.
 
-Call AskUserQuestion in two batches.
+## 3. About
 
-### Batch 1
+Hook → struggle the reader knows → method → authority → call to action. First person, direct, human. Full sentences, one line break between them and a blank line between parts. Don't wrap lines by hand; LinkedIn does that.
 
-```json
-[
-  {
-    "question": "What is the primary goal of your LinkedIn presence?",
-    "header": "Goal",
-    "multiSelect": false,
-    "options": [
-      {"label": "Booked calls", "description": "Drive discovery calls or demos"},
-      {"label": "Inbound leads", "description": "Attract prospects who reach out to you"},
-      {"label": "Newsletter subscribers", "description": "Grow your email list from LinkedIn"},
-      {"label": "Job opportunities", "description": "Get recruiters and hiring managers to reach out"}
-    ]
-  },
-  {
-    "question": "What is your main offer or service?",
-    "header": "Offer",
-    "multiSelect": false,
-    "options": [
-      {"label": "Coaching", "description": "1-on-1 or group coaching"},
-      {"label": "Consulting", "description": "Advisory or strategy work"},
-      {"label": "Agency services", "description": "Done-for-you services for clients"},
-      {"label": "Freelance", "description": "Project-based or contract work"}
-    ]
-  },
-  {
-    "question": "Do you have brand colours (hex codes)?",
-    "header": "Colours",
-    "multiSelect": false,
-    "options": [
-      {"label": "No, suggest for me", "description": "Pick colours based on my positioning"},
-      {"label": "Yes, I will paste them", "description": "I have specific hex codes to use"}
-    ]
-  },
-  {
-    "question": "Any social proof you want highlighted?",
-    "header": "Proof",
-    "multiSelect": false,
-    "options": [
-      {"label": "Years of experience", "description": "e.g. 10+ years in marketing"},
-      {"label": "Client results", "description": "e.g. Helped 200+ clients"},
-      {"label": "Media features", "description": "e.g. Featured in Forbes"},
-      {"label": "I will type my own", "description": "Let me paste specific proof points"}
-    ]
-  }
-]
-```
+## 4. Experience — top two roles
 
-### Batch 2
+Context → challenge → action → result, told as a story in 8–15 sentences, not bullets.
 
-```json
-[
-  {
-    "question": "What external links do you want in your Featured Section? (max 2)",
-    "header": "Links",
-    "multiSelect": false,
-    "options": [
-      {"label": "Booking page + newsletter", "description": "Primary link to book calls, secondary to subscribe"},
-      {"label": "Portfolio + booking page", "description": "Show work first, then convert"},
-      {"label": "I will paste URLs", "description": "I have specific links to use"}
-    ]
-  },
-  {
-    "question": "How should I get your current profile?",
-    "header": "Current profile",
-    "multiSelect": false,
-    "options": [
-      {"label": "I will paste it", "description": "I will copy-paste my headline, about, and experience"},
-      {"label": "Start fresh", "description": "Ignore my current profile, build from scratch using my about-me.md"},
-      {"label": "I will upload a screenshot", "description": "I will share a screenshot or PDF of my profile"}
-    ]
-  }
-]
-```
+Not "Responsible for Q3 revenue targets", but "I walked into a team that had lost [3] managers in [2] years. I started with listening…" — with the user's own facts.
 
-Wait for all inputs before proceeding.
+## 5. Featured — two items, both external links
 
-## Step 2. The Headline
+1. The main conversion: booking page, application, sales page.
+2. The trust builder: newsletter, free resource, portfolio, case study.
 
-Write 3 headline options. Output in a code block.
+Titles of 3–5 words that name the benefit. No LinkedIn posts, no "DM me".
 
-Constraints:
-- Maximum 50 characters each
-- Sentence casing only (not Title Case)
-- Lead with core value
-- Include target audience where character count allows
-- No job titles (no "Founder" / "CEO" / "Designer")
-- No fluff words
+## 6. Four image prompts
 
-Format: [Core value] + [for target audience]
+State the primary and secondary hex and one line on why they fit. Each prompt goes in its own code block and must work alone when pasted into Gemini.
 
-Count the characters of each option and check the constraints above before showing them. Rewrite any option that fails and check it again.
+| Asset | Size | Must include |
+|---|---|---|
+| Banner | 1584 × 396 | "Using the attached photo of me…", the chosen headline centre-right, a 5–8 word tagline, a 3–4 word button, confirmed proof only, background style. Keep the lower left clear — the profile photo covers it |
+| Profile picture | 400 × 400 | "Using the attached headshot photo as the base…", brand background, face at 60–70% of the frame, works as a circle |
+| Featured tile 1 | 552 × 368 | Title 1 as the focal point, an arrow, no body text, no photo |
+| Featured tile 2 | 552 × 368 | Title 2, colours swapped so it differs from tile 1 |
 
-```
-Option 1 (Direct): [outcome + audience]
-Option 2 (Pain-focused): [problem + audience]
-Option 3 (Differentiator): [unique angle + audience]
-```
+End with: attach the headshot for the banner and the profile picture; the tiles need none. If images come back, open each at full size and at feed size and check the text, crop, colours and likeness. Until then they are prompts, not finished assets.
 
-Then call AskUserQuestion to let the user pick:
-
-```json
-[
-  {
-    "question": "Which headline do you want to go with?",
-    "header": "Headline",
-    "multiSelect": false,
-    "options": [
-      {"label": "Option 1", "description": "[The actual headline text from above]"},
-      {"label": "Option 2", "description": "[The actual headline text from above]"},
-      {"label": "Option 3", "description": "[The actual headline text from above]"}
-    ]
-  }
-]
-```
-
-## Step 3. The About Section
-
-Output in a code block. Formatting rules:
-- Write in full sentences. Do not force line breaks mid-sentence.
-- One line break between sentences or short phrases for readability.
-- Double line break between sections (hook, story, authority, CTA).
-- LinkedIn handles text wrapping on mobile and desktop. Do not manually wrap at 50 or 60 characters.
-- Short punchy sentences are good. Chopping sentences in half is not.
-
-Structure: Hook > Struggle/Empathy > Method/Philosophy > Authority > CTA
-
-Tone: Punchy, direct, human. Not corporate.
-
-Formatting example only; replace with supplied facts, never invented biography:
-```
-[User’s real starting point, if supplied.]
-[Their verified result, with the correct timeframe.]
-
-[What they do and how that helps their audience.]
-[One concrete example from their supplied experience.]
-
-[Their current offer and confirmed next action.]
-```
-
-## Step 4. The Experience Section
-
-Rewrite the top 2 roles. Output in a code block. Same formatting approach as the About section: full sentences, no forced mid-sentence line breaks, LinkedIn handles wrapping.
-
-Structure per role: Context > Challenge > Action > Result
-
-Storytelling format, not bullet points. 8 to 15 sentences per role maximum.
-
-Formatting example only; replace with supplied facts, never invented biography:
-```
-I walked into a team that had lost 3 managers in 2 years.
-Morale was gone. Revenue was slipping.
-
-I didn't start with strategy decks. I started with listening.
-
-Within 6 months we rebuilt the culture.
-Within 12 months revenue was up 40%.
-
-That taught me everything about leading through chaos.
-```
-
-Example of incorrect formatting:
-- Managed a team of 15 sales representatives
-- Responsible for Q3 revenue targets
-- Implemented new CRM system
-
-## Step 5. Featured Section Strategy
-
-2 items maximum. Both must be external links.
-
-Item 1: Primary conversion goal
-- Purpose: direct path to main offer (booking page, application form, sales page)
-- Title: 3 to 5 words, benefit-focused
-
-Item 2: Secondary value builder
-- Purpose: build trust or capture leads (newsletter signup, free resource, portfolio, case study)
-- Title: 3 to 5 words, benefit-focused
-
-No subtitles. No internal LinkedIn posts. No "DM me" items.
-
-## Step 6. Visual Design Brief
-
-Output 4 separate image generation prompts, each in its own code block. Each prompt must be fully self-contained and work when pasted into Gemini as a standalone request.
-
-State the brand colours at the top:
-- Primary hex: [user-provided or suggested]
-- Secondary hex: [user-provided or suggested]
-- One line on why these fit the positioning
-
-### Asset 1: LinkedIn Banner (1584 x 396 pixels)
-
-The prompt must:
-- State "Using the attached photo of me..."
-- Create banner at exact dimensions
-- Place the chosen headline text centre-right
-- Place a 5 to 8 word tagline below the headline
-- Include a CTA button element (3 to 4 words)
-- Include only social proof supplied and confirmed by the user; omit it when absent
-- Use brand colours
-- Specify background style
-
-### Asset 2: Profile Picture (400 x 400 pixels)
-
-The prompt must:
-- State "Using the attached headshot photo as the base..."
-- Apply brand colour background (solid or gradient)
-- Centre face at 60 to 70% of frame
-- Work when cropped to a circle
-- Add brand colour border if appropriate
-
-### Asset 3: Featured Section Tile 1 (552 x 368 pixels)
-
-- Title text from Featured Item 1 as focal point
-- Brand colours matching the banner
-- Simple clickable visual cue (arrow icon)
-- Clean, minimal, no subtitle or body text
-- No photo needed
-
-### Asset 4: Featured Section Tile 2 (552 x 368 pixels)
-
-- Title text from Featured Item 2 as focal point
-- Visually distinct from Tile 1 (swap primary/secondary colour usage)
-- No photo needed
-
-After all 4 prompts, say:
-
-> Copy each prompt into a new Gemini chat one at a time. For the banner and profile picture, attach your headshot alongside the prompt. The featured tiles do not need a photo.
-
-## Rules
-
-- Always read about-me.md if it exists and pre-fill inputs from it.
-- All profile copy (headline, about, experience) must go in code blocks.
-- Write full sentences. Do not force line breaks mid-sentence. LinkedIn handles wrapping.
-- No job titles in headlines.
-- No block paragraphs anywhere.
-- Each image prompt must be fully self-contained.
-- Spelling and punctuation follow voice.md. Defaults when voice.md doesn't specify: British English, no em dashes.
-- Do NOT offer to write a launch post or engagement strategy after the design brief. End at the design brief.
+All profile copy goes in code blocks. Stop after the image prompts — don't offer a launch post.

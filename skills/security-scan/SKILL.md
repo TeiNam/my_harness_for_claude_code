@@ -1,170 +1,54 @@
 ---
 name: security-scan
-description: Scan your Claude Code configuration (.claude/ directory) for security vulnerabilities, misconfigurations, and injection risks using AgentShield. Checks CLAUDE.md, settings.json, MCP servers, hooks, and agent definitions.
+description: Scan Claude Code configuration (.claude/, CLAUDE.md, settings.json, MCP servers, hooks, agent definitions) for vulnerabilities, misconfigurations, and injection risks using AgentShield. Covers which path to scan, known false positives, and what needs approval before --fix or init.
 origin: harness
 workloads: [core]
 ---
 
-# Security Scan Skill
+# Security Scan
 
-Audit your Claude Code configuration for security issues using [AgentShield](https://github.com/affaan-m/agentshield).
+[AgentShield](https://github.com/affaan-m/agentshield) scans configuration, not application code. Code goes to `security-audit`.
 
-## When to Activate
-
-- Setting up a new Claude Code project
-- After modifying `.claude/settings.json`, `CLAUDE.md`, or MCP configs
-- Before committing configuration changes
-- When onboarding to a new repository with existing Claude Code configs
-- Periodic security hygiene checks
-
-## What It Scans
-
-| File | Checks |
-|------|--------|
-| `CLAUDE.md` | Hardcoded secrets, auto-run instructions, prompt injection patterns |
-| `settings.json` | Overly permissive allow lists, missing deny lists, dangerous bypass flags |
-| `mcp.json` | Risky MCP servers, hardcoded env secrets, npx supply chain risks |
-| `hooks/` | Command injection via interpolation, data exfiltration, silent error suppression |
-| `agents/*.md` | Unrestricted tool access, prompt injection surface, missing model specs |
-
-## Prerequisites
-
-AgentShield must be installed. Check and install if needed:
+## Run
 
 ```bash
-# Check if installed
-npx ecc-agentshield --version
-
-# Install globally (recommended)
-npm install -g ecc-agentshield
-
-# Or run directly via npx (no install needed)
-npx ecc-agentshield scan .
+npx ecc-agentshield scan --path . --min-severity high          # a project
+npx ecc-agentshield scan --path . --format json > shield.json  # to count and filter
 ```
 
-## Usage
+Always pass `--path`: without it a project's `.claude/` is scanned but its root `CLAUDE.md` is not. Exit code 2 means critical findings, not a crash. Formats: `terminal`, `json`, `markdown`, `html`, `sarif`.
 
-### Basic Scan
-
-Run against the current project's `.claude/` directory:
+**`--path ~/.claude` crashes (`EISDIR`) on this harness**, because its assets are symlinks (1.6.0, 2026-12-25). Scan a copy with the links resolved:
 
 ```bash
-# Scan current project
-npx ecc-agentshield scan
-
-# Scan a specific path
-npx ecc-agentshield scan --path /path/to/.claude
-
-# Scan with minimum severity filter
-npx ecc-agentshield scan --min-severity medium
+(
+  d=$(mktemp -d) && chmod 700 "$d" && trap 'rm -rf "$d"' EXIT   # settings.json can hold secrets
+  cp ~/.claude/settings.json "$d/"
+  cp -L ~/.claude/CLAUDE.md "$d/" 2>/dev/null
+  for part in agents commands hooks; do [ -d ~/.claude/$part ] && cp -RL ~/.claude/$part "$d/$part"; done
+  npx ecc-agentshield scan --path "$d" --min-severity high
+)
 ```
 
-### Output Formats
+## Known false positives
 
-```bash
-# Terminal output (default) — colored report with grade
-npx ecc-agentshield scan
+Check these before reporting a grade; they can turn a clean repository into an F.
 
-# JSON — for CI/CD integration
-npx ecc-agentshield scan --format json
+| Finding | Usually |
+|---|---|
+| "Hardcoded Azure storage account key" in `package-lock.json` | npm `integrity` hashes |
+| "Missing prompt defense: …" | The file lacks a boilerplate paragraph. It matters only for agents that read untrusted content |
+| "Hook disables logging: `>/dev/null 2>&1`" | A hook keeping its output out of the transcript |
+| Secrets in docs, tests, templates | Example values — confirm by looking at the line, and never print the value |
 
-# Markdown — for documentation
-npx ecc-agentshield scan --format markdown
+## What deserves action
 
-# HTML — self-contained dark-theme report
-npx ecc-agentshield scan --format html > security-report.html
-```
+`Bash(*)` or other blanket allow rules, real keys in settings or MCP env, hooks that interpolate input into a shell, unpinned `npx -y` MCP servers, and agents that both read the web and write or run code without a reason.
 
-### Auto-Fix
+## Changes need approval
 
-Apply safe fixes automatically (only fixes marked as auto-fixable):
+- `--fix` rewrites configuration in place. Scan first, show which findings it would change, apply after the user agrees, then scan again and report both grades.
+- `init` replaces existing configuration. Run it only where neither `settings.json` nor `CLAUDE.md` exists.
+- `--opus`, `--deep`, `--injection` and `--sandbox` send the configuration to a model or execute hooks. Ask first.
 
-```bash
-npx ecc-agentshield scan --fix
-```
-
-`--fix` rewrites config files in place. Run the scan without `--fix` first, show the user which findings are auto-fixable, and apply only after they approve. Then run the scan again and report the new grade.
-
-This will:
-- Replace hardcoded secrets with environment variable references
-- Tighten wildcard permissions to scoped alternatives
-- Never modify manual-only suggestions
-
-### Opus Deep Analysis
-
-Run the adversarial three-agent pipeline for deeper analysis:
-
-```bash
-# Requires ANTHROPIC_API_KEY
-export ANTHROPIC_API_KEY=your-key
-npx ecc-agentshield scan --opus --stream
-```
-
-This runs:
-1. **Attacker (Red Team)** — finds attack vectors
-2. **Defender (Blue Team)** — recommends hardening
-3. **Auditor (Final Verdict)** — synthesizes both perspectives
-
-### Initialize Secure Config
-
-Scaffold a new secure `.claude/` configuration from scratch:
-
-```bash
-npx ecc-agentshield init
-```
-
-Run `init` only where `.claude/` has no `settings.json` or `CLAUDE.md` yet. If either exists, ask the user before running it, because the scaffold replaces their configuration.
-
-Creates:
-- `settings.json` with scoped permissions and deny list
-- `CLAUDE.md` with security best practices
-- `mcp.json` placeholder
-
-### GitHub Action
-
-Add to your CI pipeline:
-
-```yaml
-- uses: affaan-m/agentshield@v1
-  with:
-    path: '.'
-    min-severity: 'medium'
-    fail-on-findings: true
-```
-
-## Severity Levels
-
-| Grade | Score | Meaning |
-|-------|-------|---------|
-| A | 90-100 | Secure configuration |
-| B | 75-89 | Minor issues |
-| C | 60-74 | Needs attention |
-| D | 40-59 | Significant risks |
-| F | 0-39 | Critical vulnerabilities |
-
-## Interpreting Results
-
-### Critical Findings (fix immediately)
-- Hardcoded API keys or tokens in config files
-- `Bash(*)` in the allow list (unrestricted shell access)
-- Command injection in hooks via `${file}` interpolation
-- Shell-running MCP servers
-
-### High Findings (fix before production)
-- Auto-run instructions in CLAUDE.md (prompt injection vector)
-- Missing deny lists in permissions
-- Agents with unnecessary Bash access
-
-### Medium Findings (recommended)
-- Silent error suppression in hooks (`2>/dev/null`, `|| true`)
-- Missing PreToolUse security hooks
-- `npx -y` auto-install in MCP server configs
-
-### Info Findings (awareness)
-- Missing descriptions on MCP servers
-- Prohibitive instructions correctly flagged as good practice
-
-## Links
-
-- **GitHub**: [github.com/affaan-m/agentshield](https://github.com/affaan-m/agentshield)
-- **npm**: [npmjs.com/package/ecc-agentshield](https://www.npmjs.com/package/ecc-agentshield)
+Report scanner facts separately from your own judgment: grade, counts after removing false positives, then each real finding with file, risk and exact fix.

@@ -1,224 +1,72 @@
 ---
 name: ppt-authoring
 description: >
-  Authoring presentation slides — narrative arc, slide hygiene, assertion
-  titles, data viz, Korean typography. Tools: Keynote, PowerPoint, Marp,
-  Slidev, reveal.js, python-pptx. Trigger: keynote, marp, slidev,
-  reveal.js, python-pptx, slide deck, pitch, talk, conference talk,
-  webinar, internal review.
+  Authoring presentation slides — picking the tool, assertion titles, one idea
+  per slide, Korean typography, and python-pptx traps. Tools: Keynote,
+  PowerPoint, Marp, Slidev, reveal.js, python-pptx. Trigger: keynote, marp,
+  slidev, reveal.js, python-pptx, slide deck, PPT, 발표 자료, pitch, talk,
+  conference talk, webinar, internal review.
 origin: custom
 workloads: [writing]
 ---
 
 # Presentation Authoring
 
-A deck is a script for a live performance, not a document. The slide is the
-visual aid; you are the explanation. Every slide that fails the "would I
-believe this without the speaker" test belongs in the appendix.
+## Before writing slides
 
-## When to Activate
+Settle three things with the user: who is in the room, how many minutes, and what they should decide or do afterwards. The last slide is that action, not "감사합니다".
 
-- Building a new deck from scratch
-- Reviewing / tightening an existing deck
-- Choosing a tool (Keynote, PowerPoint, Marp, Slidev, reveal.js, python-pptx)
-- Generating slides programmatically (reports, weekly metrics)
+| Context | Structure | Tool |
+|---|---|---|
+| Executive review, 5–15 min | Recommendation → reasons → evidence | PowerPoint / Keynote |
+| Investor or product pitch | Problem → insight → solution → proof → ask | PowerPoint / Keynote |
+| Engineering talk, code on slides | Before → change → result | Slidev (`npm init slidev@latest`) |
+| Quick deck kept in git | Any | Marp (`npx @marp-team/marp-cli deck.md --pptx`) |
+| Same deck every week from data | Fixed template | python-pptx |
+| Animated deck in the browser | Any | `frontend-slides` skill |
 
-## Pick the Tool by Audience
+If others will edit it in PowerPoint, deliver `.pptx`. Marp's PPTX is images — not editable.
 
-| Context | Tool |
-|---|---|
-| Investor pitch, exec, polished visuals | **Keynote** (Mac) / **PowerPoint** |
-| Engineering talk, code-heavy, version-controlled | **Slidev** (Markdown + Vue) or **reveal.js** |
-| Static one-pager, fast to write, PDF-friendly | **Marp** (Markdown) |
-| Programmatic / data-driven slides | **python-pptx** + Jinja templates |
-| Live coding / browser-only | **Slidev** or **reveal.js** |
+## Rules for every slide
 
-If the deck will live for >6 months and be edited by collaborators, prefer
-Markdown-based tools — diffs are reviewable.
+1. **The title is a claim, not a topic.** Not "3분기 실적" but "3분기 매출 28% 증가 — 기업 고객 상향 판매가 이끌었다". Reading only the titles should give the whole argument.
+2. **One idea.** If the title needs "그리고", split it.
+3. **At most six short lines, body 24 pt or larger.** More text means another slide or a handout.
+4. **A chart shows one point.** Highlight that series, grey out the rest, label it directly, and put the source in small type. One number that matters can be the whole slide.
+5. Numbers carry a unit, a period and a comparison.
 
-## Narrative Templates
+No more slides than minutes. Backup goes in an appendix.
 
-Pick one structure before opening the slide tool:
+## Korean typography
 
-- **Problem → Insight → Solution → Proof → Ask**
-  Investor and product pitches.
-- **BLUF (Bottom Line Up Front)**: Recommendation → Reasons → Evidence.
-  Internal exec reviews. Time-boxed.
-- **SCQA**: Situation → Complication → Question → Answer.
-  Strategy / consulting decks. Sets up the answer with tension.
-- **Hero's Journey**: Status quo → Disruption → Struggle → Resolution.
-  Keynotes, conference talks, narrative-heavy.
-- **Pyramid (Minto)**: Single answer → 3 supporting arguments → evidence per arg.
-  Decision documents that double as decks.
+- Pretendard, or Apple SD Gothic Neo / Noto Sans KR. Use one family for Korean and Latin so English doesn't look pasted in.
+- Line spacing 1.4–1.6 for body text; the default is tight for Hangul.
+- Break lines between phrases, never inside a word. Fix the last line if one syllable is left alone.
+- `₩`, not `\`. In tables, align numbers right and use tabular figures.
+- Fonts are not embedded by default. Send a PDF along with the `.pptx`, or use a font the room's machine has.
 
-Match the template to the *time slot*. A 5-min update is BLUF. A 45-min
-keynote is the Hero's Journey. Mismatched structure burns half the room's
-attention.
+## python-pptx
 
-## Slide Hygiene
+- **`run.font.name` sets the Latin font only.** Hangul keeps the theme font until the East Asian typeface is set:
 
-1. **One idea per slide.** If the title needs an "and", split.
-2. **Assertion titles, not topic titles.**
-   - Topic title: "Q3 Performance"
-   - Assertion title: "Q3 revenue grew 28% — driven by enterprise upsell"
-   The assertion is the slide's argument. The chart is the proof.
-3. **6×6 max** — at most 6 lines, 6 words per line. If you need more, you
-   need another slide or a handout.
-4. **Font ≥ 24 pt** for body. If it doesn't fit at 24 pt, the slide has too
-   much text.
-5. **High contrast.** Dark text on light background, or the inverse — never
-   medium-grey on medium-blue.
-6. **Animations only when they teach.** Build-on-click for sequential reveals,
-   never "fly in from the left" for decoration.
-7. **No bullet points if a sentence will do.** Prose with a key phrase bolded
-   beats five truncated bullets.
+  ```python
+  from lxml import etree
+  from pptx.oxml.ns import qn
 
-## Data Viz on Slides
+  def set_font(run, name: str) -> None:
+      run.font.name = name
+      props = run._r.get_or_add_rPr()
+      east_asian = props.find(qn("a:ea"))
+      if east_asian is None:
+          east_asian = etree.SubElement(props, qn("a:ea"))
+      east_asian.set("typeface", name)
+  ```
+- **An empty `Presentation()` is 4:3.** Start from the brand template, or set `slide_width = Inches(13.333)` and `slide_height = Inches(7.5)`.
+- Fill the template's placeholders instead of drawing text boxes; they keep the theme and the outline view.
+- Native charts (`add_chart`) stay editable. Pasted images don't.
 
-- **One number per slide** when the number is the point. 28% in 200pt font
-  beats a chart.
-- **Strip chartjunk**: drop gridlines, drop legends if there are ≤2 series
-  (label directly), drop axis titles when units are obvious from the slide title.
-- **Callouts > tables.** Annotate the one bar/dot/line that supports the
-  argument. Tables on slides are unreadable past row 4.
-- **Color = meaning.** One brand color, one accent for the highlighted data,
-  grey for everything else. No rainbow palettes.
-- **Source line at bottom-right** in 10–12 pt grey. Builds credibility.
+## Before handing it over
 
-## Markdown Slide Workflows
+Render every slide to an image and look at each one: clipped or overflowing text, wrong font, low contrast, leftover placeholder text, a title that is only a topic. Fix, then look again. Say which numbers still need the user to confirm them.
 
-Setup — install only the tool you picked (이미 설치돼 있으면 건너뛴다.):
-
-```bash
-npm init slidev@latest            # Slidev (new deck)
-npm i -D @marp-team/marp-cli      # Marp → npx marp deck.md --pdf
-uv add python-pptx                # python-pptx (one-off script: uv run --no-project --with python-pptx)
-```
-
-### Slidev (Vue + Markdown, dev-friendly)
-
-```markdown
----
-theme: seriph
-title: Q3 Engineering Review
----
-
-# Q3 Engineering Review
-2026-Q3
-
----
-
-## p99 latency dropped 42%
-
-```ts {monaco}
-// before
-const handler = async (req) => { /* sync DB write */ }
-// after
-const handler = async (req) => { await queue.enqueue(req) }
-```
-
-→ async write moved p99 from 820ms → 470ms
-```
-
-Live coding, syntax highlighting, embeddable Vue components.
-
-### Marp (pure Markdown, fast)
-
-```markdown
----
-marp: true
-theme: default
-size: 16:9
----
-
-# Title slide
-
-Speaker — date
-
----
-
-## Assertion title in bold
-
-- Supporting point 1
-- Supporting point 2
-
-![bg right](./screenshot.png)
-```
-
-Renders to PDF/HTML/PPTX in one command.
-
-## python-pptx (Programmatic)
-
-Use when the deck is generated from data — weekly metrics, customer reviews,
-A/B test reports.
-
-```python
-from pptx import Presentation
-from pptx.util import Inches, Pt
-
-prs = Presentation("template.pptx")  # start from a brand template
-slide = prs.slides.add_slide(prs.slide_layouts[1])
-slide.shapes.title.text = f"WoW revenue +{growth_pct:.1f}%"
-
-tf = slide.placeholders[1].text_frame
-tf.text = f"${revenue:,.0f} this week"
-tf.paragraphs[0].font.size = Pt(24)
-
-prs.save("weekly-2026-w20.pptx")
-```
-
-Always start from a brand template — placeholders inherit the theme. Building
-a deck from scratch in python-pptx is hours of fighting the COM model.
-
-## Speaker Notes vs Handouts
-
-- **Speaker notes** are for you, on the lectern. Bullet phrases, transition
-  cues, time markers ("at 8 min, you should be on slide 12").
-- **Handouts** are the document version that survives the meeting. If your
-  deck must double as a handout, commit to one or the other:
-  - Slide-doc style (Edward Tufte): dense slides, prose-like, readable cold.
-    Good for internal decision docs.
-  - Two-doc style: minimal deck for the talk + separate written memo.
-    Better when the deck will be reused.
-
-## Korean Typography on Slides
-
-- **Font**: `Pretendard`, `Apple SD Gothic Neo`, `Noto Sans KR`. Avoid Malgun
-  Gothic for production decks (heavier, dated).
-- **Mixed Korean + English**: pick a Korean font with matching Latin
-  glyphs (Pretendard ships both) — otherwise English looks pasted in.
-- **Line height**: 1.5–1.7 for Korean body text. The default 1.2 is too tight.
-- **Numbers**: use **tabular figures** so columns align in financial slides.
-- **Won symbol**: `₩` not `\` — the backslash is a font glitch from CP949 era.
-- Avoid mixing 한자 unless the audience will recognise it; transliterate or
-  drop.
-
-## Review Checklist
-
-Before sending the deck:
-
-- [ ] Every title is an assertion, not a topic
-- [ ] Every chart has a one-line takeaway visible without speaking
-- [ ] Slide count ≤ minutes of talk (rule of thumb)
-- [ ] Backup slides moved to appendix
-- [ ] Speaker notes have time markers
-- [ ] Last slide is **not** "Thank you / Questions" — it's the **call to action**
-- [ ] Exported PDF still readable (in case projector dies)
-- [ ] Practiced once at full speed to confirm timing
-
-Fix every unchecked item and go through the list again. Send the deck only when every item is checked.
-
-## Common Pitfalls
-
-- **Topic titles** ("Architecture") instead of assertion titles
-  ("Async write moved p99 from 820 → 470 ms")
-- **Reading slides aloud** — the audience can read faster than you talk
-- **Animation overdose** — every transition slows you down
-- **Chart with 6 series, no highlight** — pick one, grey the rest
-- **Tiny screenshots** of dashboards — crop to the data point or recreate the chart
-- **"Thank you" as the last slide** — wastes the most-remembered moment of the deck
-
-## Related
-
-- `[skills/brand-voice]` — for the written companion memo
-- `[skills/brand-voice]` — voice consistency across talks and posts
+Voice for the talk or the companion memo: `brand-voice`.

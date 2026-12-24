@@ -1,132 +1,81 @@
 ---
 name: pdf
-description: Generate, fill, merge, split, and extract from PDF files programmatically. Use when the user wants to create a PDF report/invoice/certificate, fill a PDF form, merge or split PDFs, extract text or tables, or convert to/from PDF. Covers pypdf, reportlab, and HTML→PDF.
+description: Generate, fill, merge, split, and extract from PDF files programmatically. Use when the user wants to create a PDF report/invoice/certificate, fill a PDF form, merge or split PDFs, extract text or tables, or convert to/from PDF. Covers which tool fits the job, HTML→PDF, and Korean text that comes out as boxes or question marks.
 origin: harness
 workloads: [core]
 ---
 
 # PDF
 
-Pick the lightest tool that does the job. The ladder:
+| Job | Tool |
+|---|---|
+| Report, invoice, anything with a layout | HTML/CSS, printed with Playwright |
+| Merge, split, rotate, read text, fill a form | `pypdf` |
+| Exact coordinates — labels, certificates, tickets | `reportlab` |
+| Tables out of a PDF | `pdfplumber` |
+| Scanned pages (`extract_text()` returns nothing) | `ocrmypdf -l kor+eng in.pdf out.pdf` first |
 
-1. **Already have HTML/CSS?** → render it to PDF (best fidelity, least new code).
-2. **Filling / merging / splitting / reading an existing PDF?** → `pypdf` (pure Python, no system deps).
-3. **Generating a laid-out PDF from data?** → `reportlab` (precise) or HTML→PDF (faster to author).
+One-off scripts: `uv run --no-project --with pypdf python …`. Keep the original file and write to a new name.
 
-## Read / extract
-
-```python
-from pypdf import PdfReader
-reader = PdfReader("in.pdf")
-text = "\n".join(page.extract_text() or "" for page in reader.pages)
-```
-
-`extract_text()` is fine for digital PDFs. For **scanned** PDFs it returns
-empty — that's OCR territory: run the `ocrmypdf`
-CLI (`ocrmypdf in.pdf out.pdf`) first. Tables extract poorly with pypdf; use `pdfplumber` when
-you need cell structure.
-
-## Merge / split / rotate
+## HTML → PDF
 
 ```python
-from pypdf import PdfReader, PdfWriter
+# uv run --no-project --with playwright python to_pdf.py report.html report.pdf
+# first time: uv run --no-project --with playwright playwright install chromium
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
 
-w = PdfWriter()
-for f in ("a.pdf", "b.pdf"):
-    for page in PdfReader(f).pages:
-        w.add_page(page)
-with open("merged.pdf", "wb") as fh:
-    w.write(fh)
-
-# split: one file per page
-src = PdfReader("in.pdf")
-for i, page in enumerate(src.pages):
-    w = PdfWriter(); w.add_page(page)
-    with open(f"page_{i+1}.pdf", "wb") as fh:
-        w.write(fh)
+src, out = sys.argv[1:3]
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page()
+    page.goto(Path(src).resolve().as_uri())
+    page.evaluate("document.fonts.ready")
+    page.pdf(path=out, prefer_css_page_size=True, print_background=True)
+    browser.close()
 ```
 
-## Fill a form (AcroForm)
+- Paper size comes from CSS: `@page { size: A4; margin: 20mm }`. Without `prefer_css_page_size` it is ignored; without `print_background` colors disappear.
+- Long tables: `thead { display: table-header-group }` repeats the header row, `tr { break-inside: avoid }` keeps rows whole.
+- Load the font the document names (`@font-face` or a CDN stylesheet). A font that is only installed on this machine changes the layout elsewhere.
+- Korean: Pretendard, `word-break: keep-all`.
 
-```python
-from pypdf import PdfReader, PdfWriter
-reader = PdfReader("form.pdf"); w = PdfWriter(); w.append(reader)
-w.update_page_form_field_values(
-    w.pages[0], {"full_name": "Jane Doe", "date": "2026-07-09"},
-    auto_regenerate=False,
-)
-with open("filled.pdf", "wb") as fh:
-    w.write(fh)
-```
+## Korean text
 
-Field names are the internal names, not the visible labels — dump them first
-with `reader.get_fields()`.
-
-## Generate from HTML (recommended for reports/invoices)
-
-Author the document in HTML/CSS (reuse the harness's frontend/design skills for
-styling), then render. `weasyprint` is pure-Python-ish and handles CSS paged
-media well:
-
-```python
-from weasyprint import HTML
-HTML(string=html).write_pdf("report.pdf")   # or HTML("report.html")
-```
-
-Use `@page { size: A4; margin: 20mm }` and `page-break-before` in CSS for
-pagination. For pixel-perfect / JS-driven pages, render with Playwright's
-`page.pdf()` instead.
-
-## Generate from scratch (reportlab)
-
-When you need precise coordinate control (certificates, labels, tickets):
-
-```python
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import mm
-from reportlab.pdfgen import canvas
-
-c = canvas.Canvas("cert.pdf", pagesize=A4)
-w, h = A4
-c.setFont("Helvetica-Bold", 28)
-c.drawCentredString(w/2, h-80*mm, "Certificate of Completion")
-c.showPage()
-c.save()
-```
-
-For flowing multi-page content (tables, paragraphs) use reportlab's
-`platypus` (`SimpleDocTemplate` + `Table`/`Paragraph`) rather than raw canvas.
-
-## Korean / CJK text
-
-reportlab's built-in fonts have **no CJK glyphs** — register a Korean TTF or
-Korean text renders blank:
+**reportlab** — the built-in fonts print boxes for Hangul. Register a TrueType file:
 
 ```python
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-pdfmetrics.registerFont(TTFont("Pretendard", "/path/Pretendard-Regular.ttf"))
-c.setFont("Pretendard", 12)
+
+pdfmetrics.registerFont(TTFont("KR", "Pretendard-Regular.ttf"))   # .ttf only
+canvas.setFont("KR", 12)
 ```
 
-HTML→PDF (weasyprint/Playwright) handles Korean automatically if the font is
-available to the renderer — usually the simpler path for Korean documents.
+`.otf` files and `AppleSDGothicNeo.ttc` fail with "postscript outlines are not supported". On macOS `/System/Library/Fonts/Supplemental/AppleGothic.ttf` works.
 
-## Install
-
-```bash
-command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
-uv add pypdf reportlab            # core
-uv add pdfplumber weasyprint      # tables / HTML→PDF (weasyprint needs system libs)
-```
-
-## Sanity check
+**pypdf forms** — with `auto_regenerate=False`, Korean values show as `???` in Chrome although the field value is right:
 
 ```python
-# ponytail: one runnable check — merge two 1-page PDFs, assert page count
-from pypdf import PdfReader, PdfWriter
-r = PdfReader("a.pdf")
-assert len(PdfReader("merged.pdf").pages) == len(r.pages) + len(PdfReader("b.pdf").pages)
+writer = PdfWriter()
+writer.append(PdfReader("form.pdf"))
+writer.update_page_form_field_values(writer.pages[0], {"full_name": "홍길동"}, auto_regenerate=True)
+writer.write("filled.pdf")
 ```
 
-Related: `ppt-authoring` + `frontend-slides` (slides).
+`auto_regenerate=True` lets the viewer redraw the field. For print, or when every viewer must match, draw the text over the field's `/Rect` with reportlab and remove the widget. Field names are internal — list them with `reader.get_fields()`.
+
+## Check the result by looking at it
+
+Text extraction does not show clipped text, overlaps, or wrong glyphs. Render pages to images and open them before delivering:
+
+```python
+# uv run --no-project --with pypdfium2 --with pillow python -c …
+import pypdfium2
+pdf = pypdfium2.PdfDocument("report.pdf")
+for i, page in enumerate(pdf):
+    page.render(scale=1.5).to_pil().save(f"page-{i + 1}.png")
+```
+
+Slides: `ppt-authoring` or `frontend-slides`.

@@ -11,7 +11,7 @@ Run AgentShield against the current project or a target path, then turn the find
 
 ## Usage
 
-`/security-scan [path] [--format text|json|markdown|html] [--min-severity low|medium|high|critical] [--fix]`
+`/security-scan [path] [--format terminal|json|markdown|html|sarif] [--min-severity low|medium|high|critical] [--fix]`
 
 - `path` (optional): defaults to the current project. Use a `.claude/` path, a repo root, or a checked-in template directory.
 - `--format`: output format. Use `json` for CI, `markdown` for handoffs, and `html` for standalone review reports.
@@ -23,14 +23,11 @@ Run AgentShield against the current project or a target path, then turn the find
 Prefer the packaged scanner:
 
 ```bash
-npx ecc-agentshield scan --path "${TARGET_PATH:-.}" --format text
+npx ecc-agentshield scan --path "${TARGET_PATH:-.}"
 ```
 
-For local AgentShield development, run from the AgentShield checkout:
-
-```bash
-npm run scan -- --path "${TARGET_PATH:-.}" --format text
-```
+For `~/.claude`, scan a copy with symlinks resolved — the script is in the `security-scan` skill, along
+with the known false positives to remove before grading.
 
 Do not invent findings. Use AgentShield output as the source of truth and separate scanner facts from follow-up judgment.
 
