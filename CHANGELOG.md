@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-25
 
+- refactor(skills): 문서·도구 스킬 7개를 핵심만 남기고 축소, 틀린 내용 정정 (v0.48.0) (#13) (6bf92fc)
 - refactor(skills): 개발·데이터 스킬 5개를 핵심만 남기고 축소, 틀린 내용 정정 (v0.47.0) (#12) (ae5050f)
 - refactor(skills): 안전·인프라 스킬 6개를 핵심만 남기고 축소, 틀린 내용 정정 (v0.46.0) (#11) (e710421)
 - feat: 모델 라인업을 Opus 5.6·Sonnet 5.6 으로 올리고 기본 모델을 Opus 5.6 으로 (v0.45.0) (#10) (10189fb)
