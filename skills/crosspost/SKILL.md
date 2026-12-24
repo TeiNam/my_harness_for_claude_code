@@ -1,6 +1,6 @@
 ---
 name: crosspost
-description: Use when the user wants to post or distribute content to X, LinkedIn, Threads, or Bluesky — drafts per platform and waits for approval before anything is published. Adapts content per platform using content-engine patterns and never posts identical copy cross-platform.
+description: Use when the user wants to post or distribute content to X, LinkedIn, Threads, or Bluesky — drafts per platform and waits for approval before anything is published. Also repurposes one source (article, demo, transcript) into platform-native posts, threads, short-video/YouTube scripts or newsletter sections, and cross-posts blog articles to dev.to/Medium/velog with a canonical URL. Never posts identical copy cross-platform.
 origin: harness
 workloads: [writing]
 ---
@@ -34,7 +34,7 @@ Pick the strongest source version first:
 - the thread
 - the memo or changelog
 
-Use `content-engine` first if the source still needs voice shaping.
+If one source must become several outputs, run the Repurposing Flow below first.
 
 ### Step 2: Capture the Voice Fingerprint
 
@@ -70,6 +70,34 @@ Do not build a second ad hoc voice checklist here unless the user explicitly wan
 - keep it concise
 - preserve the author's cadence
 - do not rely on hashtags or feed-gaming language
+
+### Short video / YouTube
+
+- script around the visual sequence and proof points; show the result, problem, or punch in the first seconds
+- do not write narration that sounds better on paper than on screen
+- YouTube: organize by argument or progression; chapter only when it helps
+
+### Newsletter
+
+- open with the point, conflict, or artifact — no warm-up paragraph
+- every section adds something new
+
+LinkedIn personal-branding posts: if the project has `voice.md` and `about-me.md`, hand them to `post-writer`, which follows those files.
+
+## Repurposing Flow (one source → many outputs)
+
+1. Pick the anchor asset.
+2. Extract 3 to 7 atomic claims or scenes; rank by sharpness, novelty, and proof.
+3. Assign one strong idea per output — one post carries one claim.
+4. Adapt structure per platform (above) and strip platform-shaped filler.
+
+## Blog Cross-Posting
+
+1. Personal blog first (canonical), then wait 2–7 days for indexing.
+2. dev.to / Hashnode / Medium with `canonical_url` pointing back — non-negotiable, or the copy outranks the original.
+3. velog for Korean readers (`<!-- 원문 -->` pattern); tistory for SEO-heavy long-form, Brunch for narrative pieces.
+4. Hacker News / Reddit / X link to the canonical; never paste the body.
+5. Korean → English needs more upfront context than the reverse — English readers expect the background Korean readers assume.
 
 ## Posting Order
 
@@ -111,4 +139,4 @@ If a version fails any item, rewrite that version and run the gate again; hand o
 ## Related Skills
 
 - `brand-voice` for reusable source-derived voice capture
-- `content-engine` for voice capture and source shaping
+- `tech-writer` for drafting the technical article itself

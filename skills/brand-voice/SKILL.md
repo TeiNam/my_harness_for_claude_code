@@ -1,6 +1,6 @@
 ---
 name: brand-voice
-description: Build a source-derived writing style profile from real posts, essays, launch notes, docs, or site copy, then reuse that profile across content, outreach, and social workflows. Use when the user wants voice consistency without generic AI writing tropes.
+description: Build a source-derived writing style profile from real posts, essays, launch notes, docs, or site copy, then reuse that profile across content, outreach, social, and long-form writing (articles, essays, guides, newsletters). Use when the user wants voice consistency without generic AI writing tropes, or a polished long-form draft in a specific voice.
 origin: harness
 workloads: [writing]
 ---
@@ -68,6 +68,12 @@ Delete and rewrite any of these:
 - "Excited to share"
 - generic founder-journey filler
 - corny parentheticals
+- "In today's rapidly evolving landscape"
+- "game-changer", "cutting-edge", "revolutionary"
+- "here's why this matters" as a standalone bridge
+- fake vulnerability arcs
+- a closing question added only to juice engagement
+- biography padding that does not move the argument
 
 ## Persistence Rules
 
@@ -75,13 +81,20 @@ Delete and rewrite any of these:
 - If the user asks for a durable artifact, save the profile in the requested workspace location or memory surface.
 - Do not create repo-tracked files that store personal voice fingerprints unless the user explicitly asks for that.
 
+## Long-form Drafting
+
+When the profile feeds an article, essay, guide, or newsletter:
+
+- If no voice references exist, default to a sharp operator voice: concrete, unsentimental, useful.
+- Newsletters: if the project root has `newsletter-voice.md` (from `newsletter-voice`), read it with `voice.md` and `about-me.md` before drafting and follow its rules.
+- Before delivering, check the draft against the profile and the Hard Bans; fix only the failing sections and re-check. If a fix was needed for a reason the profile does not cover yet, propose up to three new rules at the end and add them only after the user approves.
+
 ## Downstream Use
 
 Use this skill before or inside:
 
-- `content-engine`
-- `crosspost`
-- article or launch writing
+- `crosspost` (multi-platform adaptation and repurposing)
+- article or launch writing (see Long-form Drafting above)
 - cold or warm outbound across X, LinkedIn, and email
 
 If the project has `voice.md` / `about-me.md` from `voice-builder`, LinkedIn personal-branding posts follow those files via `post-writer`; use this profile for the other platforms and outputs.

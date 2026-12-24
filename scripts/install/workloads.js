@@ -54,7 +54,7 @@ const GROUPS = [
   // 소셜 콘텐츠 3분할 (LinkedIn 개인 브랜딩) — writing.social 상세 tier
   'social-voice', // 보이스·프로필 (voice-builder / newsletter-voice / profile-optimizer)
   'social-content', // 콘텐츠 제작 (post-writer / hook-generator / content-matrix 등)
-  'social-visual', // 시각 자산 (graphic-designer / gemini-* / quote-post / youtube-thumbnail)
+  'social-visual', // 시각 자산 (graphic-designer / gemini-carousel / youtube-thumbnail)
 
   // 메뉴에 노출되지 않는 격리 그룹 — 하네스 메타/실험 자산용.
   // 어떤 카테고리에도 매핑되지 않으므로 --all 에도 끌려오지 않는다.

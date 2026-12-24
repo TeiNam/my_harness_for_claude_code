@@ -42,7 +42,7 @@ No drift — global install matches the repo selection.
 |---|---:|---|
 | `agents/` | 35 | 위임 가능한 서브에이전트 (planner, reviewers, build-resolvers, devops, translator-docs, deep-researcher, tech-writer 등) |
 | `commands/` | 35 | 슬래시 커맨드 (frontmatter 기반 markdown) |
-| `skills/` | 72 | 도메인 지식·워크플로 정의 (NoSQL / FastAPI / Obsidian 플러그인 / AI / TUI 에이전트 / 문서 생성(PDF) / 다이어그램(drawio — archify 는 skills CLI 외부 설치) / 글쓰기 / 소셜 콘텐츠 / 랜딩페이지 디자인 / 보안 감사 등) |
+| `skills/` | 65 | 도메인 지식·워크플로 정의 (NoSQL / FastAPI / Obsidian 플러그인 / AI / TUI 에이전트 / 문서 생성(PDF) / 다이어그램(drawio — archify 는 skills CLI 외부 설치) / 글쓰기 / 소셜 콘텐츠 / 랜딩페이지 디자인 / 보안 감사 등) |
 | `rules/` | 27 | common 4개(상시 로드되는 불변 제약) + 언어별 23개(typescript / python / rust / web) — 절차·참고 문서는 `docs/rules-reference/` |
 | `hooks/` | 2 + 28 | 코어 훅 2그룹(기본 설치 — 되돌리기 어려운 행위 차단만) + 옵트인 28그룹 (실행 스크립트 40종) |
 | `mcp-configs/` | — | MCP 서버 설정 샘플 |
@@ -94,8 +94,8 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 - **Codex (교차 모델)**: codex 플러그인(openai/codex-plugin-cc, `docs/plugin.md`) — 다른 모델 패밀리의 독립 리뷰·tie-break·대규모 기계적 편집 오프로드. 하네스 자체 스킬은 플러그인과 중복이라 제거.
 - **보안 감사**: `security-audit`(origin: cloudflare/security-audit-skill, MIT) — 코드베이스 전체 감사·변경 1건 diff review·위협 모델 초안. 찾은 결함은 두 번째 에이전트가 검증합니다. 상류를 그대로 벤더링했고 `core` 워크로드입니다. `security-reviewer` 에이전트가 이 스킬을 preload 하고, `.claude` 설정 스캔은 `security-scan`.
 - **문서 생성**: `pdf`(pypdf·reportlab·weasyprint, CJK 폰트) — 프로그래밍 방식 PDF 산출. Word·Excel 은 모델이 python-docx·openpyxl 로 직접 처리한다. 슬라이드는 `ppt-authoring`·`frontend-slides`. `core` 워크로드.
-- **글쓰기**: `article-writing`, `brand-voice`, `crosspost`, `frontend-slides`, `tech-blogging`, `ppt-authoring`, `tech-writer`(한/영 기술 문서 작성·윤문 오케스트레이터, 5개 전용 에이전트)
-- **소셜 콘텐츠 (LinkedIn 개인 브랜딩)**: 17종, origin: charlie947/social-media-skills. `writing`과 분리된 별도 워크로드이며, 파이프라인 단계별 3그룹으로 나뉩니다 — **`social-voice`**(`voice-builder`, `newsletter-voice`, `profile-optimizer`) → **`social-content`**(`post-writer`, `post-formatter`, `post-scorer`, `hook-generator`, `content-matrix`, `niche-research`, `pinned-comment`, `reels-scripting`, `analytics-dashboard`) → **`social-visual`**(`graphic-designer`, `gemini-carousel`, `gemini-infographic`, `quote-post`, `youtube-thumbnail`). 설치 시 글쓰기 › 소셜 상세 tier(`--writing-social=`)로 골라 담습니다.
+- **글쓰기**: `brand-voice`(장문 초안 포함), `crosspost`(리퍼포징·블로그 크로스포스트 포함), `frontend-slides`, `ppt-authoring`, `tech-writer`(한/영 기술 문서 작성·윤문 오케스트레이터, 5개 전용 에이전트)
+- **소셜 콘텐츠 (LinkedIn 개인 브랜딩)**: 13종, origin: charlie947/social-media-skills. `writing`과 분리된 별도 워크로드이며, 파이프라인 단계별 3그룹으로 나뉩니다 — **`social-voice`**(`voice-builder`, `newsletter-voice`, `profile-optimizer`) → **`social-content`**(`post-writer`(프레임워크 모드 포함), `post-scorer`, `hook-generator`, `content-matrix`, `pinned-comment`, `reels-scripting`, `analytics-dashboard`) → **`social-visual`**(`graphic-designer`(화이트보드·브랜드 인포그래픽·명언 그래픽), `gemini-carousel`, `youtube-thumbnail`). 설치 시 글쓰기 › 소셜 상세 tier(`--writing-social=`)로 골라 담습니다.
 - **한글 AI 티 제거**: 상류 공식 플러그인 `humanize-korean@im-not-ai`(epoko77-ai/im-not-ai) 로 이관(2026-09-25) — 10대 카테고리 84패턴 탐지·윤문, route_hint 3경로. 설치는 아래 동반 플러그인 표.
 
 ## AWS Bedrock 워크플로 (최적화 포인트)

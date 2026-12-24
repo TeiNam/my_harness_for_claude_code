@@ -86,7 +86,7 @@ HOOKS for [topic]
 
 Ask:
 
-> Want me to build one of these into a full post? Call the post-formatter skill with the hook number.
+> Want me to build one of these into a full post? Call the post-writer skill with the hook number (name a framework for framework mode).
 
 ## Rules
 

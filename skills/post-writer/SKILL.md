@@ -1,7 +1,7 @@
 ---
 name: post-writer
 description: >
-  Write LinkedIn posts that match the user's voice system (about-me.md and voice.md). Use this skill whenever the user says "write a post", "draft a post", "LinkedIn post", "post about [topic]", "content idea", or wants help writing any LinkedIn content. Also trigger when the user pastes a context dump (notes, transcripts, bullet points) and wants it turned into a post. Always references the voice files in the project before writing. Always outputs the final post in a code block.
+  Write LinkedIn posts that match the user's voice system (about-me.md and voice.md), optionally in a named framework (PAS, AIDA, BAB, STAR, SLAY). Use this skill whenever the user says "write a post", "draft a post", "LinkedIn post", "post about [topic]", "content idea", or wants help writing any LinkedIn content. Also trigger when the user pastes a context dump (notes, transcripts, bullet points) and wants it turned into a post. Always references the voice files in the project before writing. Always outputs the final post in a code block.
 origin: charlie947/social-media-skills
 workloads: [social-content]
 ---
@@ -115,6 +115,16 @@ Output the post inside a plain code block:
 After the code block, add 2 to 3 sentences on why you chose this hook and structure, referencing specific patterns from voice.md.
 
 Before presenting the draft, review it in the running assistant against the supplied facts, voice and requested format. For a roster or step caption, map every required item to its matching caption passage and check ordering, duplicates and omissions. List every place the draft breaks a rule in voice.md (including its "never" / absence patterns), fix them, and check again; present the draft only when the list is empty. Do not replace requested structure with a generic post framework. Keep source notes separate from paste-ready copy. Claude is not a required reviewer in Codex.
+
+### Framework mode
+
+When the user names a framework ("write it as PAS") or asks for a strictly structured post, keep the voice rules above and add these limits:
+
+- Maximum 20 nonblank lines, blank line after every line; most lines one sentence of 55 characters or fewer, up to 4 mini-paragraphs (2–3 sentences, 110 characters or fewer)
+- Line 1 hook and line 2 twist, 50 characters or fewer each; lines 3–18 carry the framework in 3–5 lines per stage, keeping the real number and order of required items; final 1–2 lines wrap and CTA
+- PAS: Problem → Agitation → Solution · AIDA: Attention → Interest → Desire → Action · BAB: Before → After → Bridge · STAR: Situation → Task → Action → Result · SLAY: Story → Lesson → Actionable advice → You
+- No questions unless the hook is one; no emojis except checkmarks for numbered lists and the recycle symbol in the CTA; at most two trios
+- Count nonblank lines and characters per line in the final copy; rewrite and recount until every limit passes
 
 ## Step 4. Iterate
 

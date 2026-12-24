@@ -95,7 +95,7 @@ Below the table or chart, add one sentence naming the single strongest idea acro
 
 Ask:
 
-> Any cell here you want me to write as a full post? Reference the cell by pillar + format (for example "Hooks × Contrarian") and I will hand it to the post-writer or post-formatter skill.
+> Any cell here you want me to write as a full post? Reference the cell by pillar + format (for example "Hooks × Contrarian") and I will hand it to the post-writer skill (framework mode if you name one).
 
 When file tools are available, also offer to append the drafted post into the same `content-matrix-YYYY-MM-DD.md` file under the cell reference.
 

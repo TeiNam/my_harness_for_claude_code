@@ -1,7 +1,7 @@
 ---
 name: graphic-designer
 description: >
-  Create LinkedIn post graphics. Decides between an HTML/CSS structured graphic or an AI-generated infographic based on the post content. Use this skill whenever the user says "design a graphic", "create a visual", "make an image", "graphic for my post", "LinkedIn image", or wants any visual content to pair with a LinkedIn post. Also trigger when the user finishes writing a post and wants a matching graphic.
+  Create LinkedIn post graphics. Decides between an HTML/CSS structured graphic, an AI-generated infographic (whiteboard or branded), or a quote graphic that recreates a reference image. Use this skill whenever the user says "design a graphic", "create a visual", "make an image", "graphic for my post", "LinkedIn image", "whiteboard infographic", "quote post", or wants any visual content to pair with a LinkedIn post. Also trigger when the user finishes writing a post and wants a matching graphic.
 origin: charlie947/social-media-skills
 workloads: [social-visual]
 ---
@@ -26,9 +26,9 @@ When this skill triggers, go straight to Step 1. Do not summarise. Do not explai
 
 ## Step 1. Read the post
 
-Use the supplied post or exact file named by the user. If only project drafts exist, confirm which one is intended before using it. Otherwise say:
+Use the supplied post or exact file named by the user. Any source works — a post, newsletter section, blog, research note, or raw bullets. If only project drafts exist, confirm which one is intended before using it. Otherwise say:
 
-> Paste the post you want a graphic for.
+> Paste the post (or other content) you want a graphic for.
 
 Wait for the post, then call AskUserQuestion:
 
@@ -42,6 +42,7 @@ Wait for the post, then call AskUserQuestion:
       {"label": "HTML/CSS graphic", "description": "Clean structured layout. Framework, comparison, steps, data. Fully editable, screenshot to export."},
       {"label": "Whiteboard infographic", "description": "Hand-drawn marker style on a whiteboard or notebook page. Recaps the post visually. Generated in Gemini."},
       {"label": "Branded infographic", "description": "Professional infographic using your brand colours. Recaps the post visually. Generated in Gemini."},
+      {"label": "Quote graphic", "description": "One short original quote that reinforces the caption, recreated in the style of a reference image. Generated in Gemini."},
       {"label": "You decide", "description": "Analyse the post and pick the best format automatically"}
     ]
   }
@@ -81,7 +82,9 @@ First, extract the content for the infographic from the post:
 - Any numbers, stats, or data worth highlighting
 - A footer line (author name and CTA if appropriate)
 
-Then build the prompt based on the chosen style.
+Then show this content as a short brief (title of 6 words or fewer, structure, key points, visual suggestions, footer) and wait for approval before writing the final prompt. If `brand-kit.md` or `colours.md` exists, bake those colours into the visual suggestions.
+
+Then build the prompt based on the chosen style. Generate every Path B image at 4:5 and resize to 1080x1350 — vertical owns the LinkedIn feed.
 
 ### Style 1: Whiteboard infographic
 
@@ -142,6 +145,30 @@ Keep text large and scannable. Aim for 40 words on the image; preserve required 
 Output the complete prompt in a code block. Tell the user:
 
 > Paste this into Gemini or your image generator. The prompt is ready to go.
+
+### Style 3: Quote graphic
+
+1. Offer 9 original quote options in 3 groups of 3 — growth and transformation, resilience and grit, contrarian / bold — each under 15 words, standalone, punching in the first 3 words, tuned to voice.md. If the voice is explicitly not motivational, flag the mismatch and ask before generating.
+2. Before showing them, count words and check for em dashes and invented attribution; rewrite failures.
+3. Ask for a reference image (or suggest a style: notebook hand-drawn, minimalist editorial serif, bold poster, polaroid with overlay).
+4. Output:
+
+```
+Recreate the attached reference image with the following quote:
+
+"[CHOSEN QUOTE]"
+
+Critical constraints:
+- Output in a vertical 4:5 aspect ratio
+- Match the style, typography, and colour palette of the reference image
+- Keep the quote as the focal point: centred and legible
+- For an original quote, use no invented attribution. For a sourced quote, retain its verified attribution as approved in the brief.
+- Maintain the visual tone of the original but with the new text
+
+The quote must be perfectly spelled and punctuated exactly as written above.
+```
+
+Never fabricate attribution, and never exceed 15 words in the final quote. Performance is unverified until tested against the user's own posts.
 
 ## After either path
 

@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: Multi-source deep research using the exa MCP and the built-in WebFetch tool. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thorough research on any topic with evidence and citations.
+description: Multi-source deep research using the exa MCP and the built-in WebFetch tool. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thorough research on any topic with evidence and citations, or a scan of what happened in a niche in the last 7 days ("research my niche", "what's trending", "this week's news").
 origin: harness
 workloads: [research]
 ---
@@ -124,6 +124,16 @@ Check every claim in the draft against the Quality Rules below. If a claim has n
 
 - **Short topics**: Post the full report in chat
 - **Long reports**: Post the executive summary + key takeaways, save full report to a file
+
+## Niche Scan Mode (last 7 days)
+
+For "what's trending in my niche" requests the report becomes a dated story table:
+
+- Exclude anything older than 7 days from today, without exception. Verify every publish date — ask `WebFetch` for the visible publish date verbatim; missing or unclear date means exclude.
+- Indexed search (exa) and logged-in feeds are different evidence. Reddit home / X For You need a real browser — `ego-browser` first, then the Orca embedded browser; if feeds are unavailable, continue with indexed results and label the missing coverage.
+- Read original post bodies and article text only. Never scrape comments or replies.
+- Output one compact table — theme, platforms, key sources, representative links, attention signals, what is being debated, why it matters for the niche, shareable angle — with the coverage note outside it. If fewer than 20 themes pass the filter, say so instead of padding.
+- To turn a row into a LinkedIn post, hand it to `post-writer`.
 
 ## Parallel Research with Subagents
 

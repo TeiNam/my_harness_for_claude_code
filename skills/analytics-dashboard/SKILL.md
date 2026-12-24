@@ -132,7 +132,7 @@ Each one includes:
 
 After the analysis:
 
-> Want me to draft one of these 5 recommendations as a full post? Call the post-writer or post-formatter skill with the recommendation number.
+> Want me to draft one of these 5 recommendations as a full post? Call the post-writer skill with the recommendation number.
 
 ## Rules
 
