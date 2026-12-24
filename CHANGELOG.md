@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-24
 
+- feat: gh(GitHub)·gt(Gitea) 레포 공존 — PR CLI 를 origin 호스트로 고름 (v0.41.0) (#3) (7d94ae5)
 - chore(changelog): 스쿼시 머지 #1 누락분 정정 (#2) (4fa3e41)
 - ci: GitHub Actions 워크플로를 Gitea Actions(.gitea/workflows)로 이전 (#1) (4e59f21)
 
