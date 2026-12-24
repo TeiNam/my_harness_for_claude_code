@@ -29,11 +29,11 @@ const path = require('path');
 const { ensureDir, appendFile, getClaudeDir } = require('../lib/utils');
 const { sanitizeSessionId } = require('../lib/session-bridge');
 
-// Approximate per-1M-token billing rates (USD), 2026-11 lineup
-// (Haiku 5.5 / Sonnet 5.5 / Opus 5.5 / Fable 5.2, plus earlier generations
+// Approximate per-1M-token billing rates (USD), 2026-12 lineup
+// (Haiku 5.5 / Sonnet 5.6 / Opus 5.6 / Fable 5.2, plus earlier generations
 // for older transcripts — see skills/cost-aware-llm-pipeline Pricing Reference).
 // Cache read multipliers differ per model: 0.1x standard (incl. Haiku 5.5),
-// 0.05x on Opus 5.5 and Sonnet 5.5,
+// 0.05x on Opus and Sonnet from 5.5 on,
 // 0.025x on Fable 5.1 / 5.2. Cache write (5m) is 1.25x input everywhere.
 // shortcut: Haiku 5.5 is priced at its base tier; a request whose prompt exceeds
 // 100k tokens bills 5x, which needs per-request prompt size — add it if haiku
@@ -51,7 +51,7 @@ const RATE_TABLE = {
 };
 
 // 순서가 곧 우선순위다 — 버전이 붙은 패턴을 먼저 본다.
-// Bedrock ID(global.anthropic.claude-opus-5-5 등)도 부분 문자열로 매칭된다.
+// Bedrock ID(global.anthropic.claude-opus-5-6 등)도 부분 문자열로 매칭된다.
 const RATE_RULES = [
   [/haiku-5/, 'haiku'],
   [/haiku/, 'haikuLegacy'],

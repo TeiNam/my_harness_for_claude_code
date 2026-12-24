@@ -10,12 +10,13 @@
  *
  * 검사 항목:
  *   hook-profile     `env.HARNESS_HOOK_PROFILE` 이 있고 유효한가 (없으면 minimal 기록)
- *   dead-env         하네스가 더 읽지 않는 `HARNESS_*` env — 훅이 은퇴하면 남는 찌꺼기
+ *   dead-env         하네스가 더 읽지 않는 `HARNESS_*` env — 훅이 은퇴하면 남는 찌꺼기.
+ *                    현재 라인업에서 Claude Code 가 읽지 않는 env 도 여기서 본다
  *   inert-env        옵트인 훅만 읽는 `HARNESS_*` env 인데 프로파일이 minimal (보고만)
  *   secret-backups   `settings.json.bak.*` 사본에 평문 비밀값이 있는지 (값은 절대 출력하지 않음)
  *   skill-listing    설치된 스킬 description 이 `skillListing*` 캡에 걸리는지 (보고만)
  *   model-lineup     별칭 핀과 `availableModels` 가 현재 세대(`scripts/lib/model-lineup.js`)인지
- *                    — 이전 세대 모델을 쓰지 못하게 한다
+ *                    — 이전 세대 모델을 쓰지 못하게 한다. 출력 한도가 낮으면 알린다(보고만)
  *
  * 기본은 **읽기 전용**이고, 조치할 것이 있으면 exit 1 이다(CI 에서 쓸 수 있게).
  * `--apply` 를 주면 안전한 것만 고친다: 프로파일 기록, 죽은 env 제거, 비밀값 든 사본 삭제,
@@ -35,7 +36,7 @@ const crypto = require('crypto');
 
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const { DEFAULT_HOOK_PROFILE, VALID_HOOK_PROFILES } = require('./merge-hooks');
-const { LINEUP, expectedLineup, stripVariant } = require('../lib/model-lineup');
+const { LINEUP, MAX_OUTPUT_TOKENS, UNREAD_ENV, expectedLineup, stripVariant } = require('../lib/model-lineup');
 
 /** 이름 어디에 있어도 비밀로 보는 긴 단어들 — 부분 문자열로 봐도 오탐이 드물다. */
 const SECRET_WORD = /token|key|secret|password|passwd|credential|bearer/i;
@@ -304,6 +305,15 @@ function auditModelLineup(settings, processEnv) {
       fixable: false
     });
   }
+
+  const outputCap = Number((settings.env || {}).CLAUDE_CODE_MAX_OUTPUT_TOKENS);
+  if (outputCap && outputCap < MAX_OUTPUT_TOKENS) {
+    out.push({
+      name: 'CLAUDE_CODE_MAX_OUTPUT_TOKENS',
+      detail: `${outputCap} 은 라인업의 출력 상한 ${MAX_OUTPUT_TOKENS} 보다 낮습니다 — 생각 토큰도 포함되는 한도라 긴 응답이 잘립니다`,
+      fixable: false
+    });
+  }
   return out;
 }
 
@@ -337,6 +347,7 @@ function audit({ claudeHome, settingsPath, root, processEnv = process.env }) {
   const effectiveProfile = VALID_HOOK_PROFILES.includes(profile) ? profile : DEFAULT_HOOK_PROFILE;
 
   for (const name of Object.keys(settings.env || {})) {
+    if (UNREAD_ENV[name]) findings['dead-env'].push({ name, detail: UNREAD_ENV[name], fixable: true });
     if (!name.startsWith('HARNESS_')) continue;
     if (name === 'HARNESS_HOOK_PROFILE') continue;
     if (!readByCode.has(name)) {

@@ -18,10 +18,11 @@ shape of the answer is undecided. Criteria already supplied, or cause and fix
 already established → nothing left to search → `sonnet`.
 
 - `haiku` (Haiku 5.5): deterministic, low-risk mechanical changes, search
-- `sonnet` (Sonnet 5.5): default — implementation, refactors, scanning against a
-  supplied rubric, rewriting what a detector already flagged, applying a fix
-  whose cause is known (~90% of coding)
-- `opus` (Opus 5.5, default effort `medium`): architecture, security, deep/adversarial review, ambiguous
+- `sonnet` (Sonnet 5.6): closed box — implementation from a settled spec, refactors,
+  scanning against a supplied rubric, rewriting what a detector already flagged,
+  applying a fix whose cause is known
+- `opus` (Opus 5.6, default effort `medium`): **the default** — everyday coding in the
+  main session, architecture, security, deep/adversarial review, ambiguous
   requirements, diagnosing an unknown cause, judging whether meaning survived
 - `fable` (Fable 5.2, 2× Opus per token): the tier above Opus, with three roles —
   **solo** on a hard or complex problem Opus could not solve (two failed attempts
@@ -33,24 +34,25 @@ already established → nothing left to search → `sonnet`.
 Tier **per stage, not per pipeline**: detect → fix → judge is
 `sonnet` → `sonnet` → `opus`, not `opus` × 3.
 
-Default to Sonnet 5.5; escalate to Opus 5.5 on failed first attempt, 5+ files,
-architectural, or security-critical work. Past Opus the ladder is: raise
+Default to Opus 5.6. Route a piece down to Sonnet 5.6 once its spec, rubric or cause
+is settled, and to Haiku 5.5 when it is mechanical; bring it back up when the first
+attempt fails or it needs a decision. Past Opus the ladder is: raise
 **effort** (`high` → `xhigh`) → `fable` when Opus still fails → a cross-family
-opinion from Codex. If Opus/Fable refuses (safety classifier), the refusal stands — the
-harness does not fall back to an earlier generation (model-routing.md →
-Current generation only); rephrase, or take a cross-family opinion from Codex. Fast mode keeps Opus reasoning at lower
-latency — Claude API only, so not on Bedrock. For a
-cross-family second opinion, route to Codex (codex plugin — `codex:rescue`).
+opinion from Codex (codex plugin — `codex:rescue`). If Opus or Sonnet refuses (safety
+classifier), the refusal stands — the harness does not fall back to an earlier
+generation (model-routing.md → Refusals and fallback); rephrase, or go to Codex.
+Fast mode is not usable on this lineup.
 
-**Factor the current session model** (visible in the environment — Fable 5.2 and
-Opus 5.5 both serve as the daily main). Recommend moving up to Fable with a
-handoff summary, preferably in a fresh session; to come down, always a fresh
-session (only Fable 5.2 reads its own thinking blocks). When the recommendation
+**Factor the current session model** (visible in the environment — Opus 5.6 is the
+daily main, sometimes Fable 5.2). Moving *to* Opus 5.6 keeps the earlier reasoning,
+so Fable → Opus or Sonnet → Opus is a plain `/model opus`. Any move *off* Opus drops
+it: go up to Fable or down to Sonnet with a handoff summary, preferably in a fresh
+session. When the recommendation
 is Fable, also say which mode fits — solo, orchestrator, or one judging call —
 and point to the `fable-mode` skill. On a Fable session, every delegated piece
 needs an explicit tier: a subagent with no model inherits Fable.
-Alias resolution is provider-dependent (Bedrock: `sonnet` → Sonnet 4.5 unless
-`ANTHROPIC_DEFAULT_SONNET_MODEL` is pinned) — name the model that will actually run. The tier recommendation is
+Alias resolution is provider-dependent (Bedrock: `haiku` → Haiku 4.5 unless
+`ANTHROPIC_DEFAULT_HAIKU_MODEL` is pinned) — name the model that will actually run. The tier recommendation is
 session-agnostic, but the *route to it* is not: on a Fable session the `fable`
 rung is a `fork` (inherits the model, shares prompt cache — forks always
 inherit and ignore overrides); on an Opus/Sonnet session, reach it with a

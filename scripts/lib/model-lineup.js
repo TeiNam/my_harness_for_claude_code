@@ -14,8 +14,8 @@
 
 const LINEUP = Object.freeze({
   fable: 'claude-fable-5-2',
-  opus: 'claude-opus-5-5',
-  sonnet: 'claude-sonnet-5-5',
+  opus: 'claude-opus-5-6',
+  sonnet: 'claude-sonnet-5-6',
   haiku: 'claude-haiku-5-5'
 });
 
@@ -26,13 +26,22 @@ const PIN_ENV = Object.freeze({
   haiku: 'ANTHROPIC_DEFAULT_HAIKU_MODEL'
 });
 
+/** 라인업 4개 모두의 출력 상한. 생각 토큰도 이 안에 들어가므로 더 낮게 묶으면 긴 응답이 잘린다. */
+const MAX_OUTPUT_TOKENS = 128000;
+
+/** 이 라인업에서 Claude Code 가 읽지 않는 env (code.claude.com env-vars, 2026-12-25). 세대를 바꿀 때 같이 본다. */
+const UNREAD_ENV = Object.freeze({
+  MAX_THINKING_TOKENS: '라인업의 모델은 모두 adaptive thinking 이라 고정 예산을 읽지 않습니다 — 깊이는 effort 로 조절합니다',
+  CLAUDE_CODE_ENABLE_AUTO_MODE: 'auto mode 가 기본으로 켜져 있어 읽지 않습니다'
+});
+
 const DEFAULT_BEDROCK_PREFIX = 'global';
 
 const isOn = value => ['1', 'true'].includes(String(value || '').trim().toLowerCase());
 
 /**
  * 프로바이더에 맞는 모델 ID. Bedrock 은 추론 프로파일 접두어가 붙고
- * (`global.anthropic.claude-opus-5-5`), 그 밖에는 ID 그대로다.
+ * (`global.anthropic.claude-opus-5-6`), 그 밖에는 ID 그대로다.
  * @param {string} alias
  * @param {Record<string, string|undefined>} env settings.json 의 env (없는 값은 셸 env)
  */
@@ -53,7 +62,7 @@ function expectedLineup(env = {}) {
   };
 }
 
-/** `claude-opus-5-5[1m]` 같은 컨텍스트 변형 접미사를 뗀다. */
+/** `claude-opus-5-6[1m]` 같은 컨텍스트 변형 접미사를 뗀다. */
 const stripVariant = model => String(model || '').replace(/\[[^\]]*\]$/, '');
 
-module.exports = { LINEUP, PIN_ENV, resolveModelId, expectedLineup, stripVariant };
+module.exports = { LINEUP, PIN_ENV, MAX_OUTPUT_TOKENS, UNREAD_ENV, resolveModelId, expectedLineup, stripVariant };

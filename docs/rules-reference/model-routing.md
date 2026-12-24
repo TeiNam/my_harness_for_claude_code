@@ -4,23 +4,23 @@ Authoritative policy for which Claude model each task and agent runs on. This
 is the single source of truth; `performance.md`, `commands/model-route.md`, and
 the agent frontmatter all defer to it.
 
-## Current Lineup (2026-11, Fable 5.2 / Opus 5.5 / Sonnet 5.5 / Haiku 5.5)
+## Current Lineup (2026-12, Fable 5.2 / Opus 5.6 / Sonnet 5.6 / Haiku 5.5)
 
 | Alias | Resolves to | Character |
 |-------|-------------|-----------|
-| `fable` | **Fable 5.2** | The tier above Opus, for demanding reasoning and long-horizon agentic work (Mythos 5.2 is the same model for verified organizations). $8/$40 per MTok — **2× Opus per token** (Fable 5.1 was $10/$50) — and cache reads are $0.20 (0.025×), the same as Opus, so in a cache-heavy Claude Code session the premium is almost entirely the 2× on output. Thinking always on, default effort `high`, latency class "moderate" like Opus. **Three roles** (see "Fable 5.2 roles" below): solo solver of problems Opus could not solve, orchestrator that plans, delegates and judges, and one-call final judge. **Never a frontmatter assignment** — reach it by session (`/model fable`), per call, or `fork`. Operating rules: the `fable-mode` skill. |
-| `opus` | **Opus 5.5** | Workhorse deep-reasoning tier: architecture, ambiguity, adversarial review, hard debugging, long-horizon autonomous runs, high-stakes judging. $4/$20 (cheaper than Opus 5's $5/$25), cache reads $0.20 (0.05×). **Default effort is `medium`** — per the docs, Opus 5.5 at `medium` matches or beats Opus 5 at `high`, and at a given level it thinks more per turn than Opus 5. Thinking cannot be disabled. Escalate *within* the tier via effort (`high` → `xhigh` → `max`) before reaching for `fable`. |
-| `sonnet` | **Sonnet 5.5** | Best coding model. Default for implementation, refactors, PR review. Handles ~90% of coding. $2/$10, cache reads $0.10 (0.05×) — same as Sonnet 5 except cache reads (half). API default effort `high`; levels are recalibrated vs Sonnet 5. Released 2026-09-28; requires Claude Code ≥ v2.1.284. *Provider-dependent — see below.* |
-| `haiku` | **Haiku 5.5** (pin required on Bedrock) | Mechanical edits, search, doc scaffolding, high-frequency workers. Successor to Haiku 4.5 (retirement "not sooner than 2026-10-15"). Price: $0.10/$0.50 per MTok for prompts up to 100k tokens, $0.50/$2.50 above — keep haiku subagent context under 100k (the new tokenizer counts ~30% more tokens than Haiku 4.5). Adaptive thinking with effort, default `medium`; `low` skips searches/checks and stops early in long agent prompts, so harness haiku agents pin `medium`. Measured 2026-11-03 with the skill evals: strong baseline judgment, but it rarely invokes skills on its own — put the trigger first in descriptions of skills that guard destructive or billing actions. |
+| `fable` | **Fable 5.2** | The tier above Opus, for demanding reasoning and long-horizon agentic work (Mythos 5.2 is the same model for verified organizations). $8/$40 per MTok — **2× Opus per token** — and cache reads are $0.20 (0.025×), the same as Opus, so in a cache-heavy Claude Code session the premium is almost entirely the 2× on output. Thinking always on, latency class "moderate" like Opus. **Three roles** (see "Fable 5.2 roles" below): solo solver of problems Opus could not solve, orchestrator that plans, delegates and judges, and one-call final judge. **Never a frontmatter assignment** — reach it by session (`/model fable`), per call, or `fork`. Operating rules: the `fable-mode` skill. |
+| `opus` | **Opus 5.6** | **The default.** The session model for everyday coding, and the deep-reasoning tier: architecture, ambiguity, adversarial review, hard debugging, long-horizon autonomous runs, high-stakes judging. $4/$20, cache reads $0.20 (0.05×). Default effort `medium`; levels are recalibrated each generation, so don't carry an old setting over unmeasured. Thinking cannot be disabled. Needs Claude Code ≥ v2.1.354 and 30-day data retention (see "Data retention"). Escalate *within* the tier via effort (`high` → `xhigh` → `max`) before reaching for `fable`. |
+| `sonnet` | **Sonnet 5.6** | Closed-box work: implementation from a settled spec, refactors, PR review, rubric scans, known-cause fixes. $2/$10, cache reads $0.10 (0.05×). Default effort `medium`; `low` is the cost lever and holds up well. Thinking cannot be disabled. Needs Claude Code ≥ v2.1.354. |
+| `haiku` | **Haiku 5.5** (pin required on Bedrock) | Mechanical edits, search, doc scaffolding, high-frequency workers. Price: $0.10/$0.50 per MTok for prompts up to 100k tokens, $0.50/$2.50 above — keep haiku subagent context under 100k. Adaptive thinking with effort, default `medium`; `low` skips searches/checks and stops early in long agent prompts, so harness haiku agents pin `medium`. Measured 2026-11-03 with the skill evals: strong baseline judgment, but it rarely invokes skills on its own — put the trigger first in descriptions of skills that guard destructive or billing actions. |
 
 > **Use aliases, never version IDs.** Agent frontmatter must say `model: sonnet`,
-> not `model: claude-sonnet-5-5`. Aliases auto-resolve to the current lineup, so
+> not `model: claude-sonnet-5-6`. Aliases auto-resolve to the current lineup, so
 > the harness follows model upgrades without a mass re-tag. The one place a
 > pinned ID belongs is application code calling the API (see `skills/claude-api`).
 
 ### Current generation only
 
-The harness uses **Opus 5.5, Sonnet 5.5, Haiku 5.5, and Fable 5.2 — nothing
+The harness uses **Opus 5.6, Sonnet 5.6, Haiku 5.5, and Fable 5.2 — nothing
 earlier.** The lineup lives in one file, `scripts/lib/model-lineup.js`, and
 `npm run optimize-settings` enforces it in `~/.claude/settings.json` two ways
 (read-only check, exit 1 on drift; `-- --apply` writes):
@@ -32,93 +32,155 @@ earlier.** The lineup lives in one file, `scripts/lib/model-lineup.js`, and
    2026-11-15: pinning `fable` to 5.1 and `opus` to Opus 5 changed what ran).
 2. **`availableModels`** — the same four **full IDs**. A request for anything
    else, alias or explicit ID, runs on an allowed model instead. Measured
-   2026-11-15: with the full-ID list, `--model global.anthropic.claude-opus-5`
-   ran on Sonnet 5.5, while aliases and the `[1m]` context variant still worked;
-   with an **alias** list (`["opus", …]`) Opus 5, Fable 5.1 and Haiku 4.5 all
-   still ran — an alias entry allows the whole family, so the list must be IDs.
+   2026-12-25: `--model global.anthropic.claude-opus-5-5` ran on Opus 5.6. The
+   list must be IDs: an **alias** entry (`["opus", …]`) allows the whole family,
+   and Opus 5, Fable 5.1 and Haiku 4.5 all still ran (measured 2026-11-15).
 
 Consequences:
 
-- **No fallback to an earlier generation.** A safety refusal stands; rephrase,
-  or go sideways to Codex. (Server-side refusal fallback targets — Opus 4.8 and
-  Opus 5 for Fable 5.2 — are an API feature for application code, and are not
-  available on Bedrock anyway.)
+- **No fallback to an earlier generation**, not even after a safety refusal
+  (see "Refusals and fallback").
 - The default session model (`model` in settings) is the user's choice and is
   never rewritten; a legacy value there is reported.
 - Moving to a new generation: edit `model-lineup.js`, run
-  `npm run optimize-settings -- --apply`, then update this page.
+  `npm run optimize-settings -- --apply`, then update this page. Run the edit
+  first — with an old table, `--apply` moves the settings *back*.
 - `scripts/hooks/cost-tracker.js` keeps earlier generations' prices only so old
   transcripts are costed correctly.
 
 ### Provider caveat — aliases resolve per provider
 
-The table above is the Anthropic API resolution. On **Amazon Bedrock / Google
-Agent Platform** `opus`→Opus 5.5 and `fable`→Fable 5.2 (measured 2026-11-15 on
-Bedrock, Claude Code 2.1.325: `claude -p --model fable` reports
-`global.anthropic.claude-fable-5-2`), but `sonnet`→**Sonnet 4.5**
-and `haiku` is unspecified unless you pin them with `ANTHROPIC_DEFAULT_SONNET_MODEL`
-/ `ANTHROPIC_DEFAULT_HAIKU_MODEL`. The owner runs on Bedrock: measured 2026-09-25,
-default `sonnet` answered as `claude-sonnet-4-5`; measured 2026-10-06 with
-`ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5-5`, `claude -p --model sonnet`
-reports `modelUsage` key `claude-sonnet-5-5`. Without the pin every
-`model: sonnet` agent silently runs an older generation. Verify after any
-upgrade with `claude -p --model sonnet --output-format json "ok"` → `modelUsage`.
-The same applies to `haiku`: until 2026-11-03 the owner's pin pointed at
-`global.anthropic.claude-haiku-4-5-20251001-v1:0`. It is now
-`ANTHROPIC_DEFAULT_HAIKU_MODEL=global.anthropic.claude-haiku-5-5`, and
-`claude -p --model haiku --effort medium` reports `modelUsage` key
-`global.anthropic.claude-haiku-5-5` (verified 2026-11-03).
+The table above is the Anthropic API resolution. The owner runs on **Amazon
+Bedrock**; measured there 2026-12-25 with no pins (Claude Code 2.1.358,
+ap-northeast-2, `claude -p --model <alias> --output-format json` → `modelUsage`):
 
-Trade-off of pinning Sonnet 5.5 on Bedrock: its cybersecurity-flagged refusals
-re-run on the `ANTHROPIC_DEFAULT_SONNET_MODEL` target — a pin naming Sonnet 5.5
-itself leaves the refusal standing unless a Sonnet 5 entry is in the provider's
-model list (and an Opus target must also resolve). Security review agents are
-`opus` anyway, so this mostly hits `sonnet` agents reading exploit-adjacent code.
+| Alias | Unpinned on Bedrock |
+|-------|---------------------|
+| `opus` | `global.anthropic.claude-opus-5-6` |
+| `sonnet` | `global.anthropic.claude-sonnet-5-6` |
+| `haiku` | `global.anthropic.claude-haiku-4-5-20251001-v1:0` — **an older generation** |
 
-Effort settings (Claude Code):
+So the `haiku` pin is what keeps haiku agents current; the other pins hold the
+generation still, so a Claude Code upgrade cannot move the fleet silently. Rerun
+the command above after any upgrade.
 
-- A top-level `effortLevel` in user settings **does not apply to Opus 5.5**. Save
-  its level with `/effort` or `modelSettings["claude-opus-5-5"].effortLevel`.
+Region prefixes: Opus 5.6 and Fable 5.2 exist on Bedrock only as `us.` and
+`global.` profiles (Sonnet 5.6 adds `in.`), and only on `bedrock-runtime`. With an
+EU or AP prefix, Claude Code can stay on Opus 5.5 and Sonnet 4.5 — keep
+`ANTHROPIC_BEDROCK_REGION_PREFIX=global`. Seoul serves a bare, in-Region ID for
+Opus 5.5 only (measured 2026-12-25: bare Opus 5.6, Sonnet 5.6, Haiku 5.5 and
+Fable 5.2 IDs all return `ValidationException`), so the current lineup needs
+`global.` from Korea.
+
+### Data retention
+
+**Opus 5.6 and Fable 5.2 are Covered Models: 30-day retention is required.** On
+Bedrock the account's data retention mode must be `aws_review`; prompts and
+outputs then stay in AWS for up to 30 days for abuse detection. Sonnet 5.6 and
+Haiku 5.5 have no such requirement — use `sonnet` for material that must not be
+retained (client data under a no-retention clause).
+
+### Effort settings (Claude Code)
+
+- Claude Code starts every model in the lineup at `medium`. The API default is
+  `medium` too, except Fable 5.2 (`high`).
+- A top-level `effortLevel` in **user** settings is ignored for every model in
+  this lineup. Save the level with `/effort` or
+  `modelSettings["claude-opus-5-6"].effortLevel`. The key names one model version,
+  so a level saved for the previous generation does not carry over.
+- A subagent without `effort:` follows the session level only when it runs on the
+  **same model** as the main conversation. On another model it runs at the level
+  saved for that model, else `medium`.
 - `max` isn't accepted in either settings key — it's per session only.
 - Don't set `CLAUDE_CODE_EFFORT_LEVEL`: the env var overrides subagent `effort:`
   frontmatter, which flattens the fleet's per-agent tiers.
+- `MAX_THINKING_TOKENS` does nothing here: every model in the lineup uses
+  adaptive thinking, which effort controls.
+
+### Context window
+
+All four models run with a native 1M window; the `[1m]` suffix is accepted and
+changes nothing. What limits a session is the **auto-compact window**: `auto` is
+400K on these models and compacts at about 367K. The setting is per model
+(`modelSettings[<id>].autoCompactWindow`, saved by `/autocompact 1M`) and **beats
+the top-level `autoCompactWindow`** — in the owner's transcripts, sessions
+compacted at 867K under a top-level `900000`, then at 367–380K once per-model
+`"auto"` entries appeared (2026-12-02).
+
+**For accuracy, give one long task the full window and `/clear` between unrelated
+tasks.** Claude Code's own notice says `auto` moved to 400K "to lower the cost of
+long sessions", and Anthropic ran its Opus 5.6 Terminal-Bench scores with compaction
+near 1M (system card §8.5–8.6). Measured 2026-12-25 on Opus 5.6 (`high`, Bedrock, three
+synthetic sessions of 820–855K tokens), asking about earlier decisions, command
+output and file details:
+
+| Session | Correct |
+|---------|---------|
+| Kept whole | 160/160, and all three rules from the first message still followed |
+| Compacted twice at ~370K | 155/160 — the 5 misses were details from files read early |
+
+That is recall, not coding quality, and the official docs still warn that accuracy
+degrades as context grows. Compaction keeps user messages well; put facts that must
+survive it in a file.
 
 ### Switching models mid-session
 
-Thinking blocks are bound to the model that produced them, and every switch
-starts a fresh prompt cache. **Only Fable 5.2 and Mythos 5.2 read Fable 5.2's
-thinking blocks**, so leaving Fable for any other model (Opus 5.5 and Fable 5.1
-included) drops its reasoning for the turns that follow. Moving *onto* Fable 5.2
-keeps the earlier model's reasoning on the Claude API and Google-managed Google
-Cloud; the docs do not promise that on Bedrock, so treat a switch there as a
-cold start for reasoning. Rule: escalate *up* with a handoff summary (what was
-tried, what failed and why), preferably in a fresh session; to come *down*,
-always start a fresh session. A per-call `model: "fable"` Agent invocation is its
-own conversation, so it's unaffected.
+A thinking block can be read only by certain models, and every switch starts a
+fresh prompt cache. Within the lineup, on every platform:
+
+| Reasoning written by | Still read after switching to |
+|----------------------|-------------------------------|
+| Fable 5.2 | Opus 5.6 |
+| Opus 5.6 | nothing else — Opus 5.6 only |
+| Sonnet 5.6 | Opus 5.6 |
+| Haiku 5.5 | Fable 5.2, Opus 5.6, Sonnet 5.6 |
+
+So **moving to Opus 5.6 keeps the reasoning; leaving it drops the reasoning.**
+
+- *Fable → Opus* or *Sonnet → Opus*: switch in the same session.
+- *Opus → Fable*, *Opus → Sonnet*, *Sonnet → Fable*, *Fable → Sonnet*: write a
+  handoff summary first (what was tried, what failed and why), preferably into a
+  fresh session.
+- A per-call `model: "fable"` Agent invocation is its own conversation, so it's
+  unaffected.
 
 ### Refusals and fallback
 
-Opus 5.5 and Fable 5.2 run safety classifiers; a decline returns HTTP 200 with
-`stop_reason: "refusal"` and a `stop_details` category. In this harness a refusal
-stands (no earlier-generation fallback). Application code on the Claude API can
-opt in to server-side fallback (`fallbacks: "default"`, beta) — see `skills/claude-api`.
+Opus 5.6, Sonnet 5.6 and Fable 5.2 run safety classifiers; a decline returns HTTP
+200 with `stop_reason: "refusal"` and a `stop_details` category: `bio`, `cyber`,
+`cryptanalysis`, `frontier_llm`, `reasoning_extraction`, `general_harms`. Both 5.6
+models decline more than earlier ones in biology, and in cryptography and math
+research that could indirectly help break deployed ciphers; Opus 5.6 also declines
+some requests about LLM pretraining research.
 
-- **Opus 5.5 categories:** biology (new vs Opus 5), cybersecurity, and
-  `reasoning_extraction`. `reasoning_extraction` declines are **not** retried by
-  server-side fallback — don't write prompts that ask the model to reproduce its
-  reasoning in the response; read summarized thinking instead.
-- **Fable 5.2:** categories `cyber`, `bio`, `frontier_llm`, `reasoning_extraction`,
-  `general_harms`. The API's permitted fallback targets are Opus 4.8 and Opus 5
-  (beta on the Claude API and Anthropic-managed Google Cloud — not Bedrock);
-  **this harness does not use them** (Current generation only).
+What happens next in this harness (Bedrock, pins naming the current lineup; from
+the Claude Code docs, not measured):
+
+- **Opus and Sonnet sessions: the refusal stands.** Their fallback targets are
+  earlier generations, and on Bedrock Claude Code uses the pinned ID instead —
+  the same model.
+- **Fable sessions: the request re-runs on the pinned Opus 5.6, and the session
+  stays there.** Return with `/model fable`.
+- A refused subagent request with no fallback fails with `Agent terminated early
+  due to an API error`. Rephrase, narrow the material it reads, or go sideways to
+  Codex.
+- `reasoning_extraction` is never retried anywhere: don't write prompts that ask
+  the model to reproduce its reasoning in the response; read summarized thinking.
+- Application code on the Claude API can opt in to server-side fallback — see
+  `skills/claude-api`.
 
 Behavioral deltas that affect agent prompts:
 
-- **Opus 5.5** — default effort `medium` (set it explicitly). In unattended
-  loops it can end a turn with a text-only progress report (`end_turn`) while
-  work is still owed: keep a checklist and allow at most 2–3 automatic
-  continuations. Remove "think carefully before answering" lines — effort is the
-  control. Sharper reading of charts/screenshots; re-test vision workarounds.
+- **Opus 5.6** (official "Prompting Claude Opus 5.6"; Claude Code builds its own
+  prompts, so add wording only where the behavior shows up) — cautious: it can
+  pause over a minor side effect, or treat another agent's warning as a rule and
+  leave the work unfinished. Briefs state what is already approved and what "done"
+  means. It can read more than a research task needs, may start calling tools
+  before it states a plan, and spends long on slow tests and builds — split
+  independent suites and run them in parallel. It writes more concisely,
+  occasionally too tersely for a full record: ask for the complete list when the
+  output *is* the record. Asked for only a number at `low`/`medium`, it sometimes
+  miscalculates — let it show the working or use a tool.
 - **Fable 5.2** (official "Prompting Claude Fable 5.2"; the working rules are in
   the `fable-mode` skill) — start at `high`: most of the gain is there, `xhigh`
   only where a gain was measured. A prompt line asking it to think less does not
@@ -135,18 +197,16 @@ Behavioral deltas that affect agent prompts:
   it a token budget in prompts. The `coding-style.md` Tool Use lines were
   written for Fable 5.1 (whole-file rewrites, one tool call per turn); they are
   harmless on 5.2 and stay until measured otherwise.
-- **Sonnet 5.5** — effort levels are recalibrated (don't carry Sonnet 5
-  settings). Docs: `medium` for well-specified agentic coding, `high` for harder
-  or longer tasks. The five closed-box coding executors pin `effort: medium`
-  (rationale: `agents.md` → Frontmatter Conventions); other `sonnet` agents
-  inherit the session. At `low`/`medium` it
-  may **stop to check in** before a multipart task is done and, at `low`, report
-  done without running a check; at every level it **adds unrequested tests/docs**;
-  at `xhigh`/`max` it starts its own review rounds, sometimes with reviewer
-  subagents. The `subagent:budget` brief counters all three (finish the task,
-  no scope additions, leaf). Text between tool calls arrives as `thinking`
-  blocks. Prefers its training knowledge over a search on "what's
-  allowed/charged" questions — don't tell research agents to minimize tool calls.
+- **Sonnet 5.6** (official "Prompting Claude Sonnet 5.6") — start at `medium`;
+  `low` is the cost lever, `max` is the last resort. The five closed-box coding
+  executors pin `effort: medium` (rationale: `agents.md` → Frontmatter
+  Conventions). It can stop to ask, make changes or send messages nobody asked
+  for, and leave important details out of its report; the `subagent:budget` brief
+  counters all three. Measured 2026-12-25 with that brief: 6/6 reports named every
+  changed file, the unrelated failing test, the skipped test, and what was left
+  alone — so the brief was not changed for 5.6. On web research it can keep searching until the context overflows,
+  mostly at `max`. It follows formatting instructions closely, and it can lose
+  full file paths when a long conversation is compacted — keep paths in a file.
 - **Haiku 5.5** — first Haiku with effort (default `medium`). At `low` in long
   agent prompts it skips searches and checks and stops early; the two `haiku`
   agents pin `medium`. Give it today's date and an explicit "versions and
@@ -154,7 +214,7 @@ Behavioral deltas that affect agent prompts:
   has one). Strong baseline judgment but rarely invokes skills unprompted —
   safety-critical skills lead their description with "Use before …". Treats
   user text inside `tool_result` as untrusted; omit `temperature`/`top_p`/`top_k`.
-- Opus 5.5 / Fable 5.2: both delegate readily in this harness — orchestrator
+- Opus 5.6 / Fable 5.2: both delegate readily in this harness — orchestrator
   prompts state when NOT to spawn, and what a subagent costs.
 
 ## Task → Model
@@ -164,8 +224,9 @@ Behavioral deltas that affect agent prompts:
 | Exploration / file search | `haiku` | Fast, cheap, enough to locate code |
 | Single-file / mechanical edits | `haiku` | Clear instructions, low blast radius |
 | Doc scaffolding / codemaps | `haiku` | Structure is simple |
-| Multi-file implementation | `sonnet` | Best coding/latency balance |
-| Refactors | `sonnet` | Holds moderate context, reliable diffs |
+| Everyday coding in the main session | `opus` | The default: it decides while it builds |
+| Multi-file implementation from a settled spec | `sonnet` | Closed box — half the price per token |
+| Refactors with a stated target shape | `sonnet` | Holds moderate context, reliable diffs |
 | PR / code review | `sonnet` | Catches nuance in context |
 | Implementing a fix whose cause + remedy are already known | `sonnet` | Nothing left to reason about — just apply it |
 | Scanning input against a supplied rubric / taxonomy | `sonnet` | Lookup against given criteria, not open judgment |
@@ -182,11 +243,13 @@ Behavioral deltas that affect agent prompts:
 | Unrecoverable-miss gate where the Opus verdict is not trusted | `fable`, one call | Pay 2× for the single judging call, not the pipeline |
 | Independent cross-family second opinion | **Codex** | Different model family — catches what re-prompting Claude cannot (see below) |
 
-**Default to Sonnet 5.5.** Escalate to Opus 5.5 when: the first Sonnet attempt
-failed, the task spans 5+ files, it's an architectural decision, or it's
-security-critical. Past Opus, raise **effort** first (`high` → `xhigh`), then go
-to **`fable`** when Opus still fails, then take a **cross-family** opinion from
-Codex. Drop to Haiku 5.5 for anything deterministic and low-risk.
+**Default to Opus 5.6** — the main session, and any work whose shape is still
+open. Then route down by the box, not by importance: hand a piece to **Sonnet
+5.6** once its spec, rubric or cause is settled, and to **Haiku 5.5** when it is
+deterministic and low-risk. Bring a Sonnet piece back to Opus when its first
+attempt fails or it turns out to need a decision. Past Opus, raise **effort**
+first (`high` → `xhigh`), then go to **`fable`** when Opus still fails, then take a
+**cross-family** opinion from Codex.
 
 ### Fable 5.2 roles
 
@@ -284,7 +347,7 @@ tier or a narrower tool set — and then declare what it needs in `skills:`
 frontmatter, because a cold agent inherits CLAUDE.md and `rules/` but not skill
 bodies.
 
-- Orchestrate on `sonnet` (or `opus` if the plan itself is the hard part). When
+- Orchestrate on `opus`, the default session. When
   the session runs **Fable 5.2, Fable is the orchestrator**: it plans, writes
   the briefs, verifies what comes back, and makes the final call (Anthropic:
   early testers "had good results with Claude Fable 5.2 as the planner and
@@ -315,17 +378,15 @@ bodies.
   mechanical workers, `high` for open-box judges, `xhigh`/`max` only for the
   hardest verify/judge stages where a quality gain has been measured (docs:
   *"Reserve xhigh and max for work where you've measured a quality gain"*).
-  Level names are model-relative — Opus 5.5 `medium` ≈ Opus 5 `high`.
+  Level names are model-relative and do not transfer between generations.
 
 ## Fast Mode
 
-`/fast` (Opus 5.5; Opus 5 / 4.8 as legacy; Fable 5.2 also has a fast mode at
-$16/$80) keeps the same reasoning with faster output at premium price (Opus 5.5:
-$8/$40). Prefer it over downgrading to Sonnet
-when you need Opus-level judgment but want lower latency — it does **not** swap
-in a smaller model. Fast mode is **Claude API only** (not Bedrock, Claude Platform
-on AWS, Google Cloud, or Foundry) — the owner runs on Bedrock, so `/fast` is not
-available in this environment.
+**Not usable here.** Fast mode for Opus 5.6 exists only on Google Cloud
+($8/$40). On the Claude API it runs Opus 5.5 ($8/$40) or Fable 5.2 ($16/$80), so
+`/fast` on an Opus session would step back a generation, and `availableModels`
+refuses that. Amazon Bedrock has no fast mode at all. For lower latency, lower the
+effort or hand a closed-box piece to `sonnet`.
 
 ## Cross-Model: Codex
 

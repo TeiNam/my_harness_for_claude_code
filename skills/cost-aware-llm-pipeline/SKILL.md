@@ -23,7 +23,7 @@ Patterns for controlling LLM API costs while maintaining quality. Combines model
 Automatically select cheaper models for simple tasks, reserving expensive models for complex ones.
 
 ```python
-MODEL_SONNET = "claude-sonnet-5-5"
+MODEL_SONNET = "claude-sonnet-5-6"
 MODEL_HAIKU = "claude-haiku-5-5"
 
 _SONNET_TEXT_THRESHOLD = 10_000  # chars
@@ -158,19 +158,18 @@ def process(text: str, config: Config, tracker: CostTracker) -> tuple[Result, Co
 |-------|---------------------|----------------------|-------------------|---------------|
 | Haiku 5.5 (prompt ≤ 100k tokens) | $0.10 | $0.50 | $0.01 (0.1×) | 0.05x |
 | Haiku 5.5 (prompt > 100k tokens) | $0.50 | $2.50 | $0.05 (0.1×) | 0.25x |
-| Sonnet 5.5 | $2.00 | $10.00 | $0.10 (0.05×) | 1x |
-| Opus 5.5 | $4.00 | $20.00 | $0.20 (0.05×) | 2x |
+| Sonnet 5.6 | $2.00 | $10.00 | $0.10 (0.05×) | 1x |
+| Opus 5.6 | $4.00 | $20.00 | $0.20 (0.05×) | 2x |
 | Fable 5.2 | $8.00 | $40.00 | $0.20 (0.025×) | 4x |
 
 Earlier generations are not routed to (the harness pins the four models above and
-blocks the rest). For reading old usage only: Fable 5.1 $10/$50, Opus 5 / Opus 4.8
-$5/$25, Haiku 4.5 $1/$5.
+blocks the rest). For reading old usage only: the 5.5 models cost the same as 5.6,
+Fable 5.1 $10/$50, Opus 5 / Opus 4.8 $5/$25, Haiku 4.5 $1/$5.
 
-Relative cost is against Sonnet 5.5. Cache-read multipliers differ per model
-(0.05× Opus 5.5 and Sonnet 5.5, 0.025× Fable 5.x, 0.1× Haiku 5.5): Fable 5.2 and Opus 5.5
+Relative cost is against Sonnet 5.6. Cache-read multipliers differ per model
+(0.05× Opus 5.6 and Sonnet 5.6, 0.025× Fable 5.2, 0.1× Haiku 5.5): Fable 5.2 and Opus 5.6
 both read cache at $0.20, so on cache-heavy agent loops the Fable/Opus gap is
-almost entirely the output rate. Keep Haiku 5.5 prompts under 100k tokens. Sonnet 5.5 keeps Sonnet 5's $2/$10 (the planned rise to
-$3/$15 was cancelled).
+almost entirely the output rate. Keep Haiku 5.5 prompts under 100k tokens.
 
 ## Best Practices
 

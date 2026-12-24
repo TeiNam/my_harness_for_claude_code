@@ -247,8 +247,8 @@ function runTests() {
     run(home, ['--apply']);
     const after = JSON.parse(fs.readFileSync(path.join(home, 'settings.json'), 'utf8'));
     assert.strictEqual(after.env.ANTHROPIC_DEFAULT_FABLE_MODEL, 'claude-fable-5-2');
-    assert.strictEqual(after.env.ANTHROPIC_DEFAULT_OPUS_MODEL, 'claude-opus-5-5');
-    assert.strictEqual(after.env.ANTHROPIC_DEFAULT_SONNET_MODEL, 'claude-sonnet-5-5');
+    assert.strictEqual(after.env.ANTHROPIC_DEFAULT_OPUS_MODEL, 'claude-opus-5-6');
+    assert.strictEqual(after.env.ANTHROPIC_DEFAULT_SONNET_MODEL, 'claude-sonnet-5-6');
     assert.strictEqual(after.env.ANTHROPIC_DEFAULT_HAIKU_MODEL, 'claude-haiku-5-5');
     assert.deepStrictEqual(after.availableModels, LINEUP_OK.availableModels);
     assert.strictEqual(run(home).code, 0, 'clean after apply');
@@ -257,18 +257,26 @@ function runTests() {
 
   if (test('model lineup: a previous-generation pin or allow-list entry is replaced', () => {
     const home = tmpHome(withLineup({
-      env: { HARNESS_HOOK_PROFILE: 'minimal', ANTHROPIC_DEFAULT_HAIKU_MODEL: 'claude-haiku-4-5', ANTHROPIC_DEFAULT_FABLE_MODEL: 'claude-fable-5-1' }
+      env: {
+        HARNESS_HOOK_PROFILE: 'minimal',
+        ANTHROPIC_DEFAULT_HAIKU_MODEL: 'claude-haiku-4-5',
+        ANTHROPIC_DEFAULT_FABLE_MODEL: 'claude-fable-5-1',
+        ANTHROPIC_DEFAULT_OPUS_MODEL: 'claude-opus-5-5',
+        ANTHROPIC_DEFAULT_SONNET_MODEL: 'claude-sonnet-5-5'
+      }
     }));
     const settingsPath = path.join(home, 'settings.json');
     const stale = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
     fs.writeFileSync(settingsPath, JSON.stringify({ ...stale, availableModels: [...stale.availableModels, 'claude-opus-5'] }));
 
     const names = auditHome(home).findings['model-lineup'].map(f => f.name).sort();
-    assert.deepStrictEqual(names, ['ANTHROPIC_DEFAULT_FABLE_MODEL', 'ANTHROPIC_DEFAULT_HAIKU_MODEL', 'availableModels']);
+    assert.deepStrictEqual(names, [...Object.keys(LINEUP_OK.pins), 'availableModels'].sort());
     run(home, ['--apply']);
     const after = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
     assert.strictEqual(after.env.ANTHROPIC_DEFAULT_HAIKU_MODEL, 'claude-haiku-5-5');
     assert.strictEqual(after.env.ANTHROPIC_DEFAULT_FABLE_MODEL, 'claude-fable-5-2');
+    assert.strictEqual(after.env.ANTHROPIC_DEFAULT_OPUS_MODEL, 'claude-opus-5-6');
+    assert.strictEqual(after.env.ANTHROPIC_DEFAULT_SONNET_MODEL, 'claude-sonnet-5-6');
     assert.ok(!after.availableModels.includes('claude-opus-5'), 'previous generation removed from the allow-list');
     fs.rmSync(home, { recursive: true, force: true });
   })) passed++; else failed++;
@@ -276,9 +284,9 @@ function runTests() {
   if (test('model lineup: Bedrock settings get prefixed IDs; a legacy default model is reported, not rewritten', () => {
     const bedrockEnv = { CLAUDE_CODE_USE_BEDROCK: '1', ANTHROPIC_BEDROCK_REGION_PREFIX: 'global' };
     assert.strictEqual(resolveModelId('fable', bedrockEnv), 'global.anthropic.claude-fable-5-2');
-    assert.strictEqual(resolveModelId('opus', { CLAUDE_CODE_USE_BEDROCK: '1' }), 'global.anthropic.claude-opus-5-5');
+    assert.strictEqual(resolveModelId('opus', { CLAUDE_CODE_USE_BEDROCK: '1' }), 'global.anthropic.claude-opus-5-6');
     assert.strictEqual(resolveModelId('sonnet', {}), LINEUP.sonnet);
-    assert.strictEqual(stripVariant('global.anthropic.claude-opus-5-5[1m]'), 'global.anthropic.claude-opus-5-5');
+    assert.strictEqual(stripVariant('global.anthropic.claude-opus-5-6[1m]'), 'global.anthropic.claude-opus-5-6');
 
     const home = rawHome({ env: { HARNESS_HOOK_PROFILE: 'minimal', ...bedrockEnv }, model: 'global.anthropic.claude-opus-5[1m]' });
     run(home, ['--apply']);
@@ -290,10 +298,29 @@ function runTests() {
     const left = auditHome(home).findings['model-lineup'];
     assert.deepStrictEqual(left.map(f => [f.name, f.fixable]), [['model', false]]);
     // 현재 세대 기본 모델(별칭·전체 ID·[1m] 변형)은 보고하지 않는다.
-    for (const model of ['opus', 'global.anthropic.claude-opus-5-5', 'global.anthropic.claude-fable-5-2[1m]']) {
+    for (const model of ['opus', 'global.anthropic.claude-opus-5-6', 'global.anthropic.claude-fable-5-2[1m]']) {
       fs.writeFileSync(path.join(home, 'settings.json'), JSON.stringify({ ...after, model }));
       assert.deepStrictEqual(auditHome(home).findings['model-lineup'], [], model);
     }
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
+  if (test('env the current lineup never reads is removed; a low output cap is reported, not rewritten', () => {
+    const home = tmpHome({
+      env: { HARNESS_HOOK_PROFILE: 'minimal', MAX_THINKING_TOKENS: '40000', CLAUDE_CODE_ENABLE_AUTO_MODE: '1', CLAUDE_CODE_MAX_OUTPUT_TOKENS: '40000' }
+    });
+    const { findings } = auditHome(home);
+    assert.deepStrictEqual(findings['dead-env'].map(f => f.name).sort(), ['CLAUDE_CODE_ENABLE_AUTO_MODE', 'MAX_THINKING_TOKENS']);
+    assert.deepStrictEqual(findings['model-lineup'].map(f => [f.name, f.fixable]), [['CLAUDE_CODE_MAX_OUTPUT_TOKENS', false]]);
+
+    run(home, ['--apply']);
+    const settingsPath = path.join(home, 'settings.json');
+    const after = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+    assert.ok(!('MAX_THINKING_TOKENS' in after.env) && !('CLAUDE_CODE_ENABLE_AUTO_MODE' in after.env));
+    assert.strictEqual(after.env.CLAUDE_CODE_MAX_OUTPUT_TOKENS, '40000', 'the cap is the user\'s choice');
+
+    fs.writeFileSync(settingsPath, JSON.stringify({ ...after, env: { ...after.env, CLAUDE_CODE_MAX_OUTPUT_TOKENS: '128000' } }));
+    assert.deepStrictEqual(auditHome(home).findings['model-lineup'], [], 'the model maximum is fine');
     fs.rmSync(home, { recursive: true, force: true });
   })) passed++; else failed++;
 

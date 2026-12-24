@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-25
 
+- chore(changelog): 스쿼시 머지 #8 누락분 정정 (#9) (41d76ac)
 - refactor(skills): 개발 스킬 4개를 형제 자산에 합치고 제거 (v0.44.0) (#8) (1418a8c)
 - refactor(skills): 글쓰기·소셜 스킬 7개를 형제 스킬에 합치고 제거 (v0.43.0) (#7) (0b59b37)
 - chore(changelog): 스쿼시 머지 #5 누락분 정정 (#6) (747d7d1)

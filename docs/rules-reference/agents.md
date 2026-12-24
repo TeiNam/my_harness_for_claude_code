@@ -68,30 +68,30 @@ rubric, `Skill` covers the rest on demand. The cost is the skill listing in the
 subagent's context — throttle with `skillListingMaxDescChars` /
 `skillListingBudgetFraction` in `settings.json` if it grows.
 
-**`effort:` — pin only where the depth is known in advance.** It *overrides*
-session effort, so pinning a judgment agent would fight the user's `/effort`.
-The exception is the closed-box coding executor: its depth doesn't depend on
-how hard the *session* is, and the session's `/effort` is tuned for the Opus
-main thread anyway (level names are model-relative).
+**`effort:` — pin only where the depth is known in advance.** Frontmatter beats the
+session's `/effort`. Without it, a subagent follows the session level only when it
+runs on the **same model** as the main thread; on another model it runs at the
+level saved for that model in `modelSettings`, else `medium`
+([sub-agents](https://code.claude.com/docs/en/sub-agents.md#choose-an-effort-level)).
+So under the default Opus 5.6 session, `/effort max` reaches an unpinned `opus`
+agent and never an unpinned `sonnet` one.
 
 | Class | Setting |
 |---|---|
 | `opus`, open box (design, unknown-cause diagnosis, multi-source synthesis) | `effort: high` |
-| `opus`, unrecoverable miss (security, fidelity audit, taxonomy discovery) | `effort: high` (was `xhigh` on Opus 5 — see below) |
+| `opus`, unrecoverable miss (security, fidelity audit, taxonomy discovery) | `effort: high` (see below) |
 | `haiku`, mechanical high-frequency | `effort: medium` (Haiku 5.5 — see below) |
 | `sonnet`, closed-box coding executor — cause/spec already fixed, job is edit → verify (`build-error-resolver`, `rust-build-resolver`, `refactor-cleaner`, `e2e-runner`, `tdd-guide`) | `effort: medium` |
-| `sonnet`, everything else (reviewers, writers, open-ish diagnosis like `pytorch-build-resolver`/`performance-optimizer`, `devops`) | **unset** — inherits the session |
+| `sonnet`, everything else (reviewers, writers, open-ish diagnosis like `pytorch-build-resolver`/`performance-optimizer`, `devops`) | **unset** — Sonnet's own level (`medium`, or the one `/effort` saved for Sonnet) |
 
-**Why `medium` for the executors (Sonnet 5.5, 2026-10).** Official guidance:
-*"For agentic coding and multistep tool use, start at `medium` for well-specified
-tasks and move to `high` for harder or longer ones."* The neighbours lose:
-`low` *"can skip verifying a change"* — fatal for a build fixer whose output is a
-green build; `high` (the API default) spends thinking on a box with nothing left
-to search; inheriting means an `/effort xhigh` Opus session hands a lint fix to
-Sonnet at `xhigh`, where it *"can start its own rounds of review and
-verification"*. `medium`'s one known weakness — stopping to check in before a
-multipart task is done — is countered by the `subagent:budget` brief ("끝까지
-한다… 실제 검사 후 보고"). If an executor keeps missing on a task, the task
+**Why `medium` for the executors (Sonnet 5.6, 2026-12).** Official guidance:
+*"Start with `medium`, the default. Set it explicitly"*, and at `low` *"the model
+uses fewer tokens but checks its work less"* — fatal for a build fixer whose output
+is a green build. The pin equals the default on purpose: it holds when Sonnet is
+the session model at a higher level, or when another level was saved for Sonnet,
+because a box with nothing left to search does not need more thinking. Two known
+weaknesses — stopping to ask, and leaving details out of the report — are countered
+by the `subagent:budget` brief. If an executor keeps missing on a task, the task
 wasn't closed-box: route it to `opus`, don't raise the pin.
 
 **Why `medium` for `haiku` (Haiku 5.5, 2026-11).** Haiku 5.5 is the first Haiku
@@ -99,17 +99,14 @@ with effort (default `medium`). Official guidance: *"`low` … In long agent pro
 the model is more likely to skip a search, stop early, or skip a check at this
 level."* A Claude Code subagent runs under a long system prompt, and both haiku
 agents depend on exactly those steps (`docs-lookup` searches, `doc-updater`
-edits then validates). Haiku 5.5 is ~10× cheaper than Haiku 4.5 below 100k
-prompt tokens, so `medium` still costs far less than the old setting.
+edits then validates).
 
-**Level names are model-relative.** Opus 5.5 defaults to `medium`, and per the
-docs its `medium` matches or beats Opus 5 at `high` while thinking more per turn
-at any given level. So the 2026-09 remap moved the four former `xhigh` agents
-(`security-reviewer`, `tech-fidelity-auditor`, and `korean-ai-tell-taxonomist` /
-`taxonomy-gap-analyzer` — the latter two moved to the im-not-ai plugin in v0.15.0) to `high`, and kept the open-box `high` agents at `high`
-as the conservative choice — drop them to the default only after measuring.
-Official guidance: *"Reserve xhigh and max for work where you've measured a
-quality gain"* — reach them per call (`/effort`), not in frontmatter.
+**Why `high` for the `opus` agents (Opus 5.6, 2026-12).** Level names are
+model-relative: *"A level doesn't produce the same amount of thinking as on"* the
+previous Opus, and the default is `medium`. These agents exist for calls where a
+miss is expensive, so they stay one level above it — drop one to the default only
+after measuring that it still catches the same things. `xhigh` and `max` are for
+work where a gain was measured: reach them per call (`/effort`), not in frontmatter.
 
 This is the frontmatter form of the tiering rule in `model-routing.md`: reach for
 effort before reaching for a higher tier. `fable` (Fable 5.2, the tier above Opus)

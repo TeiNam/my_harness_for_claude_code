@@ -117,17 +117,18 @@ Optimize the tools you use and subagent architecture designed to delegate the ch
 | ------------------------- | ------------- | ------------------------------------------ |
 | Exploration/search        | Haiku 5.5     | Fast, cheap, good enough for finding files |
 | Simple edits              | Haiku 5.5     | Single-file changes, clear instructions    |
-| Multi-file implementation | Sonnet 5.5      | Best balance for coding                    |
-| Complex architecture      | Opus 5.5      | Deep reasoning needed                      |
-| PR reviews                | Sonnet 5.5      | Understands context, catches nuance        |
-| Security analysis         | Opus 5.5      | Can't afford to miss vulnerabilities       |
+| Everyday coding (main session) | Opus 5.6 | The default — decides while it builds      |
+| Implementation from a settled spec | Sonnet 5.6 | Closed box, half the price per token |
+| Complex architecture      | Opus 5.6      | Deep reasoning needed                      |
+| PR reviews                | Sonnet 5.6    | Understands context, catches nuance        |
+| Security analysis         | Opus 5.6      | Can't afford to miss vulnerabilities       |
 | Writing docs              | Haiku 5.5     | Structure is simple                        |
-| Debugging complex bugs    | Opus 5.5      | Needs to hold entire system in mind        |
-| Overnight autonomous runs | Opus 5.5 `xhigh`| Longest-horizon coherence — raise effort, not tier |
+| Debugging complex bugs    | Opus 5.6      | Needs to hold entire system in mind        |
+| Overnight autonomous runs | Opus 5.6 `xhigh`| Longest-horizon coherence — raise effort, not tier |
 | Hard problem Opus could not solve; orchestrating other models; final judge | Fable 5.2 | The tier above Opus (2× per token) — solo on the hard core, or planning and judging while cheaper tiers execute |
 | Independent 2nd opinion   | Codex         | Different model family, not a Claude tier   |
 
-Default to Sonnet 5.5 for 90% of coding tasks. Upgrade to Opus 5.5 when first attempt failed, task spans 5+ files, architectural decisions, or security-critical code. Past Opus, raise effort first (`high` → `xhigh`), move to Fable 5.2 when Opus still cannot solve it (solo on the hard core, or as the orchestrator), then reach sideways to Codex for a cross-family check. Earlier generations are not used: on a safety refusal, rephrase or go sideways rather than falling back to an older model. On Bedrock, pin `ANTHROPIC_DEFAULT_SONNET_MODEL` or `sonnet` resolves to Sonnet 4.5. Full policy: `docs/rules-reference/model-routing.md`.
+Default to Opus 5.6. Hand a piece to Sonnet 5.6 once its spec, rubric or cause is settled, and to Haiku 5.5 when it is mechanical; bring it back up when the first attempt fails or it needs a decision. Past Opus, raise effort first (`high` → `xhigh`), move to Fable 5.2 when Opus still cannot solve it (solo on the hard core, or as the orchestrator), then reach sideways to Codex for a cross-family check. Earlier generations are not used: on a safety refusal, rephrase or go sideways rather than falling back to an older model. On Bedrock, pin `ANTHROPIC_DEFAULT_HAIKU_MODEL` or `haiku` resolves to Haiku 4.5. Full policy: `docs/rules-reference/model-routing.md`.
 
 **Pricing Reference:**
 

@@ -109,7 +109,7 @@ class AgentApp(App):
         # 여기서 LLM 호출 (async) → 아래 stream_reply 로 #live 를 갱신
 
 if __name__ == "__main__":
-    AgentApp(model="claude-opus-5-5").run()
+    AgentApp(model="claude-opus-5-6").run()
 ```
 
 ## 비동기 LLM 스트리밍
