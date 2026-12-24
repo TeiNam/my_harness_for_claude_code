@@ -129,4 +129,4 @@ r = PdfReader("a.pdf")
 assert len(PdfReader("merged.pdf").pages) == len(r.pages) + len(PdfReader("b.pdf").pages)
 ```
 
-Related: `ppt-authoring` + `frontend-slides` (slides), `docx`, `xlsx`.
+Related: `ppt-authoring` + `frontend-slides` (slides).

@@ -79,6 +79,7 @@ class Point(NamedTuple):
 - **isort** for import sorting
 - **ruff** for linting
 
-## Reference
+## Defaults
 
-See skill: `python-patterns` for comprehensive Python idioms and patterns.
+- Python ≥ 3.12 for new code — `list[str]`, `X | None` syntax, not `typing.List`/`Optional`
+- f-strings only (no `%` / `.format()`); `pathlib.Path` over `os.path` string joins

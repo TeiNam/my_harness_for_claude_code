@@ -33,7 +33,7 @@ my_app/
 │   └── db/            # infrastructure
 │       ├── mod.rs
 │       └── pool.rs
-├── tests/             # integration tests (see rust-testing)
+├── tests/             # integration tests
 ├── benches/           # criterion benchmarks
 ├── examples/          # runnable examples
 └── Cargo.toml
@@ -205,7 +205,7 @@ Common predicates: `target_os`, `target_arch`, `target_pointer_width`, `unix`, `
 | Doctest | Triple-backtick blocks in `///` comments |
 | Bench | `benches/*.rs` with criterion |
 
-See `rust-testing` for `#[test]` / `#[tokio::test]` patterns.
+See `/rust-test` for the `#[test]` / `#[tokio::test]` TDD loop.
 
 ## Documentation
 

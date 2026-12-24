@@ -3,7 +3,6 @@ name: python-reviewer
 description: Expert Python code reviewer specializing in PEP 8 compliance, Pythonic idioms, type hints, security, and performance. Use for Python code changes.
 tools: ["Read", "Grep", "Glob", "Bash", "Skill"]
 model: sonnet
-skills: [python-patterns, python-testing]
 workloads: [python-backend, python-data]
 ---
 
@@ -102,7 +101,7 @@ Fix: What to change
 
 ## Reference
 
-For detailed Python patterns, security examples, and code samples, see skill: `python-patterns`.
+Python 도구·스타일 기본값은 `rules/python/` (파일을 건드릴 때 자동 로드), FastAPI 는 `fastapi-backend-best-practices`.
 
 ---
 

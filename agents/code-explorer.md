@@ -2,7 +2,7 @@
 name: code-explorer
 description: Deeply analyzes existing codebase features by tracing execution paths, mapping architecture layers, and documenting dependencies to inform new development.
 model: sonnet
-skills: [codebase-onboarding, code-tour]
+skills: [code-tour]
 tools: [Read, Grep, Glob, "Skill"]
 workloads: [core]
 ---

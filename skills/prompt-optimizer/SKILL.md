@@ -130,9 +130,9 @@ Map intent + scope + tech stack (from Phase 0) to specific harness components.
 
 | Tech Stack | Skills to Add | Agent / Command |
 |------------|--------------|-------|
-| Python / FastAPI | python-patterns, python-testing, fastapi-backend-best-practices | python-reviewer, fastapi-reviewer (/python-review, /fastapi-review) |
-| Python data | python-data-analysis, duckdb-patterns, analysis-methodology | python-reviewer |
-| Rust | rust-patterns, rust-testing | rust-reviewer, rust-build-resolver (/rust-review, /rust-build, /rust-test) |
+| Python / FastAPI | fastapi-backend-best-practices | python-reviewer, fastapi-reviewer (/python-review, /fastapi-review) |
+| Python data | python-data-analysis, duckdb-patterns | python-reviewer |
+| Rust | rust-patterns | rust-reviewer, rust-build-resolver (/rust-review, /rust-build, /rust-test) |
 | TypeScript / React / Vite | frontend-patterns, vite-patterns | typescript-reviewer |
 | Obsidian plugin | obsidian-plugin-develop, frontend-patterns | typescript-reviewer |
 | Node.js backend | prisma-patterns, redis-patterns | typescript-reviewer |

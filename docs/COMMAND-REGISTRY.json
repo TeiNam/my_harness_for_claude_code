@@ -189,10 +189,7 @@
       "allAgents": [
         "python-reviewer"
       ],
-      "skills": [
-        "python-patterns",
-        "python-testing"
-      ],
+      "skills": [],
       "path": "commands/python-review.md"
     },
     {
@@ -257,8 +254,7 @@
         "rust-reviewer"
       ],
       "skills": [
-        "rust-patterns",
-        "rust-testing"
+        "rust-patterns"
       ],
       "path": "commands/rust-review.md"
     },
@@ -269,8 +265,7 @@
       "primaryAgents": [],
       "allAgents": [],
       "skills": [
-        "rust-patterns",
-        "rust-testing"
+        "rust-patterns"
       ],
       "path": "commands/rust-test.md"
     },
@@ -391,19 +386,7 @@
         "count": 3
       },
       {
-        "skill": "rust-testing",
-        "count": 2
-      },
-      {
         "skill": "lessons-learned",
-        "count": 1
-      },
-      {
-        "skill": "python-patterns",
-        "count": 1
-      },
-      {
-        "skill": "python-testing",
         "count": 1
       },
       {

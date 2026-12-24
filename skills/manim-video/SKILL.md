@@ -20,7 +20,6 @@ Use Manim for technical explainers where motion, structure, and clarity matter m
 
 - `manim` CLI for scene rendering
 - `ffmpeg` for post-processing if needed
-- `video-editing` for final assembly or polish
 - `remotion-video-creation` when the final package needs composited UI, captions, or additional motion layers
 
 Setup (이미 설치돼 있으면 건너뛴다.):
@@ -92,6 +91,5 @@ Return:
 
 ## Related Skills
 
-- `video-editing` for final polish
 - `remotion-video-creation` for motion-heavy post-processing or compositing
 - `content-engine` when the animation is part of a broader launch

@@ -86,7 +86,7 @@ Idiomatic Rust for safe, performant, maintainable code. Edition 2021+ assumed (2
 
 ## Related Skills
 
-- `rust-testing` — `#[test]`, `#[tokio::test]`, integration tests, criterion bench
+- `/rust-test` (command) — TDD loop with `cargo-llvm-cov` coverage
 - `rust-build-resolver` (agent) — fix compile errors
 
 **Remember**: if it compiles, it's *probably* correct — but only if you avoid `unwrap()`, minimize `unsafe`, and let the type system work for you.

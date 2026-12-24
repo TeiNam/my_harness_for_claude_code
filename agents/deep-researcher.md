@@ -3,7 +3,7 @@ name: deep-researcher
 description: Multi-source deep research specialist. Searches the web, synthesizes findings, and delivers cited reports. Use for thorough research on any topic with evidence and citations.
 tools: ["Read", "Write", "WebSearch", "WebFetch", "mcp__exa__web_search_exa", "mcp__exa__web_fetch_exa", "Skill"]
 model: opus
-skills: [deep-research, exa-search]
+skills: [deep-research]
 effort: high
 workloads: [research]
 ---

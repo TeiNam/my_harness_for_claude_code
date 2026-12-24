@@ -38,7 +38,7 @@ Examples:
 | A one-off explanation in chat is enough | answer directly |
 | The user wants prose docs, not a `.tour` artifact | `documentation-lookup` or repo docs editing |
 | The task is implementation or refactoring | do the implementation work |
-| The task is broad codebase onboarding without a tour artifact | `codebase-onboarding` |
+| The task is broad codebase onboarding without a tour artifact | explore and summarize directly (`code-explorer` agent for deep traces) |
 
 ## Workflow
 
@@ -231,7 +231,7 @@ The tour should feel like a path, not an inventory.
 - for monorepos, scope to the relevant packages instead of touring everything
 - close with what the reader can now do, not a recap
 
-## Related Skills
+## Related
 
-- `codebase-onboarding`
+- `code-explorer` (agent) — execution-path tracing before writing a tour
 - official upstream format: `microsoft/codetour`
