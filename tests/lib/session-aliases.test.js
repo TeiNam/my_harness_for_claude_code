@@ -1230,8 +1230,9 @@ function runTests() {
     // session-aliases.js lines 131-137: When saveAliases fails (outer catch),
     // it tries to restore from backup. If the restore ALSO fails, the inner
     // catch at line 135 logs restoreErr. No existing test creates this double-fault.
-    if (process.platform === 'win32') {
-      console.log('    (skipped — chmod not reliable on Windows)');
+    // root 는 chmod 권한 제한을 무시한다(Gitea 러너 컨테이너)
+    if (process.platform === 'win32' || process.getuid?.() === 0) {
+      console.log('    (skipped — chmod not enforced on Windows or as root)');
       return;
     }
     const isoHome = path.join(os.tmpdir(), `harness-r90-restore-fail-${Date.now()}`);

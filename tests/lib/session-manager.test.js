@@ -2047,9 +2047,9 @@ file.ts
   // ── Round 112: appendSessionContent with read-only file — returns false ──
   console.log('\nRound 112: appendSessionContent (read-only file):');
   if (test('appendSessionContent returns false when file is read-only (EACCES)', () => {
-    if (process.platform === 'win32') {
-      // chmod doesn't work reliably on Windows — skip
-      assert.ok(true, 'Skipped on Windows');
+    // chmod 는 Windows 에서 불안정하고, root 는 권한 제한을 무시한다(Gitea 러너 컨테이너)
+    if (process.platform === 'win32' || process.getuid?.() === 0) {
+      console.log('    (skipped — chmod not enforced on Windows or as root)');
       return;
     }
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'r112-readonly-'));

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Reject unsafe GitHub Actions patterns that execute or checkout untrusted PR code
+ * Reject unsafe GitHub/Gitea Actions patterns that execute or checkout untrusted PR code
  * from privileged events such as workflow_run or pull_request_target.
  */
 
 const fs = require('fs');
 const path = require('path');
 
-const DEFAULT_WORKFLOWS_DIR = path.join(__dirname, '../../.github/workflows');
+const DEFAULT_WORKFLOWS_DIR = path.join(__dirname, '../../.gitea/workflows');
 
 const RULES = [
   {
