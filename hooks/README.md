@@ -98,7 +98,7 @@ If you want to run hooks without `install.sh`, set `CLAUDE_PLUGIN_ROOT=<path to 
 
 | Hook | Matcher | What It Does |
 |------|---------|-------------|
-| **PR logger** | `Bash` | Logs PR URL and review command after `gh pr create` |
+| **PR logger** | `Bash` | Logs PR URL and review command after `gh pr create` or `gt pr create` (Gitea) |
 | **Build analysis** | `Bash` | Background analysis after build commands (async, non-blocking) |
 | **Quality gate** | `Edit\|Write\|MultiEdit` | Runs fast quality checks after edits |
 | **Design quality check** | `Edit\|Write\|MultiEdit` | Warns when frontend edits drift toward generic template-looking UI |

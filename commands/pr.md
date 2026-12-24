@@ -1,5 +1,5 @@
 ---
-description: "Create a GitHub PR from current branch with unpushed commits — discovers templates, analyzes changes, pushes"
+description: "Create a GitHub or Gitea PR from current branch with unpushed commits — discovers templates, analyzes changes, pushes"
 argument-hint: "[base-branch] (default: main)"
 workloads: [core]
 ---
@@ -12,6 +12,17 @@ workloads: [core]
 - Extract any recognized flags (`--draft`)
 - Treat remaining non-flag text as the base branch name
 - Default base branch to `main` if none specified
+
+---
+
+## Phase 0 — PICK CLI
+
+`gh` 레포와 `gt` 레포가 공존한다 — 레포마다 `origin` 호스트로 고른다. 이후 모든 `$PR_CLI` 는 이 값이다.
+
+```bash
+# github.com 이면 gh, 그 외(Gitea, 예: git.rastalion.dev)는 gt
+PR_CLI=$(git remote get-url origin | grep -q 'github\.com' && echo gh || echo gt)
+```
 
 ---
 
@@ -30,7 +41,7 @@ git log origin/<base>..HEAD --oneline
 | Not on base branch | Current branch ≠ base | Stop: "Switch to a feature branch first." |
 | Clean working directory | No uncommitted changes | Warn: "You have uncommitted changes. Commit or stash first." |
 | Has commits ahead | `git log origin/<base>..HEAD` not empty | Stop: "No commits ahead of `<base>`. Nothing to PR." |
-| No existing PR | `gh pr list --head <branch> --json number` is empty | Stop: "PR already exists: #<number>. Use `gh pr view <number> --web` to open it." |
+| No existing PR | `$PR_CLI pr list --head <branch> --json number` is empty | Stop: "PR already exists: #<number>. Use `$PR_CLI pr view <number> --web` to open it." |
 
 If all checks pass, proceed.
 
@@ -46,6 +57,8 @@ Search for PR template in order:
 2. `.github/PULL_REQUEST_TEMPLATE.md`
 3. `.github/pull_request_template.md`
 4. `docs/pull_request_template.md`
+
+Gitea(`gt`) 레포는 위 경로 앞에 `.gitea/` 의 같은 이름(`.gitea/PULL_REQUEST_TEMPLATE.md`, `.gitea/pull_request_template.md`)을 먼저 본다.
 
 If found, read it and use its structure for the PR body.
 
@@ -135,7 +148,7 @@ Use this default format:
 ### Create the PR
 
 ```bash
-gh pr create \
+$PR_CLI pr create \
   --title "<PR title>" \
   --base <base-branch> \
   --body "<PR body>"
@@ -147,8 +160,12 @@ gh pr create \
 ## Phase 5 — VERIFY
 
 ```bash
+# gh
 gh pr view --json number,url,title,state,baseRefName,headRefName,additions,deletions,changedFiles
 gh pr checks --json name,status,conclusion 2>/dev/null || true
+# gt — JSON 필드명이 다르다
+gt pr view --json number,url,title,state,base,head,additions,deletions,changed_files
+gt pr checks --json name,state 2>/dev/null || true
 ```
 
 ---
@@ -169,17 +186,18 @@ Artifacts referenced:
   - <any PRDs/plans linked in PR body>
 
 Next steps:
-  - gh pr view <number> --web   → open in browser
-  - /code-review <number>       → review the PR
-  - gh pr merge <number>        → merge when ready
+  - $PR_CLI pr view <number> --web   → open in browser
+  - /code-review <number>            → review the PR
+  - gh pr merge <number> --squash --delete-branch                → merge when ready (gh)
+  - gt pr merge <number> --method squash --delete-branch --yes   → merge when ready (gt)
 ```
 
 ---
 
 ## Edge Cases
 
-- **No `gh` CLI**: Stop with: "GitHub CLI (`gh`) is required. Install: <https://cli.github.com/>"
-- **Not authenticated**: Stop with: "Run `gh auth login` first."
+- **No `gh` / `gt` CLI**: Stop with: "`$PR_CLI` is required." — GitHub CLI: <https://cli.github.com/>, Gitea: `gt`
+- **Not authenticated**: Stop with: "Run `$PR_CLI auth login` first."
 - **Force push needed**: If remote has diverged and rebase was done, use `git push --force-with-lease` (never `--force`).
-- **Multiple PR templates**: If `.github/PULL_REQUEST_TEMPLATE/` has multiple files, list them and ask user to choose.
+- **Multiple PR templates**: If `.github/PULL_REQUEST_TEMPLATE/` (or `.gitea/PULL_REQUEST_TEMPLATE/`) has multiple files, list them and ask user to choose.
 - **Large PR (>20 files)**: Warn about PR size. Suggest splitting if changes are logically separable.

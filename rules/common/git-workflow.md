@@ -14,6 +14,12 @@ gh pr merge --squash --delete-branch # 5. 머지 + 브랜치 정리
 git switch main && git pull          # 6. 로컬 동기화
 ```
 
+**PR CLI 는 레포마다 `git remote get-url origin` 의 호스트로 고른다** — `gh` 레포와 `gt` 레포가
+공존하므로 일괄 치환하지 않는다. `github.com` 이면 `gh`, Gitea 인스턴스(예: `git.rastalion.dev`)면
+`gt`. `gt` 는 하위 명령이 같고(`pr create --fill`·`pr view`·`pr checks`)
+머지만 다르다: `gt pr merge --method squash --delete-branch --yes`. JSON 필드명도 다르다
+(`baseRefName`→`base`, `changedFiles`→`changed_files`).
+
 **기본 브랜치(`main`/`master`)에 직접 커밋·푸시하지 않는다.** 이미 main 에서
 작업을 시작해버렸으면 커밋 전에 `git switch -c <branch>` 로 옮긴다.
 

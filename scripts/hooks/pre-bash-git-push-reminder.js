@@ -93,10 +93,14 @@ function checkCommand(command) {
   if (!targets.includes(defaultBranch)) return { blocked: false };
 
   const strict = getHookProfile() === 'strict';
+  // gh(GitHub) 레포와 gt(Gitea) 레포가 공존한다 — origin 호스트로 안내할 CLI 를 고른다
+  const isGitHub = /github\.com/.test(git(['remote', 'get-url', 'origin']) || 'github.com');
+  const prCli = isGitHub ? 'gh' : 'gt';
+  const mergeCmd = isGitHub ? 'gh pr merge --squash --delete-branch' : 'gt pr merge --method squash --delete-branch --yes';
   const reason = [
     `[Hook] ${strict ? 'BLOCKED' : 'WARNING'}: 기본 브랜치(${defaultBranch}) 직접 푸시 — 커밋→푸시→PR→머지 파이프라인 위반`,
-    '[Hook] git switch -c <type>/<slug> && git push -u origin <branch> && gh pr create',
-    '[Hook] 머지는 gh pr merge --squash --delete-branch',
+    `[Hook] git switch -c <type>/<slug> && git push -u origin <branch> && ${prCli} pr create`,
+    `[Hook] 머지는 ${mergeCmd}`,
     '[Hook] 의도적 직행이면 HARNESS_ALLOW_MAIN_PUSH=1'
   ].join('\n');
 

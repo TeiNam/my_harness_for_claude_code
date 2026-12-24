@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-24
 
+- chore(changelog): 스쿼시 머지 #1 누락분 정정 (#2) (4fa3e41)
 - ci: GitHub Actions 워크플로를 Gitea Actions(.gitea/workflows)로 이전 (#1) (4e59f21)
 
 ## 2026-12-23

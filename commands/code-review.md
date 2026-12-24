@@ -1,5 +1,5 @@
 ---
-description: Code review — local uncommitted changes or GitHub PR (pass PR number/URL for PR mode)
+description: Code review — local uncommitted changes or GitHub·Gitea PR (pass PR number/URL for PR mode)
 argument-hint: [pr-number | pr-url | blank for local review]
 workloads: [core]
 ---
@@ -76,21 +76,28 @@ Never approve code with security vulnerabilities.
 
 ## PR Review Mode
 
-Comprehensive GitHub PR review — fetches diff, reads full files, runs validation, posts review.
+Comprehensive GitHub·Gitea PR review — fetches diff, reads full files, runs validation, posts review.
 
 ### Phase 1 — FETCH
+
+`gh` 레포와 `gt`(Gitea) 레포가 공존한다 — CLI 는 레포마다 `origin` 호스트로 고른다:
+
+```bash
+PR_CLI=$(git remote get-url origin | grep -q 'github\.com' && echo gh || echo gt)
+```
 
 Parse input to determine PR:
 
 | Input | Action |
 |---|---|
 | Number (e.g. `42`) | Use as PR number |
-| URL (`github.com/.../pull/42`) | Extract PR number |
-| Branch name | Find PR via `gh pr list --head <branch>` |
+| URL (`github.com/.../pull/42`, Gitea `.../pulls/42`) | Extract PR number |
+| Branch name | Find PR via `$PR_CLI pr list --head <branch>` |
 
 ```bash
 gh pr view <NUMBER> --json number,title,body,author,baseRefName,headRefName,changedFiles,additions,deletions
-gh pr diff <NUMBER>
+gt pr view <NUMBER> --json number,title,body,author,base,head,changed_files,additions,deletions   # gt 필드명
+$PR_CLI pr diff <NUMBER>
 ```
 
 If PR not found, stop with error. Store PR metadata for later phases.
@@ -108,10 +115,11 @@ Build review context:
 
 Read each changed file **in full** (not just the diff hunks — you need surrounding context).
 
-For PR reviews, fetch the full file contents at the PR head revision:
+For PR reviews, fetch the full file contents at the PR head revision (GitHub·Gitea 모두 `refs/pull/<N>/head` 를 제공한다):
 ```bash
-gh pr diff <NUMBER> --name-only | while IFS= read -r file; do
-  gh api "repos/{owner}/{repo}/contents/$file?ref=<head-branch>" --jq '.content' | base64 -d
+git fetch -q origin "refs/pull/<NUMBER>/head"
+$PR_CLI pr diff <NUMBER> --name-only | while IFS= read -r file; do
+  git show "FETCH_HEAD:$file" 2>/dev/null   # 삭제된 파일은 head 에 없다
 done
 ```
 
@@ -231,20 +239,20 @@ Create review artifact at `.claude/reviews/pr-<NUMBER>-review.md` unless the rep
 
 ### Phase 7 — PUBLISH
 
-Post the review to GitHub:
+Post the review to the PR host (`gh`/`gt` 의 `pr review` 플래그는 같다):
 
 ```bash
 # If APPROVE
-gh pr review <NUMBER> --approve --body "<summary of review>"
+$PR_CLI pr review <NUMBER> --approve --body "<summary of review>"
 
 # If REQUEST CHANGES
-gh pr review <NUMBER> --request-changes --body "<summary with required fixes>"
+$PR_CLI pr review <NUMBER> --request-changes --body "<summary with required fixes>"
 
 # If COMMENT only (draft PR or informational)
-gh pr review <NUMBER> --comment --body "<summary>"
+$PR_CLI pr review <NUMBER> --comment --body "<summary>"
 ```
 
-For inline comments on specific lines, use the GitHub review comments API:
+For inline comments on specific lines — **gh** 레포는 GitHub review comments API:
 ```bash
 gh api "repos/{owner}/{repo}/pulls/<NUMBER>/comments" \
   -f body="<comment>" \
@@ -262,6 +270,13 @@ gh api "repos/{owner}/{repo}/pulls/<NUMBER>/reviews" \
   --input comments.json  # [{"path": "file", "line": N, "body": "comment"}, ...]
 ```
 
+**gt**(Gitea) 레포는 API 대신 플래그로 한 번에 올린다 — 줄 번호 키가 `line` 이 아니라 `new_position` 이다.
+터미널이 없으면 확인 프롬프트 대신 `--yes` 가 필요하다:
+```bash
+gt pr review <NUMBER> --comment --body "<overall summary>" --yes \
+  --comments-file comments.json  # [{"path": "file", "new_position": N, "body": "comment"}, ...]
+```
+
 ### Phase 8 — OUTPUT
 
 Report to user:
@@ -275,7 +290,7 @@ Validation: <pass_count>/<total_count> checks passed
 
 Artifacts:
   Review: .claude/reviews/pr-<NUMBER>-review.md
-  GitHub: <PR URL>
+  PR: <PR URL>
 
 Next steps:
   - <contextual suggestions based on decision>
@@ -285,6 +300,6 @@ Next steps:
 
 ## Edge Cases
 
-- **No `gh` CLI**: Fall back to local-only review (read the diff, skip GitHub publish). Warn user.
+- **No `gh`/`gt` CLI** (`$PR_CLI` 미설치): Fall back to local-only review (read the diff, skip publishing). Warn user.
 - **Diverged branches**: Suggest `git fetch origin && git rebase origin/<base>` before review.
 - **Large PRs (>50 files)**: Warn about review scope. Focus on source changes first, then tests, then config/docs.

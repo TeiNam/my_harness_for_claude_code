@@ -699,6 +699,21 @@ async function runTests() {
     );
   })) passed++; else failed++;
 
+  if (await asyncTest('PostToolUse PR hook extracts Gitea PR URL from gt pr create', async () => {
+    const hookCommand = getHookCommandById(optionalHooks, 'PostToolUse', 'post:bash:dispatcher');
+    const result = await runHookCommand(
+      hookCommand,
+      {
+        tool_input: { command: 'gt pr create --title "Test"' },
+        tool_output: { output: '{"number":7,"url":"https://git.example.dev/owner/repo/pulls/7"}' }
+      },
+      { HARNESS_HOOK_PROFILE: 'standard' }
+    );
+
+    assert.ok(result.stderr.includes('PR created: https://git.example.dev/owner/repo/pulls/7'), 'Should log Gitea PR URL');
+    assert.ok(result.stderr.includes('gt pr review 7 --repo git.example.dev/owner/repo'), 'Should suggest gt review with host');
+  })) passed++; else failed++;
+
   // ==========================================
   // Session End Transcript Parsing Tests
   // ==========================================

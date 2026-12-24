@@ -9,18 +9,20 @@ function run(rawInput) {
     const input = typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
     const cmd = String(input.tool_input?.command || '');
 
-    if (/\bgh\s+pr\s+create\b/.test(cmd)) {
+    // gh(GitHub: /pull/N) 와 gt(Gitea: /pulls/N) 레포가 공존한다
+    const cli = cmd.match(/\b(gh|gt)\s+pr\s+create\b/)?.[1];
+    if (cli) {
       const out = String(input.tool_output?.output || '');
-      const match = out.match(/https:\/\/github\.com\/[^/]+\/[^/]+\/pull\/\d+/);
+      const match = out.match(/https?:\/\/([^/\s"']+)\/([^/\s"']+\/[^/\s"']+)\/pulls?\/(\d+)/);
       if (match) {
-        const prUrl = match[0];
-        const repo = prUrl.replace(/https:\/\/github\.com\/([^/]+\/[^/]+)\/pull\/\d+/, '$1');
-        const prNum = prUrl.replace(/.+\/pull\/(\d+)/, '$1');
+        const [prUrl, host, ownerRepo, prNum] = match;
+        // gt 는 --repo 에 HOST/OWNER/REPO 를 받아 여러 Gitea 인스턴스를 구분한다
+        const repo = cli === 'gt' ? `${host}/${ownerRepo}` : ownerRepo;
         return {
           stdout: typeof rawInput === 'string' ? rawInput : JSON.stringify(rawInput),
           stderr: [
             `[Hook] PR created: ${prUrl}`,
-            `[Hook] To review: gh pr review ${prNum} --repo ${repo}`,
+            `[Hook] To review: ${cli} pr review ${prNum} --repo ${repo}`,
           ].join('\n'),
           exitCode: 0,
         };

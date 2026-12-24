@@ -26,8 +26,10 @@ Codex의 시선으로 메우고, 두 관점이 겹치는 지적은 신뢰도가 
     | xargs -0 -I{} git diff --no-index -- /dev/null {}   # untracked 는 git diff 에 안 나온다
   ```
   둘 다 비면 최근 커밋 `git show HEAD`를 대상으로 삼는다.
-- `$ARGUMENTS`가 PR 번호/URL이면: `gh pr diff <n>` 로 diff 확보. 이때 두 리뷰 축이 diff
-  밖 파일을 열면 **로컬 체크아웃 내용**을 보게 된다 — 작업 트리가 깨끗하면 `gh pr checkout <n>`
+- `$ARGUMENTS`가 PR 번호/URL이면: `$PR_CLI pr diff <n>` 로 diff 확보 — `PR_CLI` 는 레포마다
+  `origin` 호스트로 고른다(`github.com` → `gh`, Gitea → `gt`; 두 CLI 의 `pr diff`·`pr checkout` 은 같다).
+  이때 두 리뷰 축이 diff
+  밖 파일을 열면 **로컬 체크아웃 내용**을 보게 된다 — 작업 트리가 깨끗하면 `$PR_CLI pr checkout <n>`
   후 돌리고, 아니면 그 한계를 리포트에 적는다.
 
 diff가 비어 있으면 "리뷰할 변경 없음"으로 보고하고 중단. diff가 크면(수백 줄+)
@@ -39,7 +41,7 @@ diff는 *무엇이 바뀌었나*만 말해준다. *그래서 어디가 깨지나
 넘기기 전에 **diff 밖 영향권**을 뽑는다. 인덱스를 만들지 않으므로 stale 될 것이 없다.
 
 ```bash
-# 변경 파일 목록 (PR 모드면 `gh pr diff <n> --name-only`)
+# 변경 파일 목록 (PR 모드면 `$PR_CLI pr diff <n> --name-only`)
 changed() { git diff --name-only HEAD; git ls-files --others --exclude-standard; }
 
 # (a) 역참조 — 바뀐 모듈을 require/import 하는 파일

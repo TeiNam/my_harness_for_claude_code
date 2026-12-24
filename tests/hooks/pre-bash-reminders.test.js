@@ -77,6 +77,24 @@ function runTests() {
     ? passed++
     : failed++;
 
+  test('origin 이 없거나 github.com 이면 gh 를 안내', () => {
+    const result = runScript(gitPushScript, 'git push origin main', { ...noBypass, HARNESS_HOOK_PROFILE: 'standard' }, repo);
+    assert.ok(result.stderr.includes('gh pr create'), `Expected gh hint, got: ${result.stderr}`);
+  })
+    ? passed++
+    : failed++;
+
+  test('origin 이 Gitea 호스트면 gt 를 안내', () => {
+    const giteaRepo = makeTempRepo();
+    spawnSync('git', ['remote', 'add', 'origin', 'ssh://git@git.example.dev:2222/owner/repo.git'], { cwd: giteaRepo });
+    const result = runScript(gitPushScript, 'git push origin main', { ...noBypass, HARNESS_HOOK_PROFILE: 'standard' }, giteaRepo);
+    assert.ok(result.stderr.includes('gt pr create'), `Expected gt hint, got: ${result.stderr}`);
+    assert.ok(result.stderr.includes('gt pr merge --method squash'), `Expected gt merge hint, got: ${result.stderr}`);
+    fs.rmSync(giteaRepo, { recursive: true, force: true });
+  })
+    ? passed++
+    : failed++;
+
   test('main 직접 푸시는 strict 에서 차단', () => {
     const result = runScript(gitPushScript, 'git push origin main', { ...noBypass, HARNESS_HOOK_PROFILE: 'strict' }, repo);
     assert.strictEqual(result.code, 2, `Expected exit code 2, got ${result.code}`);

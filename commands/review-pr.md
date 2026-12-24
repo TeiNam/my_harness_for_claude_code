@@ -14,7 +14,7 @@ If no PR is specified, review the current branch's PR. If no focus is specified,
 ## Steps
 
 1. Identify the PR:
-   - use `gh pr view` to get PR details, changed files, and diff
+   - use `$PR_CLI pr view` / `$PR_CLI pr diff` to get PR details, changed files, and diff — `PR_CLI` 는 레포마다 `origin` 호스트로 고른다(`github.com` → `gh`, Gitea → `gt`)
 2. Find project guidance:
    - look for `CLAUDE.md`, lint config, TypeScript config, repo conventions
 3. Run review agents:
