@@ -157,4 +157,4 @@ Remaining errors: 3
 
 Final: `Build Status: SUCCESS/FAILED | Errors Fixed: N | Files Modified: list`
 
-For detailed Rust error patterns and code examples, see `skill: rust-patterns`.
+Project defaults for Rust (error strategy, lints, enum vs trait object): skill `rust-patterns` (preloaded).

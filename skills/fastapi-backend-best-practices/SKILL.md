@@ -1,266 +1,130 @@
 ---
 name: fastapi-backend-best-practices
 description: >
-  Best practices guide for FastAPI asynchronous backend development. Includes project structure, async patterns, domain modeling (CRUD/CQRS/Event-Driven/Saga), API design, testing, security, and deployment. Database implementation is delegated to a separate DB skill, and this skill provides DB-agnostic patterns and interfaces.
-
-  Use this skill in the following situations:
-  - FastAPI project creation, design, code review, and refactoring requests
-  - Questions related to Python async backend API development
-  - Pydantic modeling, domain model design, Repository interface design
-  - Keywords such as "FastAPI", "backend API", "async server", "async pattern"
-  - Microservices, CQRS, Event-Driven Architecture design
-  - API Authentication/Authorization, middleware, error handling, performance optimization
-  - pytest-asyncio based testing, Docker deployment
+  FastAPI backend defaults: feature-folder layout, auth and OpenAPI discipline at
+  the router with contract tests, library choices, and traps on current versions.
+  Use when creating, extending, reviewing, or testing a FastAPI project. Trigger:
+  FastAPI, Pydantic, APIRouter, Depends, Security, OAuth2, JWT, lifespan, uvicorn,
+  structlog, pytest-asyncio, async API server, backend API.
 metadata:
   author: tei
-  version: "2.0.0"
+  version: "3.0.0"
 origin: harness
 workloads: [python-backend]
 ---
 
-# FastAPI Backend Best Practices
+# FastAPI Backend
 
-## Overview
+`rules/python/fastapi.md` loads with the code and covers the basics (thin routers, no blocking calls in async routes, separate schemas). This page has the layout, the auth and docs discipline, library choices, and traps. Behavior was run on FastAPI 0.168 and pytest-asyncio 1.5 (2026-12-25).
 
-A practical guide for Async-first FastAPI backend development.
-All code is async/await based, choosing appropriate modeling patterns according to business complexity.
-
-## Reference Guide
-
-Every reference file is linked here directly — open only the one the current step needs.
-
-### Project structure
-
-| File | Content | When to read |
-|------|---------|--------------|
-| `project-structure/project-layout.md` | Directory layout | Starting a new project |
-| `project-structure/vertical-slice-vs-layered.md` | Feature slices vs layers | Choosing or refactoring structure |
-| `project-structure/pydantic-settings-config.md` | `pydantic-settings` config | Env/config handling |
-| `project-structure/lifespan-startup-shutdown-hook.md` | Lifespan startup/shutdown | Pools, clients, warmup |
-| `project-structure/dependency-injection-pattern.md` | `Depends` wiring | Service/repository injection |
-| `project-structure/structlog-config.md` | structlog setup | Logging |
-| `project-structure/pyproject-toml-fastapi-project.md` | pyproject.toml | Dependencies, ruff, mypy, pytest config |
-
-### Async patterns
-
-| File | Content | When to read |
-|------|---------|--------------|
-| `async-patterns/basic-principles.md` | async/await ground rules | Any async handler |
-| `async-patterns/concurrency-control.md` | gather, semaphores, limits | Fan-out, throttling |
-| `async-patterns/background-tasks.md` | BackgroundTasks vs task queues | Work after the response |
-| `async-patterns/streaming-responses.md` | SSE / WebSocket / streaming | Streaming output |
-| `async-patterns/external-api-calls.md` | httpx client, retries, timeouts | Calling other services |
-| `async-patterns/blocking-code.md` | `to_thread`, sync libraries | Sync I/O or CPU work |
-| `async-patterns/graceful-shutdown.md` | Draining on shutdown | Deploy/restart safety |
-
-### Domain modeling
-
-Start with the simplest pattern and evolve it as complexity grows; patterns compose (e.g. CRUD + an event to notify afterwards).
-
-| File | Pattern — use when | When to read |
-|------|--------------------|--------------|
-| `domain-modeling/crud.md` | Repository + Service — simple CRUD (e.g. config) | Default starting point |
-| `domain-modeling/cqrs.md` | CQRS — reads ≫ writes (dashboards) | Separate read/write models |
-| `domain-modeling/event-driven.md` | Event-Driven — loose inter-service coupling | Publishing/consuming events |
-| `domain-modeling/saga.md` | Saga — distributed transactions | Multi-service consistency |
-| `domain-modeling/ddd.md` | DDD Aggregate — complex business rules | Invariants, aggregates |
-| `domain-modeling/pydantic-patterns.md` | Common Pydantic modeling | Any schema design |
-
-### API design
-
-| File | Content | When to read |
-|------|---------|--------------|
-| `api-design/router-structure.md` | Router organization | Adding endpoints |
-| `api-design/error-handling.md` | Domain → HTTP error mapping | Exception handlers |
-| `api-design/pagination.md` | Offset/cursor pagination | List endpoints |
-| `api-design/middleware.md` | Middleware | Cross-cutting request handling |
-| `api-design/api-versioning.md` | Versioning | Breaking API changes |
-| `api-design/standardized-responses.md` | Response envelopes | Response shape |
-| `api-design/openapi-documentation.md` | Tags, summaries, auth wiring, OpenAPI contract tests | Every new router (see Core Principle 5) |
-
-### Security
-
-Route-level auth discipline (router-level `dependencies=[Security(...)]`, `Security` not `Depends`) lives in `api-design/openapi-documentation.md` §4; the files below cover token issuing/verification and RBAC *implementation*.
-
-| File | Content | When to read |
-|------|---------|--------------|
-| `security/jwt-authentication.md` | JWT issue/verify | Token auth |
-| `security/oauth2-password-hashing.md` | OAuth2 flow, password hashing | Login, credentials |
-| `security/rbac-authorization.md` | Role-based authorization | Permission checks |
-| `security/rate-limiting.md` | Rate limiting | Abuse protection |
-| `security/security-headers-cors.md` | Security headers, CORS | Browser-facing APIs |
-| `security/input-validation-defense.md` | Input validation & defense | Untrusted input |
-
-### Testing
-
-| File | Content | When to read |
-|------|---------|--------------|
-| `testing/test-configuration.md` | pytest / pytest-asyncio config | Setting up tests |
-| `testing/api-integration-testing.md` | httpx AsyncClient integration tests | Endpoint tests |
-| `testing/service-unit-testing.md` | Service unit tests, mocking | Business logic tests |
-| `testing/factory-pattern.md` | Test data factories | Fixtures and test data |
-| `testing/async-testing-patterns.md` | Async test patterns | Async edge cases |
-
-### Deployment
-
-| File | Content | When to read |
-|------|---------|--------------|
-| `deployment/docker-build.md` | Dockerfile build | Containerizing |
-| `deployment/uvicorn-tuning.md` | Workers, timeouts | Performance tuning |
-| `deployment/healthcheck.md` | Health/readiness endpoints | Orchestrator probes |
-| `deployment/monitoring.md` | Metrics, tracing | Operations |
-| `deployment/docker-compose.md` | Local compose stack | Local/dev environment |
-
-> **Mounting DB Skill**: Database implementations (ORM, drivers, migrations, query optimization) rely on mounting a separate DB skill. This skill only provides DB-agnostic Repository Protocols and domain patterns.
-
-## Core Principles
-
-### 1. Async-First
-```python
-# PASS: Async-first
-async def get_users(repo: UserRepository) -> list[User]:
-    return await repo.get_list()
-
-# FAIL: Calling sync code directly in an async handler
-def get_users_sync(repo):  # Blocks the event loop
-    return repo.get_list_sync()
-```
-
-### 2. Pattern Selection based on Business Complexity
+## Layout — one folder per feature
 
 ```
-Simple CRUD          → Repository + Service (domain-modeling/crud.md)
-Read/Write Sep.      → CQRS (domain-modeling/cqrs.md)
-Event Couplings      → Event-Driven (domain-modeling/event-driven.md)
-Distributed Tx       → Saga (domain-modeling/saga.md)
-Complex Domain       → DDD Aggregate (domain-modeling/ddd.md)
+src/
+  main.py        create_app(); lifespan opens and closes pools
+  config.py      pydantic-settings
+  core/          security.py · logging.py · openapi.py
+  shared/        cache, pagination, middleware
+  orders/        router.py · service.py · repository.py · schemas.py · exceptions.py
+tests/
+  orders/ …      test_openapi_contract.py
 ```
 
-### 3. Layered Architecture
-```
-Router (API)     → Request/Response transformation, validation
-Service          → Business logic, orchestration
-Repository       → Data access abstraction (Protocol based)
-Domain Model     → Pydantic schemas
-Infrastructure   → DB implementation, Cache, External API (Provided by DB skill)
-```
+- **Router**: HTTP only. **Service**: rules; raises domain exceptions. **Repository**: the only place that knows the database.
+- Domain exceptions become HTTP responses in one `exception_handler`, not in a `try` in every route.
+- Start with router + service + repository. Add CQRS, events or a saga only when a named requirement needs it.
+- Paths in `kebab-case`; schemas as `{Entity}{Action}` (`OrderCreate`, `OrderResponse`).
+- Database mechanics come from the database skills (`easy-rdbms`, `mongodb-guideline`, `dynamodb-guideline`); the image from `docker-patterns`.
 
-### 4. Dependency Injection
-```python
-from fastapi import Depends
-from typing import Protocol
+## Auth and docs go in with the router
 
-
-class UserRepository(Protocol):
-    async def get_by_id(self, user_id: int) -> User | None: ...
-    async def get_list(self, *, offset: int, limit: int) -> tuple[list[User], int]: ...
-    async def create(self, data: UserCreate) -> User: ...
-
-
-# DB implementation varies by the mounted DB skill
-# e.g., PostgresUserRepository, MongoUserRepository, DynamoUserRepository
-
-async def get_user_service(
-    repo: UserRepository = Depends(get_user_repository),  # Implementation injected
-    cache: Redis = Depends(get_redis),
-) -> UserService:
-    return UserService(repo, cache)
-
-@router.get("/users/{user_id}")
-async def get_user(
-    user_id: int,
-    service: UserService = Depends(get_user_service),
-) -> UserResponse:
-    return await service.get_by_id(user_id)
-```
-
-### 5. 문서와 인증은 라우터를 만들 때 함께 박는다
-
-Swagger 정리와 인증 배선을 "나중에" 로 미루면 반드시 빠진다. 라우터를 선언하는 순간 셋을 같이 쓴다.
+"나중에" 로 미루면 빠진다. 라우터를 선언할 때 함께 적는다.
 
 ```python
 router = APIRouter(
     prefix="/orders",
-    tags=["Orders"],                            # 그룹은 라우터가 정한다(라우트에서 반복 금지)
-    dependencies=[Security(get_current_user)],  # 보호는 라우터 레벨 — 신규 라우트가 상속한다
+    tags=["Orders"],                            # 그룹은 라우터가 정한다 — 라우트에서 반복하지 않는다
+    dependencies=[Security(get_current_user)],  # 나중에 추가된 라우트도 자동으로 보호된다
     responses={401: {"model": ErrorResponse, "description": "인증 필요"}},
 )
 
-@router.post("", status_code=201, summary="주문 생성", response_model=OrderResponse)
-async def create_order(...): ...               # summary·response_model 은 라우트마다 필수
+@router.post("", status_code=201, summary="주문 생성", operation_id="createOrder")
+async def create_order(payload: OrderCreate, service: OrderServiceDep) -> OrderResponse: ...
 ```
 
-- **`Depends` 가 아니라 `Security`** — 스펙의 `security` 는 의존성 트리 안의 보안 스킴
-  (`OAuth2PasswordBearer` 등)에서 나오므로 `Depends` 로도 올라간다. `Security` 를 쓰는 이유는
-  `scopes=[...]` 를 선언해 스펙에 스코프까지 드러내고, 인증 의존성임을 코드에서 한눈에 보이게 하기 위해서다.
-- **개별 라우트에만 인증을 붙이지 않는다** — 나중에 추가된 형제 라우트가 무인증으로 열린다.
-- 기본은 잠그고 공개만 뚫는다(`/auth/login`·`/health`). 반대로 하면 새 라우트가 기본 노출된다.
-- **이걸 잊지 않는 방법은 테스트다**: OpenAPI 스펙을 순회해 `summary`·`tags` 누락과
-  허용 목록에 없는 무인증 라우트를 실패시킨다 → `api-design/openapi-documentation.md` §5.
+- **Lock by default, open by exception** (`/auth/login`, `/health`). Auth on single routes leaves the next route open.
+- **`Depends` and `Security` both run the check and both appear in the spec.** Use `Security` for auth: it can declare `scopes=[…]` and shows intent. A route protected with `Depends` is not a vulnerability.
+- `OAuth2PasswordBearer(tokenUrl=…)` must be the real login path, or Swagger's Authorize button fails.
+- **Write `summary` yourself.** Left out, FastAPI fills in the function name ("Create Order").
+- Tags are plural nouns, defined with a description in `openapi_tags`; that order is the display order.
+- `operation_id` on public APIs — generated client method names come from it. Internal routes: `include_in_schema=False`.
+- **Hiding the docs in production needs `openapi_url=None`.** With only `docs_url=None`, `/openapi.json` still answers 200.
 
-## Coding Conventions
+### Contract test
 
-### Type Hinting (Required)
-Specify parameter types and return types for all functions.
+Discipline that lives only in a document gets skipped. This fails CI when a route has no summary of its own, an undeclared tag, or no auth:
 
-### Logging (No pure prints)
 ```python
-import structlog
-logger = structlog.get_logger(__name__)
+# tests/test_openapi_contract.py
+import re
+
+from src.main import app
+
+PUBLIC = {("/api/v1/auth/login", "post")}  # 무인증 허용 목록 — 늘리려면 여기에 적어야 한다
+
+
+def operations():
+    return [(p, m, op) for p, ms in app.openapi()["paths"].items() for m, op in ms.items()]
+
+
+def squash(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def test_every_route_has_own_summary_and_declared_tag():
+    declared = {t["name"] for t in app.openapi().get("tags", [])}
+    bad = []
+    for path, method, op in operations():
+        # summary 를 비우면 FastAPI 가 함수명으로 채운다 — operationId 와 비교해 그것도 잡는다
+        name = squash(op["summary"])
+        auto = bool(name) and squash(op["operationId"]).startswith(name)
+        if auto or not op.get("tags") or set(op["tags"]) - declared:
+            bad.append(f"{method.upper()} {path}")
+    assert not bad, bad
+
+
+def test_non_public_routes_require_auth():
+    opened = [f"{m.upper()} {p}" for p, m, op in operations() if (p, m) not in PUBLIC and not op.get("security")]
+    assert not opened, opened
 ```
 
-### Exception Handling
-```python
-# PASS: Domain Exception → HTTP Exception Translation
-try:
-    user = await service.get_by_id(user_id)
-except UserNotFoundError:
-    raise HTTPException(status_code=404, detail="User not found")
+Read the spec, not `app.routes`: included routers are no longer flattened there, so their routes would be missed.
 
-# FAIL: Ignoring exceptions
-try:
-    user = await service.get_by_id(user_id)
-except Exception:
-    pass
-```
+## Library choices
 
-### Naming Conventions
-- Module: `snake_case.py`
-- Class: `PascalCase`
-- Function/Variable: `snake_case`
-- Constant: `UPPER_SNAKE_CASE`
-- Router Path: `kebab-case` (`/user-profiles`)
-- Pydantic Model: `{Entity}{Action}` (`UserCreate`, `OrderResponse`)
+| Need | Use | Note |
+|---|---|---|
+| Settings | `pydantic-settings`, one `Settings` behind `lru_cache` | Fails at startup when a value is missing |
+| Logging | `structlog` | JSON in production, console in development; bind `request_id` with contextvars |
+| JWT | `PyJWT` | Pass `algorithms=[…]` explicitly; check `exp`, `iss`, `aud` |
+| Password hash | `pwdlib[argon2]` | |
+| HTTP client | `httpx2` | Pydantic's continuation of `httpx`; Starlette's test client now asks for it. One client from `lifespan`, with timeouts |
+| Redis | `redis.asyncio` | |
+| MongoDB | `pymongo` `AsyncMongoClient` | `motor` is deprecated |
+| Work that must survive a restart | `saq`, `taskiq` or Celery | `arq` is in maintenance-only mode |
+| Streaming events | `fastapi.sse.EventSourceResponse` | Built in |
 
-## Technology Stack
+## Traps
 
-```
-Framework:  FastAPI, uvicorn
-Validation: Pydantic v2
-HTTP:       httpx (async)
-Cache:      Redis (redis.asyncio — aioredis 는 redis-py 로 흡수됨)
-Task:       Celery / ARQ / SAQ
-Testing:    pytest, pytest-asyncio, httpx
-Logging:    structlog
-Linting:    ruff, mypy
-DB:         Mount separate DB skill (PostgreSQL, MongoDB, DynamoDB, etc.)
-```
+- **Add `CORSMiddleware` last.** The last one added is outermost; added first, a 401 from another middleware has no CORS headers and the browser hides the real error.
+- **`lifespan` runs once per worker.** Pool size × workers × replicas must stay under the database's connection limit.
+- **Uvicorn workers ≈ the container's CPU limit.** `cores × 2 + 1` is gunicorn's rule for sync workers, and `cpu_count()` sees the host.
+- **`BackgroundTasks` run in the same process after the response.** A restart loses them and a failure reaches only the log.
+- A sync library belongs in a `def` route (it runs in a thread pool) or `asyncio.to_thread`, not in `async def`.
 
-## Strict Prohibitions
-1. Calling sync I/O directly in an async handler → Use async drivers or `to_thread`
-2. Omitting type hints → Use explicit type declarations
-3. Ignoring exceptions (`try-except-pass`) → Handle exceptions appropriately
-4. `print` debugging → Use `structlog`
-5. Writing business logic directly in the router → Isolate in the Service layer
-6. Exposing DB implementation in Repository → Abstract with Protocol interfaces
-7. Hardcoded configuration values → Use `pydantic-settings`
+## Testing
 
-## Development Workflow
-1. Requirements → Pattern Selection (Domain modeling table above)
-2. Project Structure Setup (`project-structure/project-layout.md`)
-3. Implement in order: Domain Model → Repository → Service → Router
-4. Write Tests (`testing/test-configuration.md`)
-5. Security Audit (Security table above)
-6. Deployment (`deployment/docker-build.md`)
-
-If tests (including the OpenAPI auth/summary contract test) or the security audit fail, return to step 3 for the failing layer and re-run steps 4–5; deploy only when both pass.
+- `asyncio_mode = "auto"` and `asyncio_default_fixture_loop_scope = "function"` in the pytest config; leaving the second unset warns.
+- pytest-asyncio 1.x has no `event_loop` fixture. To share a connection: `@pytest_asyncio.fixture(scope="session", loop_scope="session")`, and mark the tests with the same `loop_scope`.
+- Async client: `httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app), base_url="http://test")`.
+- **Neither `ASGITransport` nor a bare `TestClient(app)` runs `lifespan`.** Use `with TestClient(app) as client:` when startup matters.

@@ -149,4 +149,4 @@ src/
 
 ## References
 
-See skill: `rust-patterns` for comprehensive Rust idioms and patterns.
+See skill: `rust-patterns` for project defaults and the mistakes the compiler accepts.

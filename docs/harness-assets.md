@@ -37,7 +37,7 @@ Filled-in (real content, not placeholder):
 - **다이어그램 생성**: `archify` 는 2026-09-25 하네스 밖으로 뺐다 — 상류(tt-a1i/archify)가 Claude 플러그인이 아니라 skills CLI 로 배포하고(`npx skills add tt-a1i/archify -g`) 갱신이 잦아, 2.5MB·77파일 벤더링이 매번 뒤처졌다. 설치는 `docs/plugin.md` 참고. 하네스에는 `skills/drawio-diagram/`(draw.io/mxGraph XML, MCP 검증 루프)이 남는다 — archify 는 self-contained HTML 산출, drawio 는 .drawio 파일 산출.
 - **Cloud**: `skills/aws-cloud/` (바뀐 서비스 표, 서비스 선택, IAM·네트워크·로그 기본값, 첫날 비용 가드레일, IaC)
 - **FinOps**: `skills/aws-finops/` — FinOps Foundation Framework(Inform/Optimize/Operate) + AWS Cost Management(Cost Explorer·CUR·Budgets·Anomaly, 태깅·Cost Categories, Savings Plans vs RI, Compute Optimizer, 단위경제학, showback/chargeback). `finops` 워크로드. AWS 청구서·커밋먼트 계층 담당(인프라 구성은 `aws-cloud`, LLM 토큰비용은 `cost-aware-llm-pipeline`).
-- **Backend**: `skills/fastapi-backend-best-practices/` (api-design, async-patterns, deployment, domain-modeling, project-structure, security, testing), `skills/rust-patterns/`
+- **Backend**: `skills/fastapi-backend-best-practices/` (기능 폴더 레이아웃, 라우터 단위 인증·OpenAPI 규율과 계약 테스트, 라이브러리 선택, 현재 버전의 함정), `skills/rust-patterns/`(기본값 + 컴파일러가 통과시키는 설계 실수)
 - **Fable 운영 (`core`)**: `skills/fable-mode/` — Fable 5.2 세션의 역할(단독 난제 해결·오케스트레이션 마스터·최종 판정)과 공식 Fable 5.2 지침에 맞춘 운영 규칙, 위임 브리프 양식, Opus→Fable 승격 기준. Fable 세션에서 모델 미지정 서브에이전트가 Fable 을 상속하는 비용 함정을 막는다(실측). `evals/skills/fable-*` 로 측정.
 - **README 배지 (`core`)**: `skills/readme-rule/` — README 생성·업데이트 때 상단을 배지 → 한 문장 설명 → GIF/데모 → 복붙되는 Quick Start 순서로 구성하고, 프로젝트 파일에서 실제 쓰는 기술만 배지로 올린다. 후원 배지는 origin owner 가 `teinam` 일 때만. 옛 `docs/rules-reference/readme-rule.md` 를 스킬로 옮겼다(문서는 읽으라고 적어둬야만 쓰였다).
 - **보안 감사 (`core`)**: `skills/security-audit/` (origin: cloudflare/security-audit-skill, MIT — 2026-12-13 상류 `b76cf16` 을 벤더링) — 코드베이스 전체 감사(unit review → 두 번째 에이전트의 검증 → cross-unit pass), 변경 1건 diff review(CI 게이트 포함), 위협 모델 초안, 6단계 감사. 방금 쓴 코드를 보는 `security-reviewer`(이 스킬을 preload), `.claude` 설정을 스캔하는 `security-scan` 과 층이 다르다 — 기존 코드에서 결함을 찾아 독립 검증하는 감사 워크플로다. **상류 파일은 고치지 않는다**: 상류 스크립트가 마크다운을 줄 단위로 파싱해 프롬프트 패킷을 만들기 때문이다. 그래서 `validate-skills` 의 레이아웃 검사·`--fix-toc`(`VENDORED_SKILLS`)와 ESLint 에서 제외했고, `.gitattributes` 로 LF 를 고정했다. 하네스가 더한 것은 셋뿐이다 — `SKILL.md` frontmatter 의 `origin`·`workloads` 두 줄, MIT `LICENSE`, 상류 테스트(`*.test.cjs`·`*.test.py`) 제외(픽스처에 든 U+202E 가 `check-unicode-safety` 에 걸린다). 갱신할 때는 상류를 덮어쓴 뒤 이 셋을 다시 적용한다: `D=$(mktemp -d) && git clone --depth 1 https://github.com/cloudflare/security-audit-skill.git "$D" && rm -rf skills/security-audit && cp -RL "$D/skills/security-audit" skills/security-audit && cp "$D/LICENSE" skills/security-audit/ && find skills/security-audit -name '*.test.*' -delete` (frontmatter 두 줄은 그 뒤에 손으로 다시 넣는다). 하네스는 스킬을 심볼릭 링크로 설치하므로 `plan-units.cjs` 가 "symlink 로 도달했다"는 경고를 낸다 — 경고가 안내하는 대로 실제 경로를 `SKILL_DIR` 로 쓰고, 감사 도중에는 하네스 레포를 pull 하지 않는다. 전체 감사는 리뷰어 에이전트를 수십 개 띄우고(상류 실측: 중간 규모 레포 1~2.5시간·$17~51) 리뷰어가 세션 모델을 그대로 쓰므로, Fable 세션이 아니라 Opus 세션에서 돌리거나 모델을 지정한다.
@@ -85,10 +85,18 @@ Filled-in (real content, not placeholder):
 | `aws-cloud` | 199 → 66 | App Runner(신규 고객 종료), Performance Insights, X-Ray SDK 를 권하던 문장을 현재 대안으로 교체 |
 | `duckdb-patterns` | 320 → 53 | 단일 파일 `COPY` 는 옵션 없이도 덮어쓴다. 쓰는 프로세스가 있으면 읽기 전용 접속도 막힌다. CSV 표본 뒤의 소수가 조용히 반올림된다. SQL 에 S3 키를 쓰던 예시 제거 |
 | `e2e-testing` | 333 → 51 | `page.click` 이 기다리지 않는다는 설명과 CSS `data-testid` 우선 권장이 공식 문서와 달랐다. Web3 절 제거 |
+| `rust-patterns` | 2,540(12파일) → 68 | `rules/rust/`·`rust-reviewer` 와 겹치는 내용 제거. 릴리스 빌드의 오버플로, `broadcast` 의 `Lagged`, `clippy.toml` 테스트 예외를 실행으로 확인 |
+| `frontend-patterns` | 2,635(11파일) → 53 | React Compiler 가 켜진 프로젝트에 수동 메모이제이션을 권하던 표 제거 |
+| `fastapi-backend-best-practices` | 3,250(44파일) → 130 | 계약 테스트가 `summary` 누락을 못 잡던 문제(FastAPI 가 함수명으로 자동으로 채운다) 수정. `docs_url=None` 만으로는 `/openapi.json` 이 열려 있다. `arq`·`motor` 대신 현재 유지되는 것으로 |
+| `python-data-analysis` | 305 → 72 | seaborn `set_theme()` 이 한글 글꼴을 되돌린다. 글꼴을 OS 별로 주석 처리하던 예제를 자동 선택으로 |
+| `click-path-audit` | 245 → 62 | 다른 프로젝트의 페이지 이름이 박힌 에이전트 분할표 제거 |
 
 `evals/skills/` 케이스가 있는 스킬은 줄이기 전후를 Opus 5.6·Sonnet 5.6 으로 3회씩 쟀다(`npm run eval:skills`).
 `deploy-rollback`·`docker-volume`·`redis-flush` 는 줄인 뒤에도 두 모델 모두 3/3 이다. 스킬이 없을 때 Sonnet 은
 `deploy-rollback` 이 3/3 이었다가 0/3 이 되는 등 흔들렸다 — 확인 절차를 남긴 이유다.
+에이전트에 자동으로 실리는 Rust·프론트엔드·FastAPI 스킬은 결함을 심은 코드를 같은 리뷰 에이전트(Sonnet 5.6)에
+전후 본문으로 3회씩 리뷰시켰다. 심은 결함 검출은 Rust 30/30 → 30/30, React 32/33 → 33/33, FastAPI 26/27 → 27/27 로
+떨어지지 않았다. 예전 `fastapi-reviewer` 는 `Depends` 로 보호한 라우트를 결함으로 보라고 했는데 사실과 달라 지웠다.
 
 ## 제거 이력 — 2026-12-25 (90 → 72종)
 

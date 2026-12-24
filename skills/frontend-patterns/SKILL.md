@@ -1,86 +1,53 @@
 ---
 name: frontend-patterns
 description: >
-  React + TypeScript frontend patterns: component composition, custom hooks,
-  state management, data fetching, performance, forms, error boundaries,
-  animations, accessibility. Trigger keywords: useState, useEffect,
-  useReducer, useMemo, useCallback, useContext, useRef, custom hook,
-  React.memo, Suspense, lazy, ErrorBoundary, Zustand, Redux, Jotai,
-  TanStack Query, SWR, Zod, React Hook Form, framer-motion, virtualizer,
-  ARIA, keyboard navigation, focus management, refactor react,
-  review component, frontend review.
+  React + TypeScript defaults and review checks: which tool holds which state,
+  forms, styling, naming, effects that should not exist, and the accessibility
+  gaps reviews keep missing. Use when designing, writing, or reviewing React
+  components and hooks — useState, useEffect, Context, Zustand, TanStack Query,
+  React Hook Form, Zod, Suspense, error boundary, ARIA, focus, keyboard.
 origin: harness (restructured)
 workloads: [frontend]
 ---
 
 # Frontend Patterns (React + TypeScript)
 
-Patterns for building maintainable, performant, accessible React applications. Targets React 18/19 + TypeScript ≥ 5.
+`rules/web/` and `rules/typescript/` load with the files and cover types, composition and state categories. This page has the owner's choices and what a review looks for.
 
-## When to Activate
+## Defaults
 
-- Designing or reviewing React components
-- Building custom hooks
-- Picking a state management approach (local / Context / Zustand / Redux / Query)
-- Data fetching with TanStack Query / SWR / RSC
-- Performance work (memoization, virtualization, code splitting)
-- Form handling (React Hook Form, Zod)
-- Adding a11y to an existing component (focus, ARIA, keyboard)
+- **State**: local first → lift when shared → Context for rarely changing, cross-tree values → Zustand for app state. No Redux unless the project already has it.
+- **Server data lives in TanStack Query** (or the framework's loader), never copied into `useState` or a store.
+- **Shareable state lives in the URL**: filters, sort, page, tab, search.
+- **Forms**: React Hook Form with a Zod schema. The same schema types the submit handler.
+- **Styling**: whatever the project uses — Tailwind, CSS Modules, vanilla-extract. No runtime CSS-in-JS in new projects.
+- **Types**: `strict: true`; `unknown` and narrow instead of `any`.
 
-## Frontend Defaults
+## Naming
 
-- **React**: 18+ (concurrent features, Suspense for data). Prefer **function components**.
-- **TypeScript**: ≥ 5; `strict: true` in `tsconfig.json`. Avoid `any`; prefer `unknown` then narrow.
-- **State**: local first → lift if shared → Context for cross-tree config → Zustand/Jotai for app state → Query/SWR for server state. Don't reach for Redux unless you actually need its devtools/middleware.
-- **Server state ≠ client state.** Use TanStack Query / SWR / RSC; don't store fetched data in local `useState`.
-- **Forms**: React Hook Form + Zod (schema-validated, uncontrolled-by-default, fewer re-renders).
-- **Styling**: project-driven (Tailwind, CSS Modules, vanilla-extract). Avoid runtime CSS-in-JS in new projects.
-- **Accessibility**: every interactive element keyboard-reachable; every form input has a label.
+- Component file and export: `PascalCase.tsx`. Props type: `<Component>Props`.
+- Hook: `useThing.ts`. Handler: `handleX` where defined, `onX` as a prop.
+- Booleans: `isX` / `hasX` / `shouldX` / `canX`.
 
-## Naming Rules
+## Review checks
 
-- Components: `PascalCase.tsx` — file name matches default export.
-- Hooks: `useCamelCase.ts` — must start with `use`.
-- Types/interfaces: `PascalCase`. Props type: `<ComponentName>Props`.
-- Event handlers: `handleX` (defined) / `onX` (prop).
-- Boolean props: `isX` / `hasX` / `shouldX` / `canX`.
+- **An effect that computes state from props or state** should be a plain expression during render.
+- **An effect that answers an event** (submit, click) belongs in the handler.
+- **A fetch in an effect** needs cancellation and race handling — use the query library instead.
+- **Manual memoization**: if React Compiler is on (`babel-plugin-react-compiler` in the build config), don't add `useMemo`, `useCallback` or `memo` by hand. If it's off, add them for a measured problem only.
+- **`key={index}`** on a list that can reorder, filter or insert keeps the wrong row's state.
+- **A Context value built inline** re-renders every consumer on each parent render.
+- **Optimistic update without rollback**: snapshot, apply, restore on error, and show the error.
+- **An error boundary** does not catch errors in event handlers or async code. Those need their own handling.
+- **Every route or panel that loads data** has loading, empty and error states.
 
-## Topic Index
+## Accessibility gaps that tests don't show
 
-| Topic | File | Use when |
-|---|---|---|
-| Component composition (compound, slots, render props) | [components.md](components.md) | Designing reusable building blocks |
-| Custom hooks (rules, patterns, reusable hooks) | [hooks.md](hooks.md) | Extracting logic, deduping `useEffect` chains |
-| State management strategy | [state-management.md](state-management.md) | Picking between useState / Context / Zustand / Redux |
-| Server state (TanStack Query, SWR, mutations) | [server-state.md](server-state.md) | Fetching, caching, invalidation, optimistic UI |
-| Performance (memo, virtualization, code split) | [performance.md](performance.md) | Slow renders, long lists, large bundles |
-| Forms (RHF + Zod, controlled / uncontrolled) | [forms.md](forms.md) | New form, complex validation, async submit |
-| Error boundaries & async errors | [error-boundaries.md](error-boundaries.md) | Crash isolation, fallback UIs |
-| Animations (framer-motion, FLIP, spring) | [animations.md](animations.md) | List enter/exit, modals, page transitions |
-| Accessibility (ARIA, focus, keyboard) | [accessibility.md](accessibility.md) | Modals, menus, custom controls |
-| Anti-patterns | [anti-patterns.md](anti-patterns.md) | Code review checklist |
+- A `div` or `span` with `onClick`: use `button` or `a`.
+- An icon-only button without `aria-label`; an input whose only label is the placeholder.
+- A dialog must move focus in, keep it inside, close on Escape, and return focus to the trigger. `<dialog>` with `showModal()` does most of this.
+- An error message tied to its field with `aria-describedby`, plus `aria-invalid`.
+- Status that changes without a page load goes in a live region that is already in the DOM.
+- Motion respects `prefers-reduced-motion`.
 
-## Quick Reference
-
-| Need | Pattern |
-|---|---|
-| Toggle / open / close | `useState<boolean>` + `setX(v => !v)` (or `useToggle`) |
-| Side effect on prop change | `useEffect` with explicit dep array |
-| Memoize expensive value | `useMemo(() => …, [deps])` — measure first |
-| Stable callback for child | `useCallback(() => …, [deps])` |
-| Skip unchanged re-render | `React.memo(Component)` + stable props |
-| Long list | `useVirtualizer` from `@tanstack/react-virtual` |
-| Lazy chunk | `const X = lazy(() => import("./X"))` + `<Suspense>` |
-| Form | `useForm` (RHF) + `zodResolver(schema)` |
-| Server data | TanStack `useQuery` / `useMutation` |
-| Cross-tree value | Context + custom hook (`useTheme()`) |
-| Imperative DOM | `useRef` + `ref={ref}` |
-
-## Related Skills
-
-- `vite-patterns` — build, dev server, plugin recipes
-- emil 플러그인(`emil:animate`·`emil:choreograph`·`emil:gestures`·`emil:review-animations`) — interaction motion
-- `frontend-design` / `liquid-glass-design` / `emil:emil-design-eng` — visual direction
-- `a11y-architect` (agent) — accessibility deep review
-
-**Remember**: ship behavior, not abstraction. Compose first, abstract only when the same pattern appears three times. Server state and client state belong in different tools.
+Related: `vite-patterns` (build), `frontend-design` and `emil:emil-design-eng` (visual direction and polish), `emil:animate` (motion), `a11y-architect` agent (WCAG audit).

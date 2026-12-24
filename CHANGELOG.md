@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-25
 
+- refactor(skills): 안전·인프라 스킬 6개를 핵심만 남기고 축소, 틀린 내용 정정 (v0.46.0) (#11) (e710421)
 - feat: 모델 라인업을 Opus 5.6·Sonnet 5.6 으로 올리고 기본 모델을 Opus 5.6 으로 (v0.45.0) (#10) (10189fb)
 - chore(changelog): 스쿼시 머지 #8 누락분 정정 (#9) (41d76ac)
 - refactor(skills): 개발 스킬 4개를 형제 자산에 합치고 제거 (v0.44.0) (#8) (1418a8c)

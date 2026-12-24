@@ -1,92 +1,68 @@
 ---
 name: rust-patterns
 description: >
-  Idiomatic Rust patterns: ownership and borrowing, Result/? error handling
-  with thiserror/anyhow, enums for state, traits and generics, newtype,
-  iterators and Cow, concurrency with Arc<Mutex>/channels/tokio, module
-  layout, unsafe boundaries, tooling. Trigger keywords: ownership, borrow,
-  lifetime, &str, &mut, Box, Arc, Rc, RefCell, Cow, Result, Option, ?,
-  thiserror, anyhow, derive, trait, impl, generic, dyn, lifetime annotation,
-  match, enum, newtype, iterator, collect, async, tokio, mpsc, Mutex,
-  RwLock, unsafe, FFI, Cargo.toml, clippy, rustfmt, cargo bench, miri,
-  refactor rust, review rust.
+  Rust defaults and the design mistakes the compiler accepts: error strategy
+  (thiserror/anyhow), unwrap policy, enum vs dyn Trait vs typestate, lock guards
+  across await, broadcast lag, overflow in release builds. Use when writing,
+  reviewing, or refactoring Rust — Cargo.toml, clippy, tokio, async, trait,
+  generic, lifetime, unsafe, FFI — and when reviewing AI-generated Rust.
 origin: harness (restructured)
 workloads: [rust]
 ---
 
-# Rust Development Patterns
+# Rust Patterns
 
-Idiomatic Rust for safe, performant, maintainable code. Edition 2021+ assumed (2024 preferred where stable).
+`rules/rust/` loads with any `.rs` file and covers style, naming, errors, testing and security. This page has the choices those rules leave open, and what a review must catch because the compiler won't.
 
-## When to Activate
+## Defaults
 
-- Writing new Rust code (libraries, CLIs, services)
-- Reviewing or refactoring existing Rust
-- Designing crate / module structure
-- Choosing between generics, trait objects, and enums
-- Reviewing AI-generated Rust for design choices the compiler accepts
-- Picking concurrency primitives (threads vs channels vs tokio vs rayon)
+- Edition 2024. Pin the toolchain in `rust-toolchain.toml` and set `rust-version`.
+- Libraries define errors with `thiserror`; applications use `anyhow` with `.context(…)`. No `Box<dyn Error>` in a public API.
+- Deny the lints that are off by default, and let tests keep `unwrap`:
 
-## Rust Defaults
+  ```rust
+  #![deny(clippy::unwrap_used, clippy::expect_used, clippy::undocumented_unsafe_blocks)]
+  ```
+  ```toml
+  # clippy.toml
+  allow-unwrap-in-tests = true
+  allow-expect-in-tests = true
+  ```
+- tokio for I/O, rayon for CPU work, `spawn_blocking` for a sync library inside async code.
+- Builder methods are nouns (`max_connections`), newtypes say what they are (`UserId`, never `Wrapper`).
 
-- **Edition**: 2021 minimum, 2024 when toolchain allows.
-- **Toolchain**: pinned in `rust-toolchain.toml` for reproducibility.
-- **Lints**: `cargo clippy --all-targets --all-features -- -D warnings` in CI.
-- **Format**: `cargo fmt` enforced; `rustfmt.toml` for project deviations.
-- **Errors**: libraries use `thiserror`, applications use `anyhow`. Never `Box<dyn Error>` in public APIs.
-- **`unwrap` / `expect`**: only in tests, examples, and `main` for unrecoverable startup errors. `expect("…")` over `unwrap()` so the message survives. Enforce with `#![deny(clippy::unwrap_used, clippy::expect_used)]` — both are off by default.
-- **`unsafe`**: every block carries a `// SAFETY:` comment explaining the invariant being upheld.
-- **Async runtime**: tokio for I/O-heavy services; rayon for data-parallel CPU work.
+## Compiles, passes tests, still wrong
 
-## Naming Rules
-
-- Modules / files: `snake_case`
-- Types / traits / enums: `PascalCase`
-- Functions / variables / fields: `snake_case`
-- Constants / statics: `UPPER_SNAKE_CASE`
-- Lifetimes: short lowercase (`'a`, `'src`); avoid `'_1` `'_2`
-- Generic types: single uppercase (`T`, `K`, `V`) or full `PascalCase` (`Item`, `Output`)
-- Newtypes: descriptive noun (`UserId`, `Bytes`) — never `Wrapper` / `Inner`
-- Builder methods: noun (`max_connections`, `timeout`) — not `set_max_connections`
-
-## Topic Index
-
-| Topic | File | Use when |
+| Smell | What happens | Instead |
 |---|---|---|
-| Ownership, borrowing, `Cow` | [ownership.md](ownership.md) | Borrow-checker fights, `&str` vs `String`, lifetimes |
-| Error handling (`Result`, `?`, thiserror, anyhow) | [error-handling.md](error-handling.md) | Designing error types, library vs app error strategy |
-| Enums & pattern matching | [enums-and-matching.md](enums-and-matching.md) | Modeling state, exhaustive matches, `if let`/`let else`, typestate vs enum |
-| Traits & generics | [traits-and-generics.md](traits-and-generics.md) | `impl Trait`, generic vs `dyn Trait` vs `enum`, blanket impls, extension traits |
-| Structs & newtype | [structs-and-newtype.md](structs-and-newtype.md) | Builders, `#[derive]`, type-safe IDs |
-| Iterators & closures | [iterators.md](iterators.md) | Iterator chains, lazy combinators, `collect::<Result<_>>` |
-| Concurrency (threads / channels / async) | [concurrency.md](concurrency.md) | Shared state, message passing, tokio, rayon, `broadcast` lag handling |
-| Unsafe code | [unsafe.md](unsafe.md) | FFI boundaries, raw pointers, when unsafe is justified |
-| Module system & crate layout | [modules-and-crates.md](modules-and-crates.md) | New crate, workspace, public API surface |
-| Tooling (cargo, clippy, fmt, audit) | [tooling.md](tooling.md) | Setting up checks, CI, benchmarks |
-| Anti-patterns | [anti-patterns.md](anti-patterns.md) | Spotting `unwrap`, `clone()` abuse, blocking in async, over-abstraction that compiles |
+| `Box<dyn Trait>` + factory for a fixed list of implementations | Indirection nobody needs | One `enum` and one `match` |
+| Trait with one implementation, generic with one instantiation | Speculative abstraction | The concrete type until a second case exists. Ask what change the trait protects against |
+| Status as a string, IDs as bare integers | Typos and swapped arguments compile | `enum` for state, newtype for IDs |
+| `Rc<RefCell<T>>` as the default | Borrow panics at runtime, reference cycles | One owner and `&mut`, or messages over a channel |
+| `impl Deref` on a domain type to "inherit" | Unclear which type owns a method | Delegate the few methods you need |
+| `_ =>` on a business enum | A new variant is silently ignored | List every variant |
+| `let _ = fallible();` | The error is lost | Handle it, or say in a comment why dropping is safe |
+| Relying on overflow panics | Debug panics; **release wraps** (`250u8 + 10` is `4`) | `checked_*` / `saturating_*`, or `overflow-checks = true` in the release profile |
+| `while let Ok(x) = rx.recv().await` on `tokio::sync::broadcast` | The first `Lagged` ends the subscription for good | Match `Lagged` (log, continue) and `Closed` (stop) separately |
+| `std::sync::MutexGuard` held across `.await` | Deadlock, or the future isn't `Send` | Await first, then lock; `tokio::sync::Mutex` only if the await must be inside |
+| `std::fs`, `thread::sleep`, `reqwest::blocking` in async code | Stalls every task on that worker | tokio equivalents or `spawn_blocking` |
+| `select!` in a loop over a future that isn't cancel-safe | Data read so far is dropped when the other branch wins | Create the future outside the loop and poll `&mut fut` |
+| A crate for something `std` covers | Build time and audit surface | Check `std`, then `cargo tree --duplicates` |
 
-## Quick Reference: Idioms
+## enum, trait object, or typestate
 
-| Idiom | Description |
+| The situation | Use |
 |---|---|
-| Borrow, don't clone | Pass `&T`; clone only when ownership is required |
-| Make illegal states unrepresentable | Enums with data per variant |
-| `?` over `unwrap` | Always propagate; panic only on logic bugs |
-| Parse, don't validate | Convert at boundary into typed struct, never re-validate |
-| Newtype for type safety | Wrap primitives — distinct types prevent arg swaps |
-| Iterators over manual loops | Declarative + lazy + often faster |
-| `#[must_use]` on Result-returning fns | Force callers to handle |
-| `Cow<'_, T>` for sometimes-owned | Avoid allocations when borrow suffices |
-| Exhaustive `match` | No `_ =>` for business enums — adding a variant should fail compilation |
-| Minimal `pub` | Default to private; use `pub(crate)` for in-crate sharing |
-| `impl Trait` in argument position | Generic without naming the type parameter |
-| `Box<dyn Trait>` for heterogeneous collections | Trait objects when monomorphization isn't viable and the set is open |
-| `enum` for a closed set of implementations | Fixed list of backends/strategies → one `enum` + `match`, not trait + `Box<dyn>` + factory |
-| `impl IntoIterator<Item = T>` for collection args | Accepts `Vec`, arrays, and iterators alike |
+| Only this crate adds implementations | `enum` |
+| Other crates or tests supply their own | trait — generic when hot, `dyn` for mixed collections |
+| Order of calls is known where the code is written (connect → auth → query) | typestate |
+| State comes from a database row or a message | `enum`, never typestate |
 
-## Related Skills
+`#[non_exhaustive]` fits public error enums. Leave it off a state machine that callers must handle fully.
 
-- `/rust-test` (command) — TDD loop with `cargo-llvm-cov` coverage
-- `rust-build-resolver` (agent) — fix compile errors
+## Checks
 
-**Remember**: if it compiles, it's *probably* correct — but only if you avoid `unwrap()`, minimize `unsafe`, and let the type system work for you.
+```bash
+cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test
+cargo +nightly miri test     # when unsafe code changed
+```

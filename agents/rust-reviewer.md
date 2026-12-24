@@ -116,4 +116,4 @@ cargo build --release 2>&1 | head -50
 - **Warning**: MEDIUM issues only
 - **Block**: CRITICAL or HIGH issues found
 
-For detailed Rust code examples and anti-patterns, see `skill: rust-patterns`.
+Defaults and the table of mistakes the compiler accepts: skill `rust-patterns` (preloaded).

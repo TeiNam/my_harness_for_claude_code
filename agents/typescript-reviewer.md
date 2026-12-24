@@ -87,7 +87,7 @@ You DO NOT refactor or rewrite code — you report findings only.
 ### MEDIUM -- Performance
 - **Object/array creation in render**: Inline objects as props cause unnecessary re-renders — hoist or memoize
 - **N+1 queries**: Database or API calls inside loops — batch or use `Promise.all`
-- **Missing `React.memo` / `useMemo`**: Expensive computations or components re-running on every render
+- **Missing `React.memo` / `useMemo`**: Expensive computations or components re-running on every render. Not a finding when React Compiler is on — it memoizes for you
 - **Large bundle imports**: `import _ from 'lodash'` — use named imports or tree-shakeable alternatives
 
 ### MEDIUM -- Best Practices
@@ -116,7 +116,7 @@ jest --ci                           # Tests (Jest)
 
 ## Reference
 
-This repo does not yet ship a dedicated `typescript-patterns` skill. For detailed TypeScript and JavaScript patterns, use `frontend-patterns` for React and browser code.
+React and browser review checks: skill `frontend-patterns` (preloaded).
 
 ---
 
