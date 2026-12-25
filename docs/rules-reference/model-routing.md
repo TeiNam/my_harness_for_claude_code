@@ -227,7 +227,7 @@ Behavioral deltas that affect agent prompts:
 | Everyday coding in the main session | `opus` | The default: it decides while it builds |
 | Multi-file implementation from a settled spec | `sonnet` | Closed box — half the price per token |
 | Refactors with a stated target shape | `sonnet` | Holds moderate context, reliable diffs |
-| PR / code review | `sonnet` | Catches nuance in context |
+| PR / code review | `opus` + Codex | The last look before a merge; `/cross-review` runs `code-reviewer` (Opus) and Codex side by side |
 | Implementing a fix whose cause + remedy are already known | `sonnet` | Nothing left to reason about — just apply it |
 | Scanning input against a supplied rubric / taxonomy | `sonnet` | Lookup against given criteria, not open judgment |
 | Rewriting / polishing spans already flagged by a detector | `sonnet` | The what-to-fix decision is upstream |

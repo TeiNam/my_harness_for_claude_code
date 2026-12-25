@@ -4,7 +4,9 @@ services:
     container_name: harness-mcp-proxy
     restart: unless-stopped
     ports:
-      - "9090:9090"
+      # 이 컴퓨터에서만 접속한다. 프록시에는 인증이 없어서 "9090:9090" 으로 열면 같은 네트워크의
+      # 누구나 Obsidian 저장소를 읽고 쓰고 검색 API 할당량을 쓸 수 있다.
+      - "127.0.0.1:9090:9090"
     volumes:
       # config.json은 읽기 전용 마운트. 값은 컨테이너 안에서 ${VAR}로 치환됨.
       - ./config.json:/config/config.json:ro
@@ -14,6 +16,7 @@ services:
     environment:
       # 같은 폴더의 .env 또는 compose를 실행하는 셸에서 주입.
       OBSIDIAN_API_KEY: ${OBSIDIAN_API_KEY:-}
+      BRAVE_SEARCH_API_KEY: ${BRAVE_SEARCH_API_KEY:-}
       # AWS MCP(awslabs.*) 서버용 자격증명 — devops·finops·cloud·data-analysis 워크로드.
       AWS_PROFILE: ${AWS_PROFILE:-}
       AWS_REGION: ${AWS_REGION:-}

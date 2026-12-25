@@ -45,9 +45,18 @@ review/audit/detector/scorer/critic/analyzer 매칭). 리뷰 변형은 탐색 �
 
 `pre:bash:dispatcher` 서브훅의 프로파일:
 
-- **minimal 부터**: `block-no-verify` · `git-push-reminder`(기본 브랜치 직행 — minimal/standard 경고, strict 차단, 의도적 직행은 `HARNESS_ALLOW_MAIN_PUSH=1`)
+- **minimal 부터**: `block-no-verify` · `git-push-reminder`(기본 브랜치 직행 — minimal/standard 는 실행 전에 사용자에게 확인, strict 차단, 의도적 직행은 `HARNESS_ALLOW_MAIN_PUSH=1`)
 - **standard 부터**: `auto-tmux-dev`
 - **strict 전용**: `tmux-reminder` · `commit-quality` · `gateguard-fact-force`
+
+**exit 0 과 함께 쓴 stderr 는 아무도 못 본다**(공식 문서: *"Claude never sees stderr from a hook that
+exits 0"*). `git-push-reminder` 의 경고가 2026-12-25 까지 이렇게 나가 minimal·standard 에서는
+효과가 없었다. 알릴 것이 있으면 stdout 의 JSON 으로 낸다 — 사용자 확인은 `permissionDecision: "ask"`,
+Claude 에게 줄 정보는 `additionalContext`.
+
+두 훅은 `scripts/lib/shell-commands.js` 로 명령을 나눠 본 뒤 판정한다. 문자열 검색으로 판정하던
+때는 커밋 메시지·heredoc·`grep` 인자에 적힌 글을 명령으로 착각했고(31건 중 5건 오탐),
+`git -C … push`·`push origin HEAD` 는 놓쳤다(7건).
 
 `gateguard-fact-force` 는 **strict 전용이다.** 과거 dispatcher 쪽 사본만 `standard,strict` 로
 새어 있어서 standard 프로파일에서 매 세션 첫 Bash 가 차단됐다 — 문서가 strict 라고 적어둔

@@ -63,10 +63,20 @@ function runTests() {
   else failed++;
 
   if (
-    test('research 는 웹 검색만 (exa), brave-search 는 제외됨', () => {
+    test('프록시 포트는 이 컴퓨터에만 연다 (인증이 없어 LAN 에 열리면 누구나 쓴다)', () => {
+      const compose = fs.readFileSync(path.join(__dirname, '../../../mcp-configs/proxy/docker-compose.yaml'), 'utf8');
+      const published = [...compose.matchAll(/^\s*- "([^"]*:\d+)"/gm)].map(match => match[1]);
+      assert.deepStrictEqual(published, ['127.0.0.1:9090:9090']);
+    })
+  )
+    passed++;
+  else failed++;
+
+  if (
+    test('research 는 웹 검색 둘(exa·brave-search)이고, Brave 키는 프록시 .env 이름으로 들어간다', () => {
       const r = build(['research']);
-      assert.ok(r.keys.includes('exa'), 'research → exa');
-      assert.ok(!r.keys.includes('brave-search'), 'brave-search 는 카탈로그에서 제거됨');
+      assert.ok(r.keys.includes('exa') && r.keys.includes('brave-search'), 'research → exa·brave-search');
+      assert.strictEqual(r.config.mcpServers['brave-search'].env.BRAVE_API_KEY, '${BRAVE_SEARCH_API_KEY}');
       assert.ok(!r.keys.includes('token-optimizer'), 'token-optimizer 는 writing 으로 이동');
     })
   )

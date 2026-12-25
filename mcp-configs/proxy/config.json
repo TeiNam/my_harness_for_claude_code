@@ -14,11 +14,26 @@
       "url": "https://mcp.exa.ai/mcp",
       "transportType": "streamable-http"
     },
+    "brave-search": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@brave/brave-search-mcp-server"
+      ],
+      "env": {
+        "BRAVE_API_KEY": "${BRAVE_SEARCH_API_KEY}",
+        "BRAVE_MCP_ENABLED_TOOLS": "brave_web_search brave_news_search brave_llm_context"
+      }
+    },
     "aws-documentation": {
       "command": "uvx",
       "args": [
         "awslabs.aws-documentation-mcp-server@latest"
       ]
+    },
+    "terraform": {
+      "url": "http://terraform-mcp:8080/mcp",
+      "transportType": "streamable-http"
     },
     "obsidian": {
       "command": "uvx",
@@ -32,10 +47,6 @@
         "OBSIDIAN_HOST": "host.docker.internal",
         "OBSIDIAN_PORT": "27124"
       }
-    },
-    "terraform": {
-      "url": "http://harness-terraform-mcp:8080/mcp",
-      "transportType": "streamable-http"
     }
   }
 }

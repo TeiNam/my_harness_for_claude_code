@@ -18,10 +18,10 @@ AWS 세분 워크로드(`cloud`·`ai`·`devops`·`finops`·`aws-rds`·`data-anal
 - 프록시 메모리 3.0GiB (VM 4GiB 의 80%)
 - MCP 도구 목록으로 컨텍스트 잠식
 
-그래서 **커밋된 `proxy/config.json`(4개)이 실사용 SSOT** 다:
+그래서 **커밋된 `proxy/config.json`(5개)이 실사용 SSOT** 다:
 
 ```
-exa · aws-documentation · obsidian · terraform
+exa · brave-search · aws-documentation · obsidian · terraform
 ```
 
 빌더는 `RECOMMENDED_MAX` 초과 시 stderr 로 경고한다 — 설치 출력을 잘라 읽다가 그 경고를
@@ -55,8 +55,9 @@ node scripts/install/build-mcp-config.js --servers=a,b,c
    `docs/CONFIGURATION.md` 와 대조한다.
    그래서 2026-12-23 부터 compose 이미지는 **버전을 고정**한다(`mcp-proxy:v1.8.0`·
    `terraform-mcp-server:1.4.1`). 올릴 때는 상류 릴리스·CHANGELOG 의 BREAKING 항목을 먼저 본다.
-3. **키가 필요한 1개는 따로** — 4개 중 `obsidian`(`OBSIDIAN_API_KEY`) 만 키를 요구하고,
-   비어 있으면 그것만 연결에 실패하고 나머지 3개는 정상 연결된다. 2026-12-23 에 brave-search(웹 검색은 exa 로 충분),
+3. **키가 필요한 2개는 따로** — 5개 중 `obsidian`(`OBSIDIAN_API_KEY`)과 `brave-search`(`BRAVE_SEARCH_API_KEY`)만
+   키를 요구하고, 비어 있으면 그것만 실패하고 나머지는 정상 연결된다. brave-search 는 2026-12-23 에 뺐다가
+   12-25 에 되돌렸다 — exa 하나만 두면 그것이 끊길 때 `deep-research` 가 검색을 못 한다. 2026-12-23 에
    github(커밋·푸시는 git 자격증명, PR·이슈는 `gh` CLI 자체 인증으로 충분),
    context7(문서 조회는 내장 WebFetch·레지스트리 조회로 충분 — `documentation-lookup` 스킬·`docs-lookup` 에이전트가 이 경로로 바뀜)을, 같은 날 time·fetch(시간은 시스템 프롬프트·`date`, URL 읽기는 내장 WebFetch 와 중복)를 제거했다.
    rea·rust-anything 은 stdio 전용이고 호스트 바이너리·프로젝트 경로·툴체인이 필요해 프록시에 넣지 않는다(로컬 등록).
@@ -65,7 +66,10 @@ node scripts/install/build-mcp-config.js --servers=a,b,c
    (`~/.zshrc` 가 키체인에서 export 등) 컨테이너 재생성도 **그 셸에서** 해야 한다. 키가 없는 셸
    (에이전트 샌드박스·비대화형 셸)에서 `up --force-recreate` 하면 obsidian 이
    빈 키로 뜬다. 확인은 `docker exec harness-mcp-proxy sh -c 'echo ${#OBSIDIAN_API_KEY}'` (길이만).
-4. **`playwright` 는 Orca 안에서 등록하지 않는다** — 브라우저 조작은 `ego-browser` 스킬이 1순위이고(2026-12-17), 그다음 Orca 임베디드 브라우저가 같은 일을 한다:
+4. **포트는 이 컴퓨터에만 연다**(`127.0.0.1:9090:9090`) — 프록시에는 인증이 없다. 2026-12-25 까지
+   `9090:9090` 이라 같은 네트워크의 누구나 Obsidian 저장소를 읽고 쓸 수 있었다(LAN 주소로 접속해 200 을
+   받아 확인). 다른 기기에서 써야 하면 포트를 열지 말고 SSH 터널을 쓴다.
+5. **`playwright` 는 Orca 안에서 등록하지 않는다** — 브라우저 조작은 `ego-browser` 스킬이 1순위이고(2026-12-17), 그다음 Orca 임베디드 브라우저가 같은 일을 한다:
    `orca tab create/switch/close` · `goto` · `snapshot`(element ref `@e1`) · `click`/`fill`/`type` ·
    `eval` · `screenshot` · `wait`, 게다가 **세션 프로필**로 로그인 상태를 유지한다(헤드리스
    Chromium 에는 없는 이점). E2E *테스트*는 MCP 가 아니라 러너(`npx playwright test`) 몫이라
@@ -79,6 +83,6 @@ node scripts/install/build-mcp-config.js --servers=a,b,c
    Google Chrome.app)이라서 `Chromium distribution 'chrome' is not found` 가 난다. 서버는
    정상 연결되므로(`/mcp` 는 초록) 첫 `browser_*` 호출에서야 드러난다. 번들 브라우저는
    `npx playwright install chromium` 로 한 번 받는다(~95MB → `~/Library/Caches/ms-playwright`).
-5. **기동 순서 경쟁 — terraform 라우트 404** — 두 컨테이너가 동시에 뜨면 프록시가 아직 준비 안 된
+6. **기동 순서 경쟁 — terraform 라우트 404** — 두 컨테이너가 동시에 뜨면 프록시가 아직 준비 안 된
    terraform-mcp 를 한 번 놓치고 다시 마운트하지 않았다(v0.x). `mcpProxy.options.autoReconnect: true`
    (v1.1+)가 기동 재시도와 세션을 잃은 streamable-http 백엔드(github)의 재연결을 맡는다.

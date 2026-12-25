@@ -174,7 +174,7 @@ Windows PowerShell:
 Profiles. All three install the same six core groups — the profile no longer changes *how many*
 groups run, only how strict the sub-hooks inside `pre:bash:dispatcher` are:
 
-- `minimal` — **default.** `block-no-verify` and `git-push-reminder` (default-branch push: warns here, blocks under `strict`).
+- `minimal` — **default.** `block-no-verify` and `git-push-reminder` (default-branch push: asks the user before it runs, blocks under `strict`).
 - `standard` — adds `auto-tmux-dev`.
 - `strict` — adds `tmux-reminder`, `commit-quality`, `gateguard-fact-force`.
 

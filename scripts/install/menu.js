@@ -93,7 +93,7 @@ const CATEGORIES = [
     label: '리서치 · 자료조사 · 리포트',
     subQuestion: '웹 검색 / 리포트 중 무엇? (여러 개 선택 가능)',
     subOptions: [
-      { id: 'websearch', label: '웹 검색 · 자료조사 (exa·deep-researcher)', workloads: ['research'] },
+      { id: 'websearch', label: '웹 검색 · 자료조사 (exa·brave·deep-researcher)', workloads: ['research'] },
       { id: 'report', label: '기술 리포트 작성 · 검증 (tech-writer)', workloads: ['report'] }
     ]
   },

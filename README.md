@@ -3,7 +3,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933.svg)
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB.svg)
 ![ESLint](https://img.shields.io/badge/ESLint-9.x-4B32C3.svg)
-![Tests](https://img.shields.io/badge/tests-1525%20passing-brightgreen.svg)
+![Tests](https://img.shields.io/badge/tests-1615%20passing-brightgreen.svg)
 ![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI/CD-2088FF.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
@@ -47,7 +47,7 @@ No drift — global install matches the repo selection.
 | `hooks/` | 2 + 28 | 코어 훅 2그룹(기본 설치 — 되돌리기 어려운 행위 차단만) + 옵트인 28그룹 (실행 스크립트 40종) |
 | `mcp-configs/` | — | MCP 서버 설정 샘플 |
 | `scripts/` | — | 훅 핸들러 / 설치 / CI 검증 / 세션 관리 도구 |
-| `tests/` | — | 1525개 테스트 (검증기 + 라이브러리 + 훅 + 통합) |
+| `tests/` | — | 1615개 테스트 (검증기 + 라이브러리 + 훅 + 통합) |
 | `docs/` | — | 장문 가이드(글쓰기 / 보안)와 steering 규칙 |
 
 상세 인덱스는 `docs/COMMAND-REGISTRY.json`에 자동 생성되어 있습니다.
@@ -64,8 +64,8 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 | 별칭 | 현재 매핑 | 성격 | 대표 에이전트 |
 |---|---|---|---|
 | `fable` | **Fable 5.2** | Opus 위 티어(토큰당 2× Opus — $8/$40, 캐시 읽기는 Opus 와 동일, thinking 상시). 역할 셋: ① Opus 가 못 푼 어렵고 복잡한 문제를 단독으로 해결 ② 오케스트레이션 마스터(계획·위임·판정은 Fable, 실행은 하위 티어) ③ 회복 불가 게이트의 최종 판정 1콜. 운영 규칙은 `fable-mode` 스킬 | (frontmatter 배정 0건 — 세션 `/model fable`·per-call·fork 로만 사용) |
-| `opus` | **Opus 5.6** | **기본 모델**(기본 effort `medium`) — 메인 세션의 일상 코딩과, 답의 형태가 미정인 일: 설계·미지의 원인 진단·사실 보존 판정·미분류 패턴 발견·보안/적대적 리뷰. 더 필요하면 먼저 effort(`high`→`xhigh`→`max`)를 올린다. 30일 데이터 보관이 필수인 모델이다(model-routing.md → Data retention) | `architect`, `planner`, `deep-researcher`, `security-reviewer`, fidelity 감사관, 최종 리뷰어 |
-| `sonnet` | **Sonnet 5.6** | 기준이 이미 주어진 일: 명세가 정해진 구현·리팩터·PR 리뷰·rubric 대조 스캔·리포트대로 윤문·원인이 확정된 수리 | 언어별 리뷰어, `code-*`, `devops`, `tdd-guide`, `refactor-cleaner`, 탐지기, 작성가/윤문가 |
+| `opus` | **Opus 5.6** | **기본 모델**(기본 effort `medium`) — 메인 세션의 일상 코딩과, 답의 형태가 미정인 일: 설계·미지의 원인 진단·사실 보존 판정·미분류 패턴 발견·보안/적대적 리뷰. 더 필요하면 먼저 effort(`high`→`xhigh`→`max`)를 올린다. 30일 데이터 보관이 필수인 모델이다(model-routing.md → Data retention) | `architect`, `planner`, `deep-researcher`, `code-reviewer`, `security-reviewer`, fidelity 감사관, 최종 리뷰어 |
+| `sonnet` | **Sonnet 5.6** | 기준이 이미 주어진 일: 명세가 정해진 구현·리팩터·rubric 대조 스캔·리포트대로 윤문·원인이 확정된 수리 | 언어별 리뷰어, `code-architect`, `code-explorer`, `devops`, `tdd-guide`, `refactor-cleaner`, 탐지기, 작성가/윤문가 |
 | `haiku` | **Haiku 5.5** | 기계적 편집·검색·문서 스캐폴딩 (Bedrock 은 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 핀 필요) | `doc-updater`, `docs-lookup`, 고빈도 워커 |
 
 **티어를 가르는 질문은 "박스가 열려 있는가"입니다.** 추론 깊이는 답의 형태가 미정일 때만 의미가 있습니다. taxonomy·rubric 이 이미 있거나 원인과 해결이 확정된 상태에서 실행만 하는 일은 탐색 공간이 없으므로 Sonnet 5.6 으로 충분합니다. **여기에 opus 를 붙이는 것이 에이전트 함대에서 가장 흔한 낭비였습니다.** 반대로 설계·미지의 원인 진단·의미 보존 판정처럼 답을 스스로 만들어야 하는 일은 Opus 5.6 을 씁니다. Opus 위 사다리는 **effort 먼저**(`high`→`xhigh`) → Opus 가 그래도 못 풀면 **`fable`**(Fable 5.2 — 난제는 단독으로, 여러 티어에 걸친 일은 오케스트레이션 마스터로) → 그다음은 위가 아니라 **옆(Codex, 다른 모델 패밀리)**입니다.
@@ -139,7 +139,7 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 ./install.sh --data=duckdb,python-data          # DuckDB + 파이썬 분석
 ./install.sh --data=mongodb                     # MongoDB 가이드라인만 (DynamoDB 제외)
 ./install.sh --dev=obsidian                     # Obsidian 플러그인 + 프론트
-./install.sh --research=websearch               # 웹 검색·자료조사 (exa·deep-researcher)
+./install.sh --research=websearch               # 웹 검색·자료조사 (exa·brave·deep-researcher)
 ./install.sh --research=report                  # 기술 리포트 작성·검증 (tech-writer)
 ./install.sh --writing=general                  # 글쓰기 — 일반 글쓰기만 (LinkedIn 콘텐츠 제외)
 ./install.sh --writing=social                   # 글쓰기 — 소셜 콘텐츠(LinkedIn) 전체
@@ -256,6 +256,7 @@ nodejs 20.19.0
 |---|---|
 | `ANTHROPIC_API_KEY` | Anthropic API |
 | `OBSIDIAN_API_KEY` | MCP obsidian 서버 (프록시 `mcp-configs/proxy/.env`) |
+| `BRAVE_SEARCH_API_KEY` | MCP brave-search 서버 (프록시 `mcp-configs/proxy/.env`) |
 | `CLAUDE_HOME` | 기본값 `~/.claude` 재정의 |
 | `HARNESS_HOOK_PROFILE` | 훅 프로파일 (`minimal` / `standard` / `strict`) |
 | `HARNESS_DISABLED_HOOKS` | 비활성화할 훅 ID 목록(쉼표 구분) |
@@ -274,28 +275,29 @@ nodejs 20.19.0
 
 | 서버 | 위치 | 이유 |
 |---|---|---|
-| exa, drawio, token-optimizer, aws-documentation, obsidian | **proxy** | 헤드리스·정적 시크릿(또는 무인증) — 컨테이너 구동 |
+| exa, brave-search, drawio, token-optimizer, aws-documentation, obsidian | **proxy** | 헤드리스·정적 시크릿(또는 무인증) — 컨테이너 구동 |
 | aws-iam, aws-iac, aws-eks, aws-ecs, aws-serverless, aws-lambda-tool, aws-cloudwatch, aws-prometheus, aws-support, aws-billing-cost, aws-pricing, aws-redshift, aws-knowledge | **proxy** | AWS MCP(`awslabs.*`) — SSO 자격증명(`~/.aws` 마운트) 필요. devops·finops·cloud·data-analysis 워크로드에서만 선택 |
 | terraform | **proxy** | Go 바이너리라 프록시 안에서 못 돌려 별도 컨테이너(`terraform-mcp:8080`), 프록시가 내부 네트워크로 전달 |
 | sentry | **local** | 런타임 OAuth 리다이렉트 — 프록시 경유 불가 |
 | playwright, agent-browser | **local** | 호스트 브라우저·바이너리 필요 |
 | higgsfield, zapier | **local** | 런타임 OAuth (샘플 카탈로그에만 포함) |
 
-- **워크로드별 선택 빌드**: 설치 시 모든 MCP 를 한꺼번에 띄우지 않습니다. `scripts/install/build-mcp-config.js` 가 선택한 워크로드와 매칭되는 `route=proxy` 서버만 골라 `proxy/config.json` 을 빌드합니다. `core` 에는 MCP 가 없고 전부 성격별 — `exa`(research), `token-optimizer`(writing), `obsidian`(obsidian), `drawio`(frontend), 그리고 AWS MCP 는 `cloud`(Knowledge·Docs·IAM), `devops`(IaC·EKS·ECS·Serverless·Lambda·CloudWatch·Prometheus·Support), `finops`(Billing·Pricing), `data-analysis`(Redshift 등)로 나뉩니다. `terraform` 이 선택되면 compose 의 `terraform-mcp` profile 도 함께 켜집니다. 전체 목록의 SSOT 는 `mcp-configs/mcp-servers.json`(각 서버 `route`·`workloads` 표시)이고, `config.json` 은 그 산출물입니다.
+- **워크로드별 선택 빌드**: 설치 시 모든 MCP 를 한꺼번에 띄우지 않습니다. `scripts/install/build-mcp-config.js` 가 선택한 워크로드와 매칭되는 `route=proxy` 서버만 골라 `proxy/config.json` 을 빌드합니다. `core` 에는 MCP 가 없고 전부 성격별 — `exa`·`brave-search`(research), `token-optimizer`(writing), `obsidian`(obsidian), `drawio`(frontend), 그리고 AWS MCP 는 `cloud`(Knowledge·Docs·IAM), `devops`(IaC·EKS·ECS·Serverless·Lambda·CloudWatch·Prometheus·Support), `finops`(Billing·Pricing), `data-analysis`(Redshift 등)로 나뉩니다. `terraform` 이 선택되면 compose 의 `terraform-mcp` profile 도 함께 켜집니다. 전체 목록의 SSOT 는 `mcp-configs/mcp-servers.json`(각 서버 `route`·`workloads` 표시)이고, `config.json` 은 그 산출물입니다.
 - **AWS MCP 인증은 SSO 전용**: `awslabs.*` 서버는 IAM 장기 액세스 키가 아니라 SSO(IAM Identity Center)로만 인증합니다. `aws configure sso` → `aws sso login --profile <name>` 후 `.env` 의 `AWS_PROFILE` 에 프로필 이름을 넣으면, 프록시 컨테이너가 `~/.aws:/root/.aws:ro` 마운트로 SSO 캐시를 읽습니다. 세션 만료 시 `aws sso login` 재실행 후 컨테이너 재기동. 프로덕션 IAM·비용 서버는 read-only 권장.
 - 프록시 에셋: `mcp-configs/proxy/` (`docker-compose.yaml` · `config.json` · `.env.example`). `install.sh` 가 설치 중 물어보고(또는 `--with-mcp` 로 바로) `docker compose up -d` 로 기동합니다. **docker 가 없으면** 설치 명령을 안내하고 넘어갑니다. brew 가 있으면 `brew install colima docker docker-compose && colima start`, 없으면 Colima/Docker Desktop 링크를 띄우고, 재실행 커맨드는 `./install.sh --with-mcp` 입니다. 데몬 미동작·compose v2 부재도 각각 켜는 법을 안내합니다.
-- 활성 클라이언트 설정: `.mcp.json` — 프록시 서버는 `http://localhost:9090/<서버>/mcp` URL 로, 로컬 서버(sentry·playwright)는 직접 명령으로 적습니다. 현재 이 저장소의 `.mcp.json` 은 비어 있고, 프록시가 실제로 띄우는 서버(`proxy/config.json` 기준 4개)는 필요할 때 같은 형식으로 추가합니다.
+- 활성 클라이언트 설정: `.mcp.json` — 프록시 서버는 `http://localhost:9090/<서버>/mcp` URL 로, 로컬 서버(sentry·playwright)는 직접 명령으로 적습니다. 현재 이 저장소의 `.mcp.json` 은 비어 있고, 프록시가 실제로 띄우는 서버(`proxy/config.json` 기준 5개)는 필요할 때 같은 형식으로 추가합니다.
 - 복사용 카탈로그: `mcp-configs/mcp-servers.json` — 각 서버에 `route: proxy|local` 표시.
-- 시크릿(`OBSIDIAN_API_KEY`)은 프록시 한 곳에만 — `.mcp.json` 에는 URL만 남아 키가 흩어지지 않습니다. 컨텍스트 윈도 보호를 위해 동시 활성 서버는 10개 이하로 유지합니다.
+- 시크릿(`OBSIDIAN_API_KEY`·`BRAVE_SEARCH_API_KEY`)은 프록시 한 곳에만 — `.mcp.json` 에는 URL만 남아 키가 흩어지지 않습니다. 컨텍스트 윈도 보호를 위해 동시 활성 서버는 10개 이하로 유지합니다.
 
 ### API 키 넣기
 
-`obsidian` 만 키가 필요합니다(`exa`·`aws-documentation`·`terraform` 은 불필요). 두 가지 중 하나:
+`obsidian` 과 `brave-search` 만 키가 필요합니다(`exa`·`aws-documentation`·`terraform` 은 불필요). 두 가지 중 하나:
 
 **1) 셸 rc (권장)** — 여러 프로젝트에서 재사용, 파일에 안 남음. `~/.zshrc` 또는 `~/.bashrc` 에:
 
 ```bash
-export OBSIDIAN_API_KEY="..."   # Obsidian Local REST API 플러그인 설정
+export OBSIDIAN_API_KEY="..."       # Obsidian Local REST API 플러그인 설정
+export BRAVE_SEARCH_API_KEY="..."   # api-dashboard.search.brave.com
 ```
 
 `source ~/.zshrc` 후 `install.sh`(또는 `docker compose ... up -d`)를 실행하면 프록시가 셸 env 를 읽습니다. compose 는 셸 값을 빈 `.env` 보다 우선합니다.
@@ -319,7 +321,7 @@ export OBSIDIAN_API_KEY="..."   # Obsidian Local REST API 플러그인 설정
 
 ```bash
 npm run lint                      # ESLint
-npm test                          # CI 검증 + 전체 테스트 슈트(1525개)
+npm test                          # CI 검증 + 전체 테스트 슈트(1615개)
 node tests/run-all.js             # 테스트만 따로 실행
 npm run command-registry:write    # 커맨드 레지스트리 갱신
 npm run command-registry:check    # 동기화 상태만 확인 (CI용)

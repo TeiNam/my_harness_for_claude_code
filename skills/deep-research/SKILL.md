@@ -1,17 +1,17 @@
 ---
 name: deep-research
-description: Multi-source deep research using the exa MCP and the built-in WebFetch tool. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thorough research on any topic with evidence and citations, or a scan of what happened in a niche in the last 7 days ("research my niche", "what's trending", "this week's news").
+description: Multi-source deep research using the exa and Brave Search MCPs and the built-in WebFetch tool. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thorough research on any topic with evidence and citations, or a scan of what happened in a niche in the last 7 days ("research my niche", "what's trending", "this week's news").
 origin: harness
 workloads: [research]
 ---
 
 # Deep Research
 
-> **Drift-prone skill.** Exa MCP tool names, quotas, and result
+> **Drift-prone skill.** Exa and Brave MCP tool names, quotas, and result
 > shapes change. Verify the configured MCP tools and current API docs before
 > promising coverage or quoting live source counts.
 
-Produce thorough, cited research reports from multiple web sources using the exa MCP and the built-in WebFetch tool.
+Produce thorough, cited research reports from multiple web sources using the exa and Brave Search MCPs and the built-in WebFetch tool.
 
 ## When to Activate
 
@@ -23,8 +23,9 @@ Produce thorough, cited research reports from multiple web sources using the exa
 
 ## MCP Requirements
 
-Search comes from exa (registered in `mcp-configs/proxy/config.json`); reading can use exa or the built-in WebFetch. The built-in `WebSearch` is not available on Bedrock, so do not plan around it:
-- **exa** — `web_search_exa` (search), `web_fetch_exa` (read URLs)
+Two search engines with separate indexes are registered in `mcp-configs/proxy/config.json`. Use both on every sub-question: a page one index misses often turns up in the other. If one is down, search with the other and say so in Methodology. The built-in `WebSearch` is not available on Bedrock, so do not plan around it:
+- **exa** — `web_search_exa` (search by meaning: describe the page you want), `web_fetch_exa` (read URLs)
+- **brave-search** — `brave_web_search` and `brave_news_search` (keywords, exact names, date filters), `brave_llm_context` (passages already pulled from the top pages, for a quick answer to a narrow question)
 - **WebFetch** (built-in) — read one URL. It returns a model-processed extract, not the raw page, so name the facts to pull in `prompt`; when you need verbatim text (quotes, tables, numbers), use `web_fetch_exa` instead
 
 firecrawl (`firecrawl_search`, `firecrawl_scrape`) is not registered here; use it only if it is installed in the session.
@@ -57,6 +58,14 @@ For EACH sub-question, search using available MCP tools:
 ```
 web_search_exa(query: "<description of the ideal page>", objective: "<what should rank first, facts to pull>", numResults: 8)
 ```
+
+**With brave-search:**
+```
+brave_web_search(query: "<keywords>", count: 10, freshness: "py")
+brave_news_search(query: "<keywords>", count: 10, freshness: "pm")
+brave_llm_context(query: "<narrow question>", maximum_number_of_tokens: 4096)
+```
+`freshness` is `pd`/`pw`/`pm`/`py` (day/week/month/year) or `YYYY-MM-DDtoYYYY-MM-DD`; `brave_news_search` covers only the last day unless you set it. For Korean sources add `country: "KR", search_lang: "ko"`.
 
 **Search strategy:**
 - Use 2-3 different keyword variations per sub-question
@@ -130,7 +139,7 @@ Check every claim in the draft against the Quality Rules below. If a claim has n
 For "what's trending in my niche" requests the report becomes a dated story table:
 
 - Exclude anything older than 7 days from today, without exception. Verify every publish date — ask `WebFetch` for the visible publish date verbatim; missing or unclear date means exclude.
-- Indexed search (exa) and logged-in feeds are different evidence. Reddit home / X For You need a real browser — `ego-browser` first, then the Orca embedded browser; if feeds are unavailable, continue with indexed results and label the missing coverage.
+- Indexed search (exa, Brave) and logged-in feeds are different evidence. Reddit home / X For You need a real browser — `ego-browser` first, then the Orca embedded browser; if feeds are unavailable, continue with indexed results and label the missing coverage.
 - Read original post bodies and article text only. Never scrape comments or replies.
 - Output one compact table — theme, platforms, key sources, representative links, attention signals, what is being debated, why it matters for the niche, shareable angle — with the coverage note outside it. If fewer than 20 themes pass the filter, say so instead of padding.
 - To turn a row into a LinkedIn post, hand it to `post-writer`.

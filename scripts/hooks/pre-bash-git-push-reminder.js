@@ -1,153 +1,159 @@
-#!/usr/bin/env node
 /**
- * PreToolUse Hook: 기본 브랜치 직접 푸시 게이트
+ * PreToolUse(Bash): 기본 브랜치(main/master)로 바로 푸시하는 명령을 실행 전에 붙잡는다.
  *
- * 커밋 → 푸시 → PR → 머지 파이프라인이 세션 내 직접 git 조작에서도 지켜지게 한다.
- * `git push` 대상 ref 가 기본 브랜치(origin/HEAD, 없으면 main/master)면:
- *   - strict 프로파일: 차단 (exit 2)
- *   - minimal/standard: stderr 경고 (exit 0)
+ * minimal·standard 는 사용자에게 확인을 받고(permissionDecision "ask"), strict 는 막는다(exit 2).
+ * exit 0 과 함께 쓴 stderr 는 Claude 도 사용자도 볼 수 없어서 경고 수단으로 쓰지 않는다.
  *
- * 우회: HARNESS_ALLOW_MAIN_PUSH=1 (릴리스 태그 푸시 등 의도적 직행)
- *
- * Exit codes:
- *   0 = allow
- *   2 = block (strict + 기본 브랜치 직접 푸시)
+ * 의도한 직행은 HARNESS_ALLOW_MAIN_PUSH=1 로 연다.
  */
 
 'use strict';
 
 const { spawnSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { getHookProfile } = require('../lib/hook-flags');
+const { parseCommands, parseGit } = require('../lib/shell-commands');
 
-const MAX_STDIN = 1024 * 1024;
-let raw = '';
-
-// push 옵션 중 다음 토큰을 값으로 먹는 것들 — refspec 파싱에서 건너뛴다.
 const PUSH_OPTIONS_WITH_VALUE = new Set(['-o', '--push-option', '--receive-pack', '--exec', '--repo']);
-
+const PUSH_ALL_BRANCHES = new Set(['--all', '--branches', '--mirror']);
+const CREATE_BRANCH_OPTIONS = new Set(['-c', '-b', '--create', '--orphan']);
+const RESET_BRANCH_OPTIONS = new Set(['-C', '-B', '--force-create']);
 const FALLBACK_DEFAULT_BRANCHES = ['main', 'master'];
 
-function git(args) {
-  const result = spawnSync('git', args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
-  if (result.status !== 0 || typeof result.stdout !== 'string') return null;
-  const value = result.stdout.trim();
-  return value.length > 0 ? value : null;
+function git(cwd, ...args) {
+  const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
+  return result.status === 0 ? result.stdout.trim() : '';
 }
 
-/** origin/HEAD 에서 기본 브랜치를 읽고, 없으면 main/master 중 실재하는 것을 쓴다. */
-function getDefaultBranch() {
-  const symref = git(['symbolic-ref', '--short', 'refs/remotes/origin/HEAD']);
-  if (symref) return symref.replace(/^origin\//, '');
+function branchExists(cwd, name) {
+  return Boolean(git(cwd, 'rev-parse', '--verify', '--quiet', `refs/heads/${name}`));
+}
 
-  for (const candidate of FALLBACK_DEFAULT_BRANCHES) {
-    if (git(['rev-parse', '--verify', '--quiet', `refs/heads/${candidate}`])) return candidate;
+/** 푸시하는 remote(없으면 origin)의 HEAD 가 가리키는 브랜치. 모르면 main·master 중 실제로 있는 것 */
+function getDefaultBranch(cwd, remote = 'origin') {
+  for (const name of new Set([remote, 'origin'])) {
+    const remoteHead = git(cwd, 'symbolic-ref', '--short', `refs/remotes/${name}/HEAD`);
+    if (remoteHead) return remoteHead.slice(name.length + 1);
+  }
+  return FALLBACK_DEFAULT_BRANCHES.find(name => branchExists(cwd, name));
+}
+
+function parsePushArgs(args) {
+  const options = [];
+  const positional = [];
+  for (let i = 0; i < args.length; i += 1) {
+    if (PUSH_OPTIONS_WITH_VALUE.has(args[i])) i += 1;
+    else (args[i].startsWith('-') ? options : positional).push(args[i]);
+  }
+  return { options, remote: positional[0], refspecs: positional.slice(1) };
+}
+
+/** 이 푸시가 기본 브랜치를 바꾸는가 (삭제도 포함한다) */
+function touchesDefaultBranch({ options, refspecs }, cwd, current, defaultBranch) {
+  if (options.some(option => ['--dry-run', '--help', '-h'].includes(option) || /^-\w*n/.test(option))) return false;
+  if (options.some(option => PUSH_ALL_BRANCHES.has(option))) return true;
+
+  if (refspecs.length === 0) {
+    if (options.includes('--tags')) return false;
+    // 대상을 적지 않으면 push.default 설정이 정한다: 같은 이름, 추적 중인 브랜치, 또는 겹치는 브랜치 전부
+    return (
+      current === defaultBranch ||
+      git(cwd, 'config', 'push.default') === 'matching' ||
+      git(cwd, 'rev-parse', '--abbrev-ref', `${current}@{push}`).replace(/^[^/]+\//, '') === defaultBranch
+    );
+  }
+
+  return refspecs.some(spec => {
+    const target = spec
+      .replace(/^\+/, '')
+      .replace(/^.*:/, '')
+      .replace(/^refs\/heads\//, '');
+    // 빈 대상(`:`)과 `*` 는 겹치는 브랜치 전부를 뜻한다
+    if (['', '*', defaultBranch].includes(target)) return true;
+    // 변수나 `$(…)` 로 적은 이름은 알 수 없다. 대개 지금 브랜치를 넣는 자리라 HEAD 처럼 본다
+    return current === defaultBranch && (['HEAD', '@'].includes(target) || /[$`]/.test(target));
+  });
+}
+
+/** `git switch`·`checkout` 이 옮겨 갈 브랜치. 옮기지 않으면 빈 문자열 */
+function getSwitchedBranch(args, cwd) {
+  const option = args.findIndex(arg => CREATE_BRANCH_OPTIONS.has(arg) || RESET_BRANCH_OPTIONS.has(arg));
+  if (option !== -1) {
+    const name = args[option + 1] ?? '';
+    // 이미 있는 이름으로는 새로 만들지 못해 지금 브랜치에 남는다
+    return RESET_BRANCH_OPTIONS.has(args[option]) || !branchExists(cwd, name) ? name : '';
+  }
+  // `checkout <브랜치> [--] <파일>` 은 파일만 되돌린다
+  const names = args.filter(arg => arg === '--' || !arg.startsWith('-'));
+  return names.length === 1 && branchExists(cwd, names[0]) ? names[0] : '';
+}
+
+/**
+ * `cd` 와 `git -C` 를 따라간다. 변수가 섞여 알 수 없는 경로면 원래 위치에서 판정한다.
+ * shortcut: 괄호 안의 cd 가 괄호 밖까지 남는다, 다른 레포로 드나드는 서브셸을 실제로 놓치면 범위를 나눈다.
+ */
+function enter(cwd, dir) {
+  const next = path.resolve(cwd, dir.replace(/^~(?=\/|$)/, os.homedir()));
+  return fs.existsSync(next) ? next : cwd;
+}
+
+/** @returns {{ branch: string, prCli: string }|null} */
+function findDirectPush(command, startDir) {
+  let cwd = startDir;
+  const switched = new Map(); // 레포마다 같은 명령 안에서 푸시 전에 바꾼 브랜치
+  for (const parsed of parseCommands(command)) {
+    if (parsed.words[0] === 'cd' && parsed.words[1]) cwd = enter(cwd, parsed.words[1]);
+
+    const call = parseGit(parsed);
+    if (!['switch', 'checkout', 'push'].includes(call?.subcommand)) continue;
+    const dir = call.dirs.reduce(enter, cwd);
+    const repo = git(dir, 'rev-parse', '--show-toplevel') || dir;
+    if (call.subcommand !== 'push') {
+      const name = getSwitchedBranch(call.args, repo);
+      if (name) switched.set(repo, name);
+      continue;
+    }
+
+    const push = parsePushArgs(call.args);
+    const branch = getDefaultBranch(repo, push.remote);
+    const current = switched.get(repo) || git(repo, 'branch', '--show-current');
+    if (!branch || !touchesDefaultBranch(push, repo, current, branch)) continue;
+
+    // gh(GitHub) 레포와 gt(Gitea) 레포가 공존한다 — origin 호스트로 안내할 CLI 를 고른다
+    const origin = git(repo, 'remote', 'get-url', 'origin');
+    return { branch, prCli: !origin || origin.includes('github.com') ? 'gh' : 'gt' };
   }
   return null;
 }
 
-function stripRefPrefix(ref) {
-  return ref.replace(/^\+/, '').replace(/^refs\/heads\//, '');
-}
-
-/**
- * `git push ...` 에서 푸시 대상 브랜치 목록을 뽑는다.
- * refspec 이 없으면 현재 브랜치가 대상이다.
- */
-function extractTargetBranches(command, currentBranch) {
-  const tokens = command.split(/\s+/).filter(Boolean);
-  const pushIndex = tokens.findIndex((t, i) => t === 'push' && i > 0 && /(^|\/)git$/.test(tokens[i - 1]));
-  if (pushIndex === -1) return [];
-
-  const positional = [];
-  for (let i = pushIndex + 1; i < tokens.length; i += 1) {
-    const token = tokens[i];
-    if (token.startsWith('-')) {
-      const [flag] = token.split('=');
-      if (PUSH_OPTIONS_WITH_VALUE.has(flag) && !token.includes('=')) i += 1;
-      continue;
-    }
-    positional.push(token);
-  }
-
-  // 첫 positional 은 remote, 나머지가 refspec.
-  const refspecs = positional.slice(1);
-  if (refspecs.length === 0) return currentBranch ? [currentBranch] : [];
-
-  return refspecs.map(spec => {
-    const dst = spec.includes(':') ? spec.slice(spec.indexOf(':') + 1) : spec;
-    return stripRefPrefix(dst);
-  });
-}
-
-function checkCommand(command) {
-  if (!/\bgit\s+push\b/.test(command)) return { blocked: false };
-  if (process.env.HARNESS_ALLOW_MAIN_PUSH === '1') return { blocked: false };
-  // 브랜치 삭제·태그 전용 푸시는 파이프라인 대상이 아니다.
-  if (/\s(--delete|-d|--tags)\b/.test(command)) return { blocked: false };
-
-  const defaultBranch = getDefaultBranch();
-  if (!defaultBranch) return { blocked: false };
-
-  const currentBranch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
-  const targets = extractTargetBranches(command, currentBranch);
-  if (!targets.includes(defaultBranch)) return { blocked: false };
-
-  const strict = getHookProfile() === 'strict';
-  // gh(GitHub) 레포와 gt(Gitea) 레포가 공존한다 — origin 호스트로 안내할 CLI 를 고른다
-  const isGitHub = /github\.com/.test(git(['remote', 'get-url', 'origin']) || 'github.com');
-  const prCli = isGitHub ? 'gh' : 'gt';
-  const mergeCmd = isGitHub ? 'gh pr merge --squash --delete-branch' : 'gt pr merge --method squash --delete-branch --yes';
-  const reason = [
-    `[Hook] ${strict ? 'BLOCKED' : 'WARNING'}: 기본 브랜치(${defaultBranch}) 직접 푸시 — 커밋→푸시→PR→머지 파이프라인 위반`,
-    `[Hook] git switch -c <type>/<slug> && git push -u origin <branch> && ${prCli} pr create`,
-    `[Hook] 머지는 ${mergeCmd}`,
-    '[Hook] 의도적 직행이면 HARNESS_ALLOW_MAIN_PUSH=1'
-  ].join('\n');
-
-  return { blocked: strict, reason };
-}
-
+/** dispatcher 가 같은 프로세스에서 부른다. */
 function run(rawInput) {
-  let command;
+  if (process.env.HARNESS_ALLOW_MAIN_PUSH === '1') return { exitCode: 0 };
+
+  let found;
   try {
-    const input = typeof rawInput === 'string' ? JSON.parse(rawInput) : rawInput;
-    command = String(input.tool_input?.command || '');
+    const input = JSON.parse(rawInput);
+    if (typeof input.tool_input?.command !== 'string') return { exitCode: 0 };
+    found = findDirectPush(input.tool_input.command, input.cwd || process.cwd());
   } catch {
-    return typeof rawInput === 'string' ? rawInput : JSON.stringify(rawInput);
+    return { exitCode: 0 };
   }
+  if (!found) return { exitCode: 0 };
 
-  const result = checkCommand(command);
-  if (!result.reason) return typeof rawInput === 'string' ? rawInput : JSON.stringify(rawInput);
-
+  const rule = `기본 브랜치(${found.branch})로 바로 푸시하는 명령입니다. 규칙은 브랜치 → 커밋 → 푸시 → PR → 머지입니다 (git switch -c <type>/<slug> → git push -u origin <branch> → ${found.prCli} pr create).`;
+  if (getHookProfile() === 'strict') return { exitCode: 2, stderr: `BLOCKED: ${rule}` };
   return {
-    stdout: result.blocked ? '' : typeof rawInput === 'string' ? rawInput : JSON.stringify(rawInput),
-    stderr: result.reason,
-    exitCode: result.blocked ? 2 : 0
-  };
-}
-
-if (require.main === module) {
-  process.stdin.setEncoding('utf8');
-  process.stdin.on('data', chunk => {
-    if (raw.length < MAX_STDIN) {
-      const remaining = MAX_STDIN - raw.length;
-      raw += chunk.substring(0, remaining);
-    }
-  });
-
-  process.stdin.on('end', () => {
-    const result = run(raw);
-    if (result && typeof result === 'object') {
-      if (result.stderr) {
-        process.stderr.write(`${result.stderr}\n`);
+    exitCode: 0,
+    stdout: JSON.stringify({
+      hookSpecificOutput: {
+        hookEventName: 'PreToolUse',
+        permissionDecision: 'ask',
+        permissionDecisionReason: `${rule} 의도한 푸시일 때만 승인하세요.`
       }
-      process.stdout.write(String(result.stdout || ''));
-      process.exitCode = Number.isInteger(result.exitCode) ? result.exitCode : 0;
-      return;
-    }
-
-    process.stdout.write(String(result));
-  });
+    })
+  };
 }
 
 module.exports = { run };

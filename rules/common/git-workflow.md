@@ -33,9 +33,8 @@ CI 확인 등)가 있으면 멈추는 이유를 한 줄로 말한다.
 - 릴리스 태그 푸시 (`git push --tags`)
 - 원격이 없는 로컬 전용 레포
 
-강제 게이트: `pre:bash:git-push-reminder` 훅이 기본 브랜치 푸시를 감지해
-`strict` 프로파일에서 차단, 그 외 프로파일에서 경고한다. 의도적 직행은
-`HARNESS_ALLOW_MAIN_PUSH=1`.
+강제 게이트: 훅이 기본 브랜치 푸시를 실행 전에 붙잡아 사용자에게 확인을 받는다
+(`strict` 프로파일은 차단). 의도적 직행은 `HARNESS_ALLOW_MAIN_PUSH=1`.
 
 ## Commit Message Format
 ```

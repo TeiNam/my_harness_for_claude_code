@@ -8,6 +8,7 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 
 const testsDir = __dirname;
 const repoRoot = path.resolve(testsDir, '..');
@@ -75,7 +76,11 @@ for (const testFile of testFiles) {
   // 훅 프로파일 env 가 부모 셸에서 새어 들어오면 hook-flags 테스트가
   // 자기 fixture 가 아니라 그 값을 보고 깨진다. 각 테스트가 입력으로
   // profile 을 직접 제어하므로 자식 env 에서는 비워서 격리한다.
-  const childEnv = { ...process.env };
+  // 훅 테스트가 실제 ~/.claude 에 가짜 세션·로그를 남기지 않게 파일마다 빈 HOME 을 준다.
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-test-home-'));
+  const childEnv = { ...process.env, HOME: home, USERPROFILE: home };
+  // HOME 보다 먼저 읽히는 경로 변수도 비운다.
+  for (const name of ['CLAUDE_HOME', 'CLAUDE_CONFIG_DIR', 'CLAUDE_DIR', 'XDG_DATA_HOME', 'HARNESS_OBSERVER_DIR']) delete childEnv[name];
   delete childEnv.HARNESS_HOOK_PROFILE;
   delete childEnv.HARNESS_DISABLED_HOOKS;
 
@@ -84,6 +89,7 @@ for (const testFile of testFiles) {
     stdio: ['pipe', 'pipe', 'pipe'],
     env: childEnv
   });
+  fs.rmSync(home, { recursive: true, force: true });
 
   const stdout = result.stdout || '';
   const stderr = result.stderr || '';

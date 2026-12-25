@@ -16,6 +16,22 @@
       "url": "https://mcp.exa.ai/mcp",
       "description": "Web search and research via Exa (remote, 무인증) — 프록시가 그대로 전달."
     },
+    "brave-search": {
+      "route": "proxy",
+      "workloads": [
+        "research"
+      ],
+      "command": "npx",
+      "args": [
+        "-y",
+        "@brave/brave-search-mcp-server"
+      ],
+      "env": {
+        "BRAVE_API_KEY": "YOUR_BRAVE_SEARCH_API_KEY_HERE",
+        "BRAVE_MCP_ENABLED_TOOLS": "brave_web_search brave_news_search brave_llm_context"
+      },
+      "description": "Brave 자체 색인의 웹·뉴스 검색과 본문 발췌 — 프록시 컨테이너 안 npx. 키는 프록시 .env 의 BRAVE_SEARCH_API_KEY (api-dashboard.search.brave.com). 리서치에 쓰는 도구 3개만 켠다."
+    },
     "drawio": {
       "route": "proxy",
       "workloads": [
@@ -941,7 +957,7 @@
   },
   "_comments": {
     "usage": "route=proxy 서버는 mcp-configs/proxy/config.json 에 넣고 컨테이너로 구동, 클라이언트는 http://localhost:9090/<키>/mcp 로 연결. route=local 서버는 클라이언트 .mcp.json 에 직접 복사.",
-    "env_vars": "proxy 서버 시크릿(OBSIDIAN_API_KEY)은 mcp-configs/proxy/.env 에 한 번만 둔다. 클라이언트에는 URL 만 남아 시크릿이 흩어지지 않는다.",
+    "env_vars": "proxy 서버 시크릿(OBSIDIAN_API_KEY·BRAVE_SEARCH_API_KEY)은 mcp-configs/proxy/.env 에 한 번만 둔다. 클라이언트에는 URL 만 남아 시크릿이 흩어지지 않는다.",
     "context_warning": "Keep under 10 MCPs enabled to preserve context window"
   }
 }
