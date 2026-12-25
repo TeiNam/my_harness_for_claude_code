@@ -23,7 +23,7 @@ workloads: [ai]
 ## Steps
 
 1. **Read the project**, if there is one: `CLAUDE.md`, the manifest (`package.json`, `pyproject.toml`, `Cargo.toml`), and one existing file close to the change. Put the real stack, paths and conventions into the prompt.
-2. **Find the gaps**: target files, acceptance criteria, failure cases, auth and input validation, tests, schema changes, what must not change. Answer what the project answers. If three or more of the rest would change the result, ask up to three questions and wait. Otherwise pick a sensible default and mark it as an assumption.
+2. **Find the gaps**: target files, acceptance criteria, failure cases, auth and input validation, tests, schema changes, what must not change. Answer what the project answers. For the rest, pick a sensible default and mark it as an assumption. **Always deliver the prompt in this reply**: a prompt with marked assumptions is easier to correct than a list of questions. With no project to read, have the prompt tell the session that runs it to find the paths and conventions first.
 3. **Size the work** and choose components from the tables below.
 4. **Write the prompt** in the user's language.
 
@@ -50,31 +50,31 @@ Leave out role play, "think step by step", capitals and repeated MUSTs, and step
 
 | Intent | Commands | Skills | Agents |
 |---|---|---|---|
-| New feature | `/plan`, `/feature-dev`, `/code-review`, `/quality-gate` | superpowers:test-driven-development | planner, tdd-guide, code-reviewer |
-| Bug fix | `/build-fix`, `/quality-gate` | superpowers:systematic-debugging | build-error-resolver, tdd-guide |
-| Refactor | `/refactor-clean`, `/code-review` | superpowers:verification-before-completion | refactor-cleaner |
+| New feature | `/plan`, `/feature-dev`, `/cross-review`, `/quality-gate` | superpowers:test-driven-development | code-explorer, code-reviewer |
+| Bug fix | `/build-fix`, `/quality-gate` | superpowers:systematic-debugging | code-explorer |
+| Refactor | `/refactor-clean`, `/cross-review` | superpowers:verification-before-completion | code-explorer |
 | Research | `/plan` | deep-research, documentation-lookup | deep-researcher, docs-lookup |
-| Tests | `/test-coverage` | e2e-testing | tdd-guide, e2e-runner |
-| Review | `/code-review`, `/cross-review` | security-audit | code-reviewer, security-reviewer |
-| Docs | `/update-docs`, `/update-codemaps` | tech-writer, readme-rule | doc-updater |
-| Infrastructure | `/plan` | docker-patterns, deployment-patterns, aws-cloud | devops, architect |
-| Design | `/plan`; `/plan-prd` when epic | — | architect, planner |
+| Tests | `/test-coverage` | superpowers:test-driven-development, e2e-testing | — |
+| Review | `/cross-review` (Claude + Codex) | security-audit | code-reviewer, typescript-reviewer |
+| Docs | `/update-docs`, `/update-codemaps` | tech-writer, readme-rule | — |
+| Infrastructure | `/plan` | docker-patterns, deployment-patterns, aws-cloud | — |
+| Design | `/plan`; `/plan-prd` when epic | — | — |
 
 ## Components by stack
 
 | Stack | Skills | Review |
 |---|---|---|
-| Python / FastAPI | fastapi-backend-best-practices | `/fastapi-review`, `/python-review` |
-| Python data | python-data-analysis, duckdb-patterns | `/python-review` |
-| Rust | rust-patterns | `/rust-review` (also `/rust-build`, `/rust-test`) |
+| Python / FastAPI | fastapi-backend-best-practices | `/cross-review` |
+| Python data | python-data-analysis, duckdb-patterns | `/cross-review` |
+| Rust | rust-patterns | `/cross-review` (tests first with `/rust-test`) |
 | TypeScript / React / Vite | frontend-patterns, vite-patterns | typescript-reviewer |
 | Obsidian plugin | obsidian-plugin-develop | typescript-reviewer |
 | Node.js backend | prisma-patterns, redis-patterns | typescript-reviewer |
 | RDBMS | easy-rdbms:rdbms-modeling, easy-rdbms:postgres-guideline, easy-rdbms:mysql-guideline | easy-rdbms:rdbms-reviewer |
-| MongoDB / DynamoDB | mongodb-guideline, dynamodb-guideline | code-reviewer |
-| AWS / Bedrock | aws-cloud, aws-bedrock, aws-finops | devops |
-| Android | android-development | code-reviewer |
-| Anything else | — | code-reviewer |
+| MongoDB / DynamoDB | mongodb-guideline, dynamodb-guideline | `/cross-review` |
+| AWS / Bedrock | aws-cloud, aws-bedrock, aws-finops | `/cross-review` |
+| Android | android-development | `/cross-review` |
+| Anything else | — | `/cross-review` |
 
 Everything in these tables ships with the harness — use the names as they are, without checking, even if this session doesn't list them. Anything else must exist in `~/.claude/commands/_harness/`, `~/.claude/skills/` or `~/.claude/agents/_harness/` before you name it. There are no Go, Java, Kotlin server, Perl or C++ skills.
 

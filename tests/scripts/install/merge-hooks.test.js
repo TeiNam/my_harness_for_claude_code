@@ -15,7 +15,7 @@ const REAL_HOOKS = path.join(__dirname, '..', '..', '..', 'hooks', 'hooks.json')
 
 const {
   collectHarnessIds,
-  loadHooksDocs,
+  loadHooksDoc,
   planMerge,
   planUninstall,
   looksLikeHarnessId,
@@ -25,6 +25,9 @@ const {
   removeDefaultHookProfile,
   DEFAULT_HOOK_PROFILE,
 } = require('../../../scripts/install/merge-hooks');
+
+/** 예전 설치가 settings.json 에 적은 실행 줄의 앞부분 */
+const OLD_LAUNCHER = `node -e "require('scripts/hooks/plugin-hook-bootstrap.js')"`;
 
 function tmp(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), `harness-merge-hooks-${prefix}-`));
@@ -86,7 +89,7 @@ function runTests() {
 
   if (test('referencesHarnessScript needs a shipped script AND our launcher', () => {
     // The launcher marker must be one of ours, not a generic env var.
-    const boot = 'node -e "plugin-hook-bootstrap.js"';
+    const boot = OLD_LAUNCHER;
     assert.ok(referencesHarnessScript(`node -e "${boot}" node scripts/hooks/pre-bash-dispatcher.js`));
     assert.ok(referencesHarnessScript(`${boot} path.join('scripts','hooks','subagent-budget.js')`));
     // spaced path.join() variant
@@ -97,8 +100,10 @@ function runTests() {
     assert.ok(referencesHarnessScript(['node', '-e', `${boot} scripts/hooks/session-end.js`]));
     // a vendor file that merely shares our basename must NOT match
     assert.strictEqual(referencesHarnessScript('node /vendor/scripts/hooks/cost-tracker.js'), false);
-    // our launcher but a basename we don't ship
-    assert.strictEqual(referencesHarnessScript(`${boot} node scripts/hooks/security.js`), false);
+    // a hook we no longer ship, launched the way an older install did
+    assert.ok(referencesHarnessScript(`${boot} node scripts/hooks/run-with-flags.js stop:session-end scripts/hooks/session-end.js`));
+    // names our script but does not run it from scripts/hooks
+    assert.strictEqual(referencesHarnessScript('node vendor/pre-bash-dispatcher.js scripts/hooks/security.js'), false);
     // a generic CLAUDE_PLUGIN_ROOT is NOT a harness fingerprint — every plugin has it
     assert.strictEqual(referencesHarnessScript('CLAUDE_PLUGIN_ROOT node scripts/hooks/session-end.js'), false);
     assert.strictEqual(referencesHarnessScript('sh ~/.orca/agent-hooks/claude-hook.sh'), false);
@@ -106,16 +111,13 @@ function runTests() {
     assert.strictEqual(referencesHarnessScript(null), false);
   })) passed++; else failed++;
 
-  if (test('every group in the shipped hook files is recognised as ours', () => {
+  if (test('every shipped group is recognised as ours', () => {
     // A false negative here means a re-merge appends a duplicate instead of
-    // replacing, so the hook runs twice. Guard both files.
-    for (const flags of [{}, { optional: true }]) {
-      const { doc } = loadHooksDocs(REAL_HOOKS, flags);
-      for (const [event, groups] of Object.entries(doc.hooks)) {
-        for (const group of groups) {
-          const detected = (group.hooks || []).some(h => referencesHarnessScript(h.command));
-          assert.ok(detected, `${event}:${group.id} not recognised as harness-owned`);
-        }
+    // replacing, so the hook runs twice.
+    for (const [event, groups] of Object.entries(loadHooksDoc(REAL_HOOKS).hooks)) {
+      for (const group of groups) {
+        const detected = (group.hooks || []).some(h => referencesHarnessScript(h.command));
+        assert.ok(detected, `${event}:${group.id} not recognised as harness-owned`);
       }
     }
   })) passed++; else failed++;
@@ -136,7 +138,7 @@ function runTests() {
   })) passed++; else failed++;
 
   if (test('our own hooks are not reported as overwritten user groups', () => {
-    const boot = 'node -e "plugin-hook-bootstrap.js"';
+    const boot = OLD_LAUNCHER;
     const settings = {
       hooks: {
         Stop: [
@@ -167,7 +169,7 @@ function runTests() {
   if (test('a group mixing our command with another one is reported', () => {
     // Splitting it would need two groups under one id, which the merge key
     // forbids — so ours wins and the loss is announced instead of silent.
-    const boot = 'node -e "plugin-hook-bootstrap.js"';
+    const boot = OLD_LAUNCHER;
     const settings = {
       hooks: {
         Stop: [
@@ -250,13 +252,9 @@ function runTests() {
     assert.deepStrictEqual(summary.swept, []);
   })) passed++; else failed++;
 
-  if (test('--optional with a missing hooks-optional.json throws instead of sweeping', () => {
-    const dir = tmp('opt-missing');
-    const corePath = path.join(dir, 'hooks.json');
-    writeJson(corePath, SAMPLE_HOOKS);
-    assert.throws(() => loadHooksDocs(corePath, { optional: true }), /hooks-optional\.json missing or invalid/);
-    // without --optional the same layout is fine
-    assert.strictEqual(loadHooksDocs(corePath, {}).sources.length, 1);
+  if (test('a missing or empty hooks file throws instead of sweeping', () => {
+    const dir = tmp('missing');
+    assert.throws(() => loadHooksDoc(path.join(dir, 'hooks.json')), /missing or invalid/);
   })) passed++; else failed++;
 
   if (test('collectHarnessIds extracts every group id', () => {
@@ -307,7 +305,7 @@ function runTests() {
   if (test('planUninstall removes groups running our scripts and prunes empty events', () => {
     // Ownership on the uninstall path is decided by the script, not the id —
     // there is no merge key to resolve, so a borrowed id must survive.
-    const boot = 'node -e "plugin-hook-bootstrap.js"';
+    const boot = OLD_LAUNCHER;
     const settings = {
       hooks: {
         PreToolUse: [
@@ -319,7 +317,7 @@ function runTests() {
         ],
       },
     };
-    const { next, summary } = planUninstall(settings, SAMPLE_HOOKS);
+    const { next, summary } = planUninstall(settings);
     assert.deepStrictEqual(
       summary.removed.sort(),
       ['PreToolUse:pre:bash:dispatcher', 'Stop:stop:cost-tracker'].sort()
@@ -338,7 +336,7 @@ function runTests() {
         ],
       },
     };
-    const { next, summary } = planUninstall(settings, SAMPLE_HOOKS);
+    const { next, summary } = planUninstall(settings);
     assert.deepStrictEqual(summary.removed, [], 'nothing of ours is present');
     assert.strictEqual(next.hooks.Stop.length, 1, 'the vendor hook must survive uninstall');
   })) passed++; else failed++;
@@ -346,7 +344,7 @@ function runTests() {
   if (test('planMerge sweeps legacy id-less harness groups but keeps third-party ones', () => {
     const orcaCommand = "if [ -f '/Users/x/.orca/agent-hooks/claude-hook.sh' ]; then exec sh; fi";
     // Real harness commands always go through the inline bootstrapper.
-    const boot = 'node -e "plugin-hook-bootstrap.js"';
+    const boot = OLD_LAUNCHER;
     const settings = {
       hooks: {
         PreToolUse: [
@@ -378,7 +376,7 @@ function runTests() {
             matcher: '*',
             id: 'post:harness-metrics-bridge',
             // a real retired group still invokes the harness script through our launcher
-            hooks: [{ type: 'command', command: 'node -e "plugin-hook-bootstrap.js" node scripts/hooks/harness-metrics-bridge.js' }],
+            hooks: [{ type: 'command', command: `${OLD_LAUNCHER} node scripts/hooks/harness-metrics-bridge.js` }],
           },
         ],
       },
@@ -388,16 +386,56 @@ function runTests() {
     assert.ok(!('PostToolUse' in next.hooks));
   })) passed++; else failed++;
 
-  if (test('loadHooksDocs merges hooks-optional.json only with --optional', () => {
-    const core = loadHooksDocs(REAL_HOOKS, {});
-    const both = loadHooksDocs(REAL_HOOKS, { optional: true });
-    const count = doc => Object.values(doc.hooks).reduce((a, b) => a + b.length, 0);
-    assert.strictEqual(core.sources.length, 1);
-    assert.strictEqual(both.sources.length, 2);
-    assert.ok(count(both.doc) > count(core.doc), 'optional stack should add groups');
-    // uninstall must see the optional ids too, or they would be orphaned
-    const all = collectHarnessIds(loadHooksDocs(REAL_HOOKS, { uninstall: true }).doc);
-    assert.ok(all.has('post:harness-metrics-bridge'));
+  if (test("another plugin's script with our file name is not ours", () => {
+    for (const name of ['pre-bash-dispatcher.js', 'subagent-budget.js']) {
+      assert.strictEqual(referencesHarnessScript(`node /opt/vendor/scripts/hooks/${name}`), false, name);
+    }
+  })) passed++; else failed++;
+
+  if (test('--if-installed refreshes an older install and leaves everything else alone', () => {
+    const home = tmp('if-installed');
+    const settingsPath = path.join(home, 'settings.json');
+    const args = ['--if-installed', '--hooks', REAL_HOOKS, '--settings', settingsPath];
+
+    writeJson(settingsPath, { hooks: { Stop: [{ matcher: '*', hooks: [{ type: 'command', command: 'mine' }] }] } });
+    const before = fs.readFileSync(settingsPath, 'utf8');
+    assert.strictEqual(run(args).code, 3, 'no harness hooks → tells the installer so');
+    assert.strictEqual(fs.readFileSync(settingsPath, 'utf8'), before);
+
+    writeJson(settingsPath, { hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: `${OLD_LAUNCHER} node scripts/hooks/pre-bash-dispatcher.js` }] }] } });
+    assert.strictEqual(run(args).code, 0);
+    assert.ok(!fs.readFileSync(settingsPath, 'utf8').includes('plugin-hook-bootstrap'));
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
+  if (test('an up-to-date settings.json is neither rewritten nor backed up', () => {
+    const home = tmp('current');
+    const settingsPath = path.join(home, 'settings.json');
+    const args = ['--hooks', REAL_HOOKS, '--settings', settingsPath];
+    run(args);
+    // Claude Code 는 스키마에 없는 id·description 을 떨어뜨린다
+    const { hooks, ...rest } = readJson(settingsPath);
+    const bare = Object.fromEntries(Object.entries(hooks).map(([event, groups]) => [event, groups.map(({ id: _id, description: _d, ...group }) => group)]));
+    writeJson(settingsPath, { ...rest, hooks: bare });
+    const before = fs.readFileSync(settingsPath, 'utf8');
+    const files = fs.readdirSync(home).length;
+    assert.strictEqual(run(args).code, 0);
+    assert.strictEqual(fs.readFileSync(settingsPath, 'utf8'), before);
+    assert.strictEqual(fs.readdirSync(home).length, files, 'no new backup');
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
+  if (test('hooks from the retired opt-in stack are swept', () => {
+    // 2026-12-25 에 선택 설치 훅 28그룹을 지웠다. 켜 두었던 설치본은 재설치할 때 걷혀야 한다.
+    const group = (id, script) => ({
+      matcher: '*',
+      id,
+      hooks: [{ type: 'command', command: `${OLD_LAUNCHER} node scripts/hooks/run-with-flags.js ${id} scripts/hooks/${script} standard,strict` }]
+    });
+    const settings = { hooks: { Stop: [group('stop:session-end', 'session-end.js')], PostToolUse: [group('post:quality-gate', 'quality-gate.js')] } };
+    const { next, summary } = planMerge(settings, loadHooksDoc(REAL_HOOKS));
+    assert.deepStrictEqual(summary.swept.sort(), ['PostToolUse:post:quality-gate', 'Stop:stop:session-end']);
+    assert.deepStrictEqual(Object.keys(next.hooks).sort(), ['PreToolUse', 'SubagentStart']);
   })) passed++; else failed++;
 
   if (test('end-to-end --dry-run does not write settings.json', () => {

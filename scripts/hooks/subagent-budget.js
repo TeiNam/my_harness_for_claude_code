@@ -16,9 +16,7 @@
  *
  * 개별 차단: HARNESS_SUBAGENT_BUDGET=off, 또는 HARNESS_DISABLED_HOOKS 에 id 추가.
  * 출력은 항상 유효한 JSON 이어야 한다 — 평문 stdout 은 SubagentStart 에서
- * 컨텍스트로 취급되지 않고 스키마 경고만 유발한다. 그래서 run-with-flags 를
- * 거치지 않고(비활성 시 stdin 원문을 그대로 되돌려 경고를 유발) 프로파일 게이팅을
- * 이 스크립트 안에서 직접 수행한다.
+ * 컨텍스트로 취급되지 않고 스키마 경고만 유발한다. 그래서 꺼졌을 때도 빈 객체를 낸다.
  */
 
 'use strict';
@@ -101,8 +99,7 @@ function run(inputOrRaw, _options = {}) {
     return { stdout: EMPTY, exitCode: 0 };
   }
 
-  // minimal 포함 전 프로파일에서 동작 — 토큰 절약은 프로파일과 무관한 이득이다.
-  if (!isHookEnabled(HOOK_ID, { profiles: 'minimal,standard,strict' })) {
+  if (!isHookEnabled(HOOK_ID)) {
     return { stdout: EMPTY, exitCode: 0 };
   }
 

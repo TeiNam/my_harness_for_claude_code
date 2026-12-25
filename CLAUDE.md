@@ -8,6 +8,8 @@ Personal Claude Code harness — a curated set of agents, skills, commands, hook
 
 This is **not** a published plugin. It is a working, standalone harness: trim, edit, and rewrite freely.
 
+**이 폴더가 곧 설치본이다.** `~/.claude/_harness` 와 자산 링크가 여기를 가리켜, 저장하는 순간 열려 있는 모든 세션에 적용된다. 훅과 설치 스크립트는 `git worktree` 로 분리한 폴더에서 고치고 시험한 뒤 머지로 반영한다.
+
 ## Owner's Primary Workloads
 
 When picking agents/skills/rules to apply, bias toward what's relevant to these:
@@ -27,19 +29,19 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 - `skills/` — domain knowledge / workflow definitions
 - `commands/` — slash commands (markdown with `description:` frontmatter)
 - `hooks/` — trigger-based hook configs (JSON + handler scripts)
-- `rules/` — **컨텍스트 예산이지 문서 폴더가 아니다.** 설치된 rule 은 `paths:` frontmatter 가 없으면 모든 프로젝트의 모든 세션에 로드된다. 그래서 `rules/common/` 에는 언제나 참인 불변 제약 4개만 둔다(`korean-language`·`git-workflow`·`security`·`coding-style`, 합계 <12KB). 언어·도메인 폴더(`python/`·`typescript/`·`rust/`·`web/`)는 전부 `paths:` 로 게이팅해 해당 파일을 건드릴 때만 로드된다. 절차·참고 자료(테스트 전략, 리뷰 체크리스트, 모델 라우팅 등)는 `docs/rules-reference/` 로 — 필요할 때 읽는다. 두 규칙은 `tests/scripts/install/workloads.test.js` 가 강제한다. `korean-language` 는 워크로드 선택과 무관하게 **항상 설치**된다(`select-assets.js` 의 `ALWAYS_INSTALLED` — `--no-core`·`--workload=rust` 로 core 를 빼도 따라온다).
+- `rules/` — **컨텍스트 예산이지 문서 폴더가 아니다.** 설치된 rule 은 `paths:` frontmatter 가 없으면 모든 프로젝트의 모든 세션에 로드된다. 그래서 `rules/common/` 에는 언제나 참인 불변 제약 4개만 둔다(`korean-language`·`git-workflow`·`security`·`coding-style`, 합계 <12KB). 언어·도메인 폴더(`python/`·`typescript/`·`rust/`·`web/`)는 `coding-style.md` 하나씩만 두고 `paths:` 로 게이팅해 해당 파일을 건드릴 때만 로드된다 — 이 환경에서 정해 둔 기본값과 읽을 스킬만 적는다. 절차·참고 자료(테스트 전략, 리뷰 체크리스트, 모델 라우팅 등)는 `docs/rules-reference/` 로 — 필요할 때 읽는다. 두 규칙은 `tests/scripts/install/workloads.test.js` 가 강제한다. `korean-language` 는 워크로드 선택과 무관하게 **항상 설치**된다(`select-assets.js` 의 `ALWAYS_INSTALLED` — `--no-core`·`--workload=rust` 로 core 를 빼도 따라온다).
 - `mcp-configs/` — MCP 설정(proxy-first). **커밋된 `proxy/config.json`(5개)이 실사용 SSOT** 이고, `--with-mcp` 는 워크로드 전체 기준으로 이 파일을 덮어써 65개까지 늘린 사고 전례가 있다(디스크 9Gi + 프록시 3.0GiB). MCP 만 다시 띄울 때는 `cd mcp-configs/proxy && docker compose --profile terraform up -d`. 카탈로그 구조·사고 상세는 **`mcp-configs/README.md`**.
 - `scripts/` — Node.js utilities for hooks, install/uninstall, audits
 - `tests/` — test suite for `scripts/`
-- `docs/rules-reference/` — 옛 `rules/common/` 중 상시 로드가 필요 없는 8개(`testing`·`patterns`·`performance`·`hooks`·`code-review`·`development-workflow`·`agents`·`model-routing`)와 rules 설치 안내 `README.md`. 설치되지 않으므로 컨텍스트를 먹지 않는다. 언어별 rule 의 `> This file extends …` 링크가 여기를 가리킨다.
-- `docs/hooks-policy.md` — 훅 판정 기준·은퇴 이력(어떤 훅이 왜 내려갔는지)·프로파일 CSV 분포·머지 동작·루프 제어 표. **훅을 추가·제거하려면 먼저 읽는다.** 프로파일별 훅 수 문장은 `scripts/ci/validate-hooks.js` 가 hooks.json 실측과 대조한다.
+- `docs/rules-reference/` — 상시 로드가 필요 없는 참고 문서 6개(`testing`·`performance`·`code-review`·`development-workflow`·`agents`·`model-routing`)와 rules 안내 `README.md`. 설치되지 않으므로 컨텍스트를 먹지 않는다.
+- `docs/hooks-policy.md` — 훅 판정 기준·은퇴 이력·병합 동작. **훅을 추가·제거하려면 먼저 읽는다.** 적어 둔 훅 수는 `scripts/ci/validate-hooks.js` 가 hooks.json 과 대조한다.
 - `docs/orca-dependencies.md` — Orca 와 `~/.claude` 를 공유하는 지점 전체(훅 11개·스킬 5종·역할 분리·점검 명령·Orca 없이 쓸 때).
 - `docs/harness-assets.md` · `docs/install-menu.md` — CLAUDE.md 에서 옮겨온 스킬·에이전트 카탈로그와 설치 메뉴 상세. CLAUDE.md 는 매 세션 100% 로드되므로 "작업할 때만 필요한 목록"은 여기 둔다.
 - `docs/` — long-form reference (writing guides, security guide, steering rules). `docs/plugin.md` 는 하네스와 함께 설치하는 동반 플러그인 목록(superpowers·codex·ui-ux-pro-max 등) — 이 플러그인들과 겹치는 하네스 자체 스킬(`tdd-workflow`·`verification-loop`·`codex-cli`·`design-system`)은 2026-07-26 제거됨. 새 스킬 추가 시 플러그인과의 중복 여부를 먼저 확인할 것.
 
 ## High-value Agents
 
-`agents/` 35종. 대표: `article-writer` · `content-creator` · `devops`(mutation 전 항상 plan/dry-run) · `translator-docs` · `deep-researcher`. 전체 목록과 선정 이유는 **`docs/harness-assets.md`**.
+`agents/` 10종 — 리뷰 `code-reviewer`(Opus, `/cross-review` 의 Claude 쪽)·`typescript-reviewer`, 조사 `deep-researcher`·`docs-lookup`·`code-explorer`, 기술 문서 `tech-writer-monolith`·`tech-doc-writer`·`tech-fidelity-auditor`·`doc-quality-detector`·`doc-clarity-reviewer`. 계획은 내장 `Plan`, 그 밖의 구현은 `general-purpose` 에 `model` 을 지정해 쓴다. 지운 에이전트와 대신 쓰는 것은 **`docs/harness-assets.md`**.
 
 ### Model Routing (per-agent model tiers)
 
@@ -64,24 +66,19 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 - 워크로드 흐름에 들어오는 kind 는 **agent·command·skill·rule** 4종. hooks·mcp 는 분류 밖이라 설치 후 별도로 묻는다(`--with-hooks` / `--with-mcp` / `--no-extras`).
 - 드리프트 점검: `npm run check-drift` — 레포가 깔아야 할 자산 vs 실제 심볼릭을 대조한다. 읽기 전용.
 - **settings.json 점검: `npm run optimize-settings`** — 읽기 전용이 기본이고 고칠 것이 있으면 exit 1, `-- --apply` 로 적용한다. 프로파일 유무·유효성, **모델 라인업**(별칭 핀·`availableModels` 가 현재 세대인지), 읽히지 않는 env(은퇴한 `HARNESS_*`, 현재 라인업에서 무효인 Claude Code 변수), 낮은 출력 한도, 평문 비밀값이 든 `settings.json.bak.*`(**값은 절대 출력하지 않고 sha+길이로만** 식별), 스킬 description 의 `skillListing*` 캡을 본다. 훅은 `merge-hooks.js`, 링크는 `check-drift.js` 담당이라 겹치지 않는다.
-- **컨텍스트 절감 목적으로 워크로드를 줄이는 건 헛수고다**(실측): 안 쓰는 워크로드 6개를 다 빼도 상시 비용은 13 tok 만 줄었다(`aws-rds`·`devops`·`integration`·`data-analysis` 는 MCP 분류용 키라 자산이 없다). 줄일 곳은 **상시 로드분**이다 — 다른 프로젝트 상시는 ≈10.4k tok(스킬 description 5.1k + 에이전트 2.6k + rules 1.8k + 커맨드 0.9k)이고, 이 레포 CLAUDE.md 는 이 레포 세션에만 얹힌다.
+- **컨텍스트 절감 목적으로 워크로드를 줄이는 건 헛수고다**(실측): 안 쓰는 워크로드 6개를 다 빼도 상시 비용은 13 tok 만 줄었다(`aws-rds`·`devops`·`integration`·`data-analysis` 는 MCP 분류용 키라 자산이 없다). 줄일 곳은 **상시 로드분**이다 — 다른 프로젝트 상시는 ≈8.3k tok(스킬 description 5.1k + 에이전트 0.8k + rules 1.8k + 커맨드 0.6k)이고, 이 레포 CLAUDE.md 는 이 레포 세션에만 얹힌다.
 
 메뉴 구조·플래그·워크로드 키 전체 목록은 **`docs/install-menu.md`**.
 
 ## Hooks
 
-**훅은 "되돌리기 어려운 행위 차단"만 담당한다.** 모델이 좋아질수록 훅을 늘리면 답변 품질이 *내려간다* — 스스로 판단해서 하려던 일을 매번 끼어들어 되돌리기 때문이다. 그래서 훅 수는 늘릴 대상이 아니라 줄일 대상이고, `Edit`·`Write`·`Stop` 에 붙는 코어 훅은 **0개**다. 품질·관찰·거버넌스는 커맨드(`/quality-gate`, `/code-review`)로 사람이 부를 때 돈다.
+**훅은 "되돌리기 어려운 행위 차단"만 담당한다.** 모델이 좋아질수록 훅을 늘리면 답변 품질이 *내려간다* — 스스로 판단해서 하려던 일을 매번 끼어들어 되돌리기 때문이다. 그래서 훅 수는 늘릴 대상이 아니라 줄일 대상이고, `Edit`·`Write`·`Stop` 에 붙는 코어 훅은 **0개**다. 품질 점검은 커맨드(`/cross-review`, `/quality-gate`)로 사람이 부를 때 돈다.
 
-코어에 넣을지는 두 질문으로 판정한다: **① 산출물에 독자가 있는가 ② 커맨드·rule·스킬로 커버되지 않는가.** 둘을 못 넘기면 옵트인으로 내린다.
-
-- `hooks/hooks.json` — **코어 2그룹**: `pre:bash:dispatcher`(Bash 프리플라이트) · `subagent:budget`(서브에이전트 예산 브리프). 전 프로파일에서 동일하게 2그룹이고, 프로파일은 그룹 수가 아니라 **dispatcher 내부 서브훅의 강도**만 바꾼다. 설치: `./install.sh --with-hooks` (또는 `install.ps1 -WithHooks`)
-- `hooks/hooks-optional.json` — **옵트인 28그룹**(품질 게이트·차단형·관찰 전부). `node scripts/install/merge-hooks.js --optional` 로 추가하고, `--optional` 없이 재실행하면 걷힌다(머지는 선언적이다). **standard 이상 전용** — minimal 에서 켜지는 것은 0개여야 한다
-- **프로파일 기본은 `minimal`** 이고 설치가 `settings.json` 의 `env.HARNESS_HOOK_PROFILE` 에 명시한다. 이미 값이 있으면 건드리지 않는다. `minimal` = 최소 가드레일만 / `standard` = + 경고 / `strict` = + 차단형. **`minimal` 에 훅을 추가하는 변경은 정의 위반이다**
+- `hooks/hooks.json` — **2그룹**: `pre:bash:dispatcher`(Bash 직전에 git 의 커밋·푸시 검사 우회를 막고, 기본 브랜치 푸시는 사용자에게 확인) · `subagent:budget`(서브에이전트 지침). 설치: `./install.sh --with-hooks` (또는 `install.ps1 -WithHooks`)
+- **프로파일 기본은 `minimal`** 이고 설치가 `settings.json` 의 `env.HARNESS_HOOK_PROFILE` 에 명시한다. 훅 수는 같고 `strict` 만 확인 대신 막는다
 - **`settings.json` 의 `hooks` 를 손으로 편집하지 않는다** — `merge-hooks.js` 를 쓴다. 소유권 판정은 "우리 스크립트를 우리 런처로 부르는가" 하나이므로 서드파티 훅(Orca 11개)은 자동 보존된다. `--dry-run` 으로 sweep 목록을 먼저 확인할 것
 
-루프 제어(무한 루프·컨텍스트 폭증·반복 실수·비용)는 **상시 훅이 아니라 루프를 돌릴 때 `--optional` 로 켠다.**
-
-판정 기준·은퇴 이력(왜 어떤 훅이 내려갔는지)·프로파일 CSV 분포·루프 제어 표는 **`docs/hooks-policy.md`**.
+쓰는 법은 `hooks/README.md`, 판정 기준과 은퇴 이력은 **`docs/hooks-policy.md`**.
 
 ## Orca Integration
 
@@ -97,7 +94,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 
 서브에이전트는 비용과 시간을 곱한다 — 각자 맥락을 다시 세우고, 다시 탐색하고, 보고하며, 메인 스레드는 그 보고를 다시 읽는다. 이득이 그 오버헤드를 분명히 넘을 때 위임한다. 아래 조건에 맞는 위임은 사용자에게 따로 묻지 않는다.
 
-위임한다: 서로 독립적이고 병렬로 나뉘는 큰 작업(여러 파일에 걸친 넓은 조사 등), rubric 이 정해진 역할(리뷰·감사·번역)을 사용자가 요청했을 때.
+위임한다: 서로 독립적이고 병렬로 나뉘는 큰 작업(여러 파일에 걸친 넓은 조사 등), rubric 이 정해진 역할(리뷰·조사·기술 문서)을 사용자가 요청했을 때.
 
 직접 한다: 도구 호출 몇 번으로 끝나는 일(파일 몇 개 읽기, 몇 군데 편집, 단순 검색·검증), 자기 작업의 재확인 — 검증은 메인 루프에서 한다.
 
@@ -106,7 +103,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 | 필요한 것 | 수단 |
 |---|---|
 | 지금 컨텍스트가 그대로 필요한 곁가지(조사·초안·교차검증) | **`fork`** — `Agent(subagent_type:"fork")`. 시스템 프롬프트·툴·모델·히스토리를 상속하고 프롬프트 캐시를 공유해 cold 보다 싸다. 단 fork 는 fork 를 못 만든다(1단) |
-| rubric 이 이미 정해진 역할(리뷰·감사·번역) | `agents/` 의 cold 에이전트 — 모델 티어를 내리고 툴을 좁힐 수 있다. rubric 스킬은 `skills:` frontmatter 로 preload 되어 있고(23/35), 판단 깊이는 `effort:` 로 박아뒀다 |
+| rubric 이 이미 정해진 역할(리뷰·조사·기술 문서) | `agents/` 의 cold 에이전트 — 모델 티어를 내리고 툴을 좁힐 수 있다. rubric 스킬은 `skills:` frontmatter 로 preload 되어 있고(8/10), 판단 깊이는 `effort:` 로 박아뒀다 |
 | 워크트리 격리·소유권 이전 | Orca (`orca-cli`) |
 | 추론 깊이 | 팬아웃이 아니라 effort 를 올린다(`/effort`) |
 
@@ -118,7 +115,7 @@ cold 에이전트도 **CLAUDE.md 계층과 `rules/` 는 자동으로 상속한�
 
 ## Self-evolution (학습 메커니즘)
 
-- **`/lessons`** (경량) — 반복 교정 교훈을 `skills/lessons-learned/SKILL.md` 에 한 줄씩 누적. `stop:capture-lessons`(optional)가 신호를 감지하면 권장 알림만 띄우고, **파일은 사용자 확인 후 `/lessons` 로만 기록한다**(자동 편집 안 함).
+- **`/lessons`** (경량) — 반복 교정 교훈을 `skills/lessons-learned/SKILL.md` 에 한 줄씩 누적. **사용자 확인 후에만 기록한다**(자동 편집 안 함).
 - **`/learn`** (중간, 패턴→skill) — 비자명한 문제 해결을 재사용 skill 1개로 추출. 품질 게이트(Save/Improve/Absorb/Drop)와 저장 위치(Global vs Project) 판정을 거친다.
 
 **자동 층위(instinct)는 없다.** 상시 관찰로 instinct 를 누적하던 continuous-learning-v2 는 산출물이 0이라 `627dd9f` 에서 제거됐다(-13,062줄). 다시 붙이려면 그 커밋을 되살리는 것이 아니라 관찰 결과가 **실제로 쓰이는 경로**(`/lessons` → `rules/`)부터 확인하고 시작한다.
@@ -129,8 +126,7 @@ cold 에이전트도 **CLAUDE.md 계층과 `rules/` 는 자동으로 상속한�
 
 ```bash
 node tests/run-all.js
-node tests/lib/utils.test.js
-node tests/hooks/hooks.test.js
+node tests/hooks/hooks-json.test.js
 ```
 
 ## Release — PR 머지 전 필수 3종
@@ -144,8 +140,8 @@ node tests/hooks/hooks.test.js
 ## Key Commands (subset)
 
 - `/plan` / `/feature-dev` — start work (TDD는 superpowers 플러그인의 `test-driven-development` 스킬)
-- `/code-review` / `/python-review` / `/rust-review` / `/fastapi-review`
-- `/build-fix` / `/rust-build` / `/test-coverage`
+- `/cross-review` — 코드 리뷰의 기본(Claude + Codex)
+- `/build-fix` / `/rust-test` / `/test-coverage`
 - `/refactor-clean` / `/security-scan` / `/quality-gate`
 - `/skill-create` / `/learn` / `/lessons`
 - `/save-session` / `/resume-session` / `/checkpoint`
@@ -163,7 +159,7 @@ README.md 를 새로 쓰거나 고칠 때는 **`readme-rule` 스킬**(`skills/re
 - Node.js >=22, plain CommonJS in `scripts/`
 - No TypeScript in this harness's own scripts (plain `.js`)
 - File naming: lowercase with hyphens
-- Hook scripts: prefer small, focused scripts (~200 lines is a good target for new hooks). Larger files are fine for orchestrators, lifecycle hooks (session-start, mcp-health-check), and gates (gateguard, block-no-verify) — split when a single file mixes concerns, not just because it's long.
+- Hook scripts: small and focused (under ~200 lines); shared parsing goes in `scripts/lib/`.
 - Hook scripts must exit 0 on non-critical errors so they never block the user's tool call.
 
 ## Origin

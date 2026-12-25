@@ -160,7 +160,6 @@ function runTests() {
     for (const line of lines) {
       assert.ok(line.includes(`CLAUDE_HOME="${home}"`), `missing quoted CLAUDE_HOME in: ${line}`);
     }
-    assert.ok(r.stdout.includes(`CLAUDE_HOME="${home}" node scripts/install/merge-hooks.js --optional`));
     fs.rmSync(home, { recursive: true, force: true });
   })) passed++; else failed++;
 
@@ -172,18 +171,7 @@ function runTests() {
     fs.symlinkSync(path.join(REPO_ROOT, 'skills', 'gone'), path.join(withHooks, 'skills', 'stale'));
     fs.writeFileSync(
       path.join(withHooks, 'settings.json'),
-      // A real harness hook command: launcher marker + a script we ship.
-      JSON.stringify({
-        hooks: {
-          Stop: [
-            {
-              matcher: '*',
-              id: 'stop:cost-tracker',
-              hooks: [{ command: 'node -e "plugin-hook-bootstrap.js" node scripts/hooks/cost-tracker.js' }]
-            }
-          ]
-        }
-      })
+      fs.readFileSync(path.join(REPO_ROOT, 'hooks', 'hooks.json'))
     );
     let out = run([`--claude-home=${withHooks}`, '--workload=core']).stdout;
     assert.ok(/--uninstall && .*--with-hooks/s.test(out), `expected --with-hooks:\n${out}`);

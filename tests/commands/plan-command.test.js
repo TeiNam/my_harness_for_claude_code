@@ -28,32 +28,11 @@ function readPlanCommand() {
 
 console.log('\n=== Testing /plan command prompt ===\n');
 
-// 2026-08-30: "인라인 기본" 규칙을 뒤집었다(하네스 전역 정책 — docs/rules-reference/agents.md
-// → Subagent Routing). 지켜야 할 불변식은 "위임을 피한다"가 아니라 **planner 가 없는 런타임에서도
-// /plan 이 동작한다**는 것 하나다. 에이전트 파일 없이 커맨드만 배포되는 설치가 존재하기 때문이다.
-test('/plan delegates to planner but degrades gracefully when it is missing', () => {
+// 자족적인 입력은 위임하고, 대화에 흩어진 요구사항은 맥락을 잃지 않는 길로 보낸다.
+test('/plan delegates self-contained input to the built-in Plan agent, and keeps context otherwise', () => {
   const source = readPlanCommand();
-
-  assert.ok(
-    source.includes('`planner` 에이전트에 위임한다'),
-    'Expected /plan to make planner delegation the default for self-contained input',
-  );
-  assert.ok(
-    /planner` 가 (이 런타임에 )?없/.test(source),
-    'Expected /plan to define a planner-unavailable fallback',
-  );
-  assert.ok(
-    source.includes('인라인'),
-    'Expected the fallback to be inline planning',
-  );
-  assert.ok(
-    source.includes("Agent type 'planner' not found"),
-    'Expected /plan to suppress the missing-agent error instead of surfacing it',
-  );
-  assert.ok(
-    source.includes('/fork-as planner'),
-    'Expected /plan to route conversation-dependent planning through a fork',
-  );
+  assert.ok(source.includes('내장 `Plan` 에이전트에 `model: "opus"` 로 위임한다'));
+  assert.ok(source.includes('`fork` 로 띄우거나 인라인으로'));
 });
 
 test('/plan preserves the explicit confirmation gate before code edits', () => {

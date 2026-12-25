@@ -4,15 +4,11 @@
 > 설치된 스킬의 `description` 은 이미 매 세션 로드되므로, 이 문서는 *어떤 자산이 왜 있는지*와
 > 워크로드 매핑을 기록하는 용도다.
 
-## High-value Agents
+## Agents (10)
 
-- `article-writer` — long-form articles, guides, blog posts, newsletters in distinctive voice
-- `content-creator` — platform-native social content (X, LinkedIn, newsletter, video scripts)
-- `devops` — AWS / Docker / Terraform / K8s; always plans/dry-runs before mutations
-- `translator-docs` — Korean / English bidirectional translation + README/API docs
-- `deep-researcher` — multi-source web research with citations
-
-The longer reviewer/architect agents (`code-reviewer`, `python-reviewer`, `typescript-reviewer`, `rust-reviewer`, `architect`, etc.) are kept alongside shorter counterparts — they overlap but are more detailed.
+- **리뷰**: `code-reviewer`(Opus — `/cross-review` 의 Claude 쪽), `typescript-reviewer`
+- **조사**: `deep-researcher`(exa + Brave), `docs-lookup`, `code-explorer`
+- **기술 문서** (`tech-writer` 스킬이 부른다): `tech-writer-monolith`, `tech-doc-writer`, `tech-fidelity-auditor`, `doc-quality-detector`, `doc-clarity-reviewer`
 
 ### Model Routing (per-agent model tiers)
 
@@ -40,11 +36,53 @@ Filled-in (real content, not placeholder):
 - **Backend**: `skills/fastapi-backend-best-practices/` (기능 폴더 레이아웃, 라우터 단위 인증·OpenAPI 규율과 계약 테스트, 라이브러리 선택, 현재 버전의 함정), `skills/rust-patterns/`(기본값 + 컴파일러가 통과시키는 설계 실수)
 - **Fable 운영 (`core`)**: `skills/fable-mode/` — Fable 5.2 세션의 역할(단독 난제 해결·오케스트레이션 마스터·최종 판정)과 공식 Fable 5.2 지침에 맞춘 운영 규칙, 위임 브리프 양식, Opus→Fable 승격 기준. Fable 세션에서 모델 미지정 서브에이전트가 Fable 을 상속하는 비용 함정을 막는다(실측). `evals/skills/fable-*` 로 측정.
 - **README 배지 (`core`)**: `skills/readme-rule/` — README 생성·업데이트 때 상단을 배지 → 한 문장 설명 → GIF/데모 → 복붙되는 Quick Start 순서로 구성하고, 프로젝트 파일에서 실제 쓰는 기술만 배지로 올린다. 후원 배지는 origin owner 가 `teinam` 일 때만. 옛 `docs/rules-reference/readme-rule.md` 를 스킬로 옮겼다(문서는 읽으라고 적어둬야만 쓰였다).
-- **보안 감사 (`core`)**: `skills/security-audit/` (origin: cloudflare/security-audit-skill, MIT — 2026-12-13 상류 `b76cf16` 을 벤더링) — 코드베이스 전체 감사(unit review → 두 번째 에이전트의 검증 → cross-unit pass), 변경 1건 diff review(CI 게이트 포함), 위협 모델 초안, 6단계 감사. 방금 쓴 코드를 보는 `security-reviewer`(이 스킬을 preload), `.claude` 설정을 스캔하는 `security-scan` 과 층이 다르다 — 기존 코드에서 결함을 찾아 독립 검증하는 감사 워크플로다. **상류 파일은 고치지 않는다**: 상류 스크립트가 마크다운을 줄 단위로 파싱해 프롬프트 패킷을 만들기 때문이다. 그래서 `validate-skills` 의 레이아웃 검사·`--fix-toc`(`VENDORED_SKILLS`)와 ESLint 에서 제외했고, `.gitattributes` 로 LF 를 고정했다. 하네스가 더한 것은 셋뿐이다 — `SKILL.md` frontmatter 의 `origin`·`workloads` 두 줄, MIT `LICENSE`, 상류 테스트(`*.test.cjs`·`*.test.py`) 제외(픽스처에 든 U+202E 가 `check-unicode-safety` 에 걸린다). 갱신할 때는 상류를 덮어쓴 뒤 이 셋을 다시 적용한다: `D=$(mktemp -d) && git clone --depth 1 https://github.com/cloudflare/security-audit-skill.git "$D" && rm -rf skills/security-audit && cp -RL "$D/skills/security-audit" skills/security-audit && cp "$D/LICENSE" skills/security-audit/ && find skills/security-audit -name '*.test.*' -delete` (frontmatter 두 줄은 그 뒤에 손으로 다시 넣는다). 하네스는 스킬을 심볼릭 링크로 설치하므로 `plan-units.cjs` 가 "symlink 로 도달했다"는 경고를 낸다 — 경고가 안내하는 대로 실제 경로를 `SKILL_DIR` 로 쓰고, 감사 도중에는 하네스 레포를 pull 하지 않는다. 전체 감사는 리뷰어 에이전트를 수십 개 띄우고(상류 실측: 중간 규모 레포 1~2.5시간·$17~51) 리뷰어가 세션 모델을 그대로 쓰므로, Fable 세션이 아니라 Opus 세션에서 돌리거나 모델을 지정한다.
+- **보안 감사 (`core`)**: `skills/security-audit/` (origin: cloudflare/security-audit-skill, MIT — 2026-12-13 상류 `b76cf16` 을 벤더링) — 코드베이스 전체 감사(unit review → 두 번째 에이전트의 검증 → cross-unit pass), 변경 1건 diff review(CI 게이트 포함), 위협 모델 초안, 6단계 감사. 변경마다 도는 `/cross-review`, `.claude` 설정을 스캔하는 `security-scan` 과 층이 다르다 — 기존 코드에서 결함을 찾아 독립 검증하는 감사 워크플로다. **상류 파일은 고치지 않는다**: 상류 스크립트가 마크다운을 줄 단위로 파싱해 프롬프트 패킷을 만들기 때문이다. 그래서 `validate-skills` 의 레이아웃 검사·`--fix-toc`(`VENDORED_SKILLS`)와 ESLint 에서 제외했고, `.gitattributes` 로 LF 를 고정했다. 하네스가 더한 것은 셋뿐이다 — `SKILL.md` frontmatter 의 `origin`·`workloads` 두 줄, MIT `LICENSE`, 상류 테스트(`*.test.cjs`·`*.test.py`) 제외(픽스처에 든 U+202E 가 `check-unicode-safety` 에 걸린다). 갱신할 때는 상류를 덮어쓴 뒤 이 셋을 다시 적용한다: `D=$(mktemp -d) && git clone --depth 1 https://github.com/cloudflare/security-audit-skill.git "$D" && rm -rf skills/security-audit && cp -RL "$D/skills/security-audit" skills/security-audit && cp "$D/LICENSE" skills/security-audit/ && find skills/security-audit -name '*.test.*' -delete` (frontmatter 두 줄은 그 뒤에 손으로 다시 넣는다). 하네스는 스킬을 심볼릭 링크로 설치하므로 `plan-units.cjs` 가 "symlink 로 도달했다"는 경고를 낸다 — 경고가 안내하는 대로 실제 경로를 `SKILL_DIR` 로 쓰고, 감사 도중에는 하네스 레포를 pull 하지 않는다. 전체 감사는 리뷰어 에이전트를 수십 개 띄우고(상류 실측: 중간 규모 레포 1~2.5시간·$17~51) 리뷰어가 세션 모델을 그대로 쓰므로, Fable 세션이 아니라 Opus 세션에서 돌리거나 모델을 지정한다.
 - **Writing**: `skills/brand-voice/`, `skills/crosspost/`, `skills/frontend-slides/`, `skills/ppt-authoring/`, `skills/tech-writer/`
 - **Tech Writer (기술 문서 작성·윤문)**: `skills/tech-writer/` — 한/영 기술 문서를 새로 쓰거나(write) 기존 초안을 윤문(polish)하는 오케스트레이터. `references/` 3종(quick-rules, tech-doc-taxonomy, tech-writing-playbook)과 전용 에이전트 5종(`tech-doc-writer`, `doc-clarity-reviewer`, `doc-quality-detector`, `tech-fidelity-auditor`, `tech-writer-monolith`)을 둔다. `${CLAUDE_SKILL_DIR}` 토큰 치환으로 경로 독립. `writing` 워크로드로 통합.
-- **Humanize (한글 AI 티 제거)**: 2026-09-25 상류 공식 플러그인 `humanize-korean@im-not-ai` 로 이관했다(스킬 4 + 에이전트 9, 상시 ~988 tok). 하네스 사본이 동기화 PR(#44·#48)을 거듭해도 상류보다 뒤처졌기 때문이다(이관 시점 monolith 14줄·taxonomist 10줄 차이). 커맨드는 `/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`. 잃은 것: 하네스가 덧붙이던 `effort`·`skills:` preload·`tools` 제한·`workloads` 게이팅 — 모델 티어는 상류 frontmatter 를 따른다. 하네스에는 상류에 없는 `humanize-web-architect`(lab, 웹 확장 설계)만 남긴다.
+- **Humanize (한글 AI 티 제거)**: 2026-09-25 상류 공식 플러그인 `humanize-korean@im-not-ai` 로 이관했다(스킬 4 + 에이전트 9, 상시 ~988 tok). 하네스 사본이 동기화 PR(#44·#48)을 거듭해도 상류보다 뒤처졌기 때문이다(이관 시점 monolith 14줄·taxonomist 10줄 차이). 커맨드는 `/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`. 잃은 것: 하네스가 덧붙이던 `effort`·`skills:` preload·`tools` 제한·`workloads` 게이팅 — 모델 티어는 상류 frontmatter 를 따른다.
 - **Social Content (LinkedIn 개인 브랜딩 콘텐츠 제작)**: origin: charlie947/social-media-skills. 기술 문서/블로깅용 `writing` 워크로드와 분리했으므로 글쓰기 카테고리에서 "기술 문서"만 고르면 이 13종은 끌려오지 않는다. 설치 시 글쓰기 › 소셜 상세 tier(`--writing-social=`)로 파이프라인 단계별 3그룹을 골라 담는다 — **`social-voice`**(`voice-builder`(voice.md/about-me.md 생성), `newsletter-voice`, `profile-optimizer`) → **`social-content`**(콘텐츠 제작·검증: `post-writer`(프레임워크 모드 포함), `hook-generator`, `content-matrix`, `pinned-comment`, `reels-scripting`, `post-scorer`, `analytics-dashboard`) → **`social-visual`**(`graphic-designer`(화이트보드·브랜드 인포그래픽·명언 그래픽), `gemini-carousel`, `youtube-thumbnail`). `reels-scripting`은 `APIFY_API_TOKEN`·`GOOGLE_AI_API_KEY` 환경변수 필요.
+
+## 제거 이력 — 2026-12-25 (에이전트 35 → 10, 커맨드 35 → 24, rules 27 → 8, 훅 30 → 2그룹)
+
+판정 기준은 **실제로 불렸는가**다. 11월 12일부터 6주간의 세션 기록에서 한 번도 불리지 않은 에이전트 24개와,
+같은 일을 하는 자산이 있는 `security-reviewer` 를 지웠다. 커맨드는 8월 30일부터 직접 입력한 2,686건에 하나도
+없었고, 모델이 부른 것도 `cross-review` 14회와 `feature-dev` 1회뿐이었다.
+
+되살리기: `git log --diff-filter=D --format=%h -1 -- agents/devops.md` 로 커밋을 찾아
+`git checkout <커밋>^ -- agents/devops.md`.
+
+| 지운 에이전트 | 대신 쓰는 것 |
+|---|---|
+| `planner`, `architect`, `code-architect` | 내장 `Plan`(`model: "opus"`), `superpowers:writing-plans` |
+| `python-reviewer`, `rust-reviewer`, `fastapi-reviewer` | `code-reviewer` 가 언어에 맞는 스킬을 읽는다 |
+| `security-reviewer` | `/cross-review`, 깊이 볼 때 `security-audit` 스킬. 보안 결함 14종을 심은 코드에서 `code-reviewer` 도 3회 모두 전부 찾았다 |
+| `build-error-resolver`, `rust-build-resolver`, `pytorch-build-resolver` | `/build-fix`. pytorch 쪽은 폐기된 `torch.cuda.amp` 를 안내하고 있었다 |
+| `tdd-guide`, `pr-test-analyzer`, `e2e-runner` | `superpowers:test-driven-development`, `e2e-testing` 스킬 |
+| `performance-optimizer` | 세션이 직접. 출처가 불분명한 npm 패키지를 `npx` 로 실행하게 했고 지표도 낡았다(FID, TTI) |
+| `refactor-cleaner`, `doc-updater` | `/refactor-clean`, `/update-docs`. 개발이 멈춘 `ts-prune`·`depcheck` 와 없는 스크립트를 안내했다 |
+| `mle-reviewer`, `loop-operator`, `humanize-web-architect` | 없음. 각각 부를 수 없는 에이전트를 부르라고 했고, 꺼진 훅에 기댔고, 설치된 적이 없다 |
+| `devops` | `deployment-patterns`·`docker-patterns`·`aws-cloud` 스킬. 비밀값 조회까지 자동 허용했다 |
+| `seo-specialist`, `a11y-architect` | `seo-geo-aeo`, `frontend-patterns` 스킬 |
+| `article-writer`, `content-creator`, `translator-docs` | `brand-voice`·`crosspost`·`post-writer`·`tech-writer` 스킬 |
+
+| 지운 커맨드 | 이유 |
+|---|---|
+| `code-review`, `review-pr`, `python-review`, `rust-review`, `fastapi-review` | `/cross-review` 하나로 모은다 |
+| `rust-build` | 부르던 에이전트가 없어졌다. `/build-fix` 를 쓴다 |
+| `loop-start`, `loop-status` | 켜던 훅이 없어졌다. Claude Code 의 `/loop`·`/goal` 을 쓴다 |
+| `sessions`, `setup-pm` | 기록을 쌓고 설정을 읽던 훅이 없어졌다 |
+| `harness-audit` | 부르는 스크립트가 이미 없어 동작하지 않았다 |
+
+rules 는 언어마다 `coding-style.md` 하나로 합치고 19개를 지웠다. `hooks.md` 4개는 하네스가 없앤 편집 훅을 다시
+붙이라고 했고, 나머지는 모델이 이미 아는 일반론이거나 스킬과 겹쳤다. 훅은 `docs/hooks-policy.md` 의 은퇴 이력에 있다.
+
+남긴 에이전트도 줄였다. 결함을 심은 코드로 전후를 3회씩 비교했다.
+
+| 에이전트 | 줄 수 | 결과 |
+|---|---|---|
+| `code-reviewer` | 367 → 30 | 심각한 결함은 전후 모두 전부 찾음. 덜 눈에 띄는 실제 결함은 Opus 31 → 37, Sonnet 29 → 36 (39점 만점) |
+| `typescript-reviewer` | 123 → 36 | 결함 12종을 전후 모두 전부 찾음 |
+| `code-explorer` | 80 → 21 | 같은 파일들을 짚고, `파일:줄` 근거가 16~17개에서 32~33개로 늘었다 |
 
 ## 통합 이력 — 2026-12-25 (65 → 61종, 개발)
 

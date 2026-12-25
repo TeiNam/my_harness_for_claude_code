@@ -10,12 +10,10 @@
  * id-less groups written by older installers. Groups the user added themselves
  * (no harness id, no harness script path) are preserved.
  *
- * hooks.json holds the minimal core stack. hooks-optional.json holds the
- * opt-in quality/observability/blocking stack; add it with --optional.
- *
  * Usage:
- *   node scripts/install/merge-hooks.js               Merge core (writes settings.json)
- *   node scripts/install/merge-hooks.js --optional    Merge core + optional stack
+ *   node scripts/install/merge-hooks.js               Merge (writes settings.json)
+ *   node scripts/install/merge-hooks.js --if-installed  Merge only when harness hooks are
+ *                                                       already there; exit 3 when they are not
  *   node scripts/install/merge-hooks.js --dry-run     Print plan, do not write
  *   node scripts/install/merge-hooks.js --uninstall   Remove all harness-owned hooks
  *   node scripts/install/merge-hooks.js --hooks <path>  Use alternate hooks.json
@@ -49,29 +47,34 @@ const VALID_HOOK_PROFILES = ['minimal', 'standard', 'strict'];
 const SCRIPTS_HOOKS_PREFIX = /scripts["'\s,\\/]+hooks["'\s,\\/]+/;
 
 /**
+ * Launchers of hooks we no longer ship. settings.json written by an older install
+ * can still call them, and those groups must be recognised to be swept.
+ */
+const RETIRED_LAUNCHERS = ['plugin-hook-bootstrap.js', 'run-with-flags.js'];
+
+/**
  * Every harness hook is launched through one of our own files, and each name here
  * is harness-specific rather than a generic convention. Requiring one of them *in
  * addition to* a shipped basename is what separates our
- * `scripts/hooks/cost-tracker.js` from a vendor's identically-named file.
+ * `scripts/hooks/subagent-budget.js` from a vendor's identically-named file.
  *
  * `CLAUDE_PLUGIN_ROOT` deliberately does NOT appear: every plugin reads that env
  * var, so any plugin shipping a file whose basename matches one of ours (a
  * `session-end.js`, say) would have been claimed — and deleted — as ours.
  *
- * `subagent-budget.js` is listed because that hook's inline launcher resolves the
- * root itself instead of going through plugin-hook-bootstrap or run-with-flags;
- * the basename is unique enough to stand in as its fingerprint. If a new hook
- * launches some third way, add its marker here and the "every shipped group is
- * recognised" test will tell you if you forgot.
+ * Today's hooks look for the harness root under `_harness`, a directory name only
+ * this harness uses, so that is the fingerprint. The retired launchers cover older
+ * installs. The "every shipped group is recognised" test tells you if a new hook
+ * launches some other way.
  *
  * Hard limit, accepted: a command string can always be imitated. A plugin that
- * shipped its own `scripts/hooks/run-with-flags.js` would be read as ours. Static
+ * shipped its own `scripts/hooks/subagent-budget.js` would be read as ours. Static
  * text is all settings.json gives us — harness hooks resolve their root at
  * runtime, so there is no absolute path to compare. These names are coined here
  * rather than generic, which is as far as the signal goes; the timestamped backup
  * and the `--dry-run` sweep list are what make a wrong call recoverable.
  */
-const HARNESS_LAUNCHER_MARKERS = ['plugin-hook-bootstrap', 'run-with-flags', 'subagent-budget.js'];
+const HARNESS_LAUNCHER_MARKERS = ["'_harness'", ...RETIRED_LAUNCHERS];
 
 let harnessScriptNamesCache = null;
 
@@ -81,8 +84,8 @@ function harnessScriptNames() {
   // A repo-local read that fails is not a normal condition. Treating it as "no
   // scripts" would silently make every legacy group unrecognizable, so the merge
   // would append duplicates instead of replacing them. Fail loudly instead.
-  const names = fs.readdirSync(dir).filter(f => f.endsWith('.js') || f.endsWith('.sh'));
-  harnessScriptNamesCache = new Set(names);
+  const names = fs.readdirSync(dir).filter(f => f.endsWith('.js'));
+  harnessScriptNamesCache = new Set([...names, ...RETIRED_LAUNCHERS]);
   return harnessScriptNamesCache;
 }
 
@@ -116,12 +119,12 @@ function referencesHarnessScript(command) {
 
 function parseArgs(argv) {
   const args = argv.slice(2);
-  const flags = { dryRun: false, uninstall: false, optional: false, hooksPath: null, settingsPath: null };
+  const flags = { dryRun: false, uninstall: false, ifInstalled: false, hooksPath: null, settingsPath: null };
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
     if (a === '--dry-run') flags.dryRun = true;
     else if (a === '--uninstall') flags.uninstall = true;
-    else if (a === '--optional') flags.optional = true;
+    else if (a === '--if-installed') flags.ifInstalled = true;
     else if (a === '--hooks') flags.hooksPath = args[++i];
     else if (a === '--settings') flags.settingsPath = args[++i];
     else if (a === '-h' || a === '--help') flags.help = true;
@@ -235,36 +238,18 @@ function uninstallEvent(existingGroups) {
   return (existingGroups || []).filter(group => !runsHarnessScript(group));
 }
 
-/**
- * Load the core hooks doc, plus hooks-optional.json when it is in scope.
- * Uninstall always loads both so retired/optional ids are swept too.
- */
-function loadHooksDocs(corePath, flags = {}) {
-  const core = readJson(corePath);
-  if (!core || !core.hooks) {
-    throw new Error(`hooks.json missing or invalid: ${corePath}`);
-  }
-
-  const optionalPath = path.join(path.dirname(corePath), 'hooks-optional.json');
-  const wantOptional = flags.optional || flags.uninstall;
-  const optional = wantOptional ? readJson(optionalPath) : null;
-  if (!optional || !optional.hooks) {
-    // --optional with no readable file would silently sweep the optional stack
-    // instead of installing it. Fail loudly rather than doing the opposite.
-    if (flags.optional) {
-      throw new Error(`--optional requested but hooks-optional.json missing or invalid: ${optionalPath}`);
-    }
-    return { doc: core, sources: [corePath] };
-  }
-
-  const merged = { ...core, hooks: {} };
-  for (const src of [core, optional]) {
-    for (const [event, groups] of Object.entries(src.hooks)) {
-      merged.hooks[event] = [...(merged.hooks[event] || []), ...groups];
-    }
-  }
-  return { doc: merged, sources: [corePath, optionalPath] };
+function loadHooksDoc(hooksPath) {
+  const doc = readJson(hooksPath);
+  if (!doc || !doc.hooks) throw new Error(`hooks.json missing or invalid: ${hooksPath}`);
+  return doc;
 }
+
+const NOT_INSTALLED_EXIT_CODE = 3;
+
+const hasHarnessHooks = settings => Object.values(settings.hooks || {}).some(groups => (groups || []).some(runsHarnessScript));
+
+/** Claude Code drops `id` and `description` when it rewrites the file, so they never count as a change. */
+const withoutLabels = settings => JSON.stringify(settings, (key, value) => (key === 'id' || key === 'description' ? undefined : value));
 
 function describeGroup(group) {
   if (group && typeof group.id === 'string' && group.id) return group.id;
@@ -283,8 +268,8 @@ function planMerge(settings, hooksDoc) {
     const existingIds = new Set(existing.filter(g => g && g.id).map(g => g.id));
 
     // Ids collide per event, not globally: hooks live under an event key, so a
-    // foreign PreToolUse group named `stop:cost-tracker` never contends with our
-    // Stop group of that name.
+    // foreign PreToolUse group named `subagent:budget` never contends with our
+    // SubagentStart group of that name.
     const eventIds = new Set(hooksDoc.hooks[event].filter(g => g && typeof g.id === 'string').map(g => g.id));
 
     // A group that claims one of our ids but runs someone else's script is a
@@ -338,7 +323,7 @@ function planMerge(settings, hooksDoc) {
   return { next, summary };
 }
 
-function planUninstall(settings, _hooksDoc) {
+function planUninstall(settings) {
   // No id set needed: ownership here is decided purely by the script a group runs,
   // so a foreign hook that borrowed a harness id is left alone.
   const next = JSON.parse(JSON.stringify(settings || {}));
@@ -373,26 +358,6 @@ function printPlan(label, summary) {
     console.log(`  ${k} (${list.length}):`);
     list.forEach(id => console.log(`    - ${id}`));
   }
-}
-
-/**
- * 옵트인 스택은 `standard` 이상에서만 의미가 있다. `minimal` 은 "최소한의 가드레일만"
- * 이라는 프로파일이므로 optional 훅 전원이 `standard,strict`(차단형은 `strict`)로
- * 게이팅돼 있다 — minimal 에 깔면 매 이벤트마다 프로세스만 뜨고 빈손으로 끝난다.
- * 설치 자체를 막지는 않는다(프로파일은 프로젝트별로 올릴 수 있다). 대신 알린다.
- */
-function warnOptionalNeedsProfile(settings) {
-  const profile = String((settings && settings.env && settings.env.HARNESS_HOOK_PROFILE) || 'minimal')
-    .trim()
-    .toLowerCase();
-  if (profile !== 'minimal') return;
-  console.log(
-    '\n  WARNING: 옵트인 스택을 머지했지만 HARNESS_HOOK_PROFILE 이 minimal 입니다.' +
-      '\n  minimal 은 최소 가드레일만 두는 프로파일이라 이 훅들은 하나도 켜지지 않습니다' +
-      '\n  (프로세스만 뜨고 빈손으로 끝납니다). 쓰려면 둘 중 하나로:' +
-      '\n    - 프로젝트 .claude/settings.json 에 env.HARNESS_HOOK_PROFILE="standard"' +
-      '\n    - 또는 이 머지를 되돌리기: node scripts/install/merge-hooks.js'
-  );
 }
 
 /**
@@ -440,9 +405,9 @@ function main(argv = process.argv) {
         'merge-hooks.js — Merge hooks/hooks.json into ~/.claude/settings.json',
         '',
         'Flags:',
-        '  --optional           Also merge hooks-optional.json (quality/blocking stack)',
+        '  --if-installed       Merge only when harness hooks are already there (exit 3 when not)',
         '  --dry-run            Print plan, do not write',
-        '  --uninstall          Remove all harness-owned hooks (core + optional + legacy)',
+        '  --uninstall          Remove all harness-owned hooks (current and retired)',
         '  --hooks <path>       Path to hooks.json (default: <repo>/hooks/hooks.json)',
         '  --settings <path>    Path to settings.json (default: $CLAUDE_HOME/settings.json)',
         '  -h, --help           Show this help'
@@ -455,18 +420,18 @@ function main(argv = process.argv) {
   const hooksPath = flags.hooksPath || path.join(repoRoot, 'hooks', 'hooks.json');
   const settingsPath = flags.settingsPath || path.join(defaultClaudeHome(), 'settings.json');
 
-  const { doc: hooksDoc, sources } = loadHooksDocs(hooksPath, flags);
   const settings = readJson(settingsPath) || {};
-
-  const { next, summary } = flags.uninstall ? planUninstall(settings, hooksDoc) : planMerge(settings, hooksDoc);
+  if (flags.ifInstalled && !hasHarnessHooks(settings)) {
+    console.log('No harness hooks in settings.json — nothing to refresh.');
+    return NOT_INSTALLED_EXIT_CODE;
+  }
+  const { next, summary } = flags.uninstall ? planUninstall(settings) : planMerge(settings, loadHooksDoc(hooksPath));
   const profileNote = flags.uninstall ? removeDefaultHookProfile(next) : applyDefaultHookProfile(next);
 
-  console.log(`hooks files:   ${sources.join(', ')}`);
+  console.log(`hooks file:    ${hooksPath}`);
   console.log(`settings file: ${settingsPath}`);
   printPlan(flags.uninstall ? 'uninstall' : 'merge', summary);
   if (profileNote) console.log(`\n[env] ${profileNote}`);
-
-  if (flags.optional && !flags.uninstall) warnOptionalNeedsProfile(settings);
 
   if (summary.mixedGroups && summary.mixedGroups.length) {
     console.log(
@@ -489,6 +454,11 @@ function main(argv = process.argv) {
     return 0;
   }
 
+  if (withoutLabels(settings) === withoutLabels(next)) {
+    console.log('\nAlready up to date — settings.json not written.');
+    return 0;
+  }
+
   const backup = backupSettings(settingsPath);
   if (backup) console.log(`\nbackup: ${backup}`);
   writeJson(settingsPath, next);
@@ -508,7 +478,7 @@ if (require.main === module) {
 module.exports = {
   parseArgs,
   collectHarnessIds,
-  loadHooksDocs,
+  loadHooksDoc,
   planMerge,
   planUninstall,
   looksLikeHarnessId,

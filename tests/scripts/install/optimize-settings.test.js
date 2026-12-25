@@ -17,14 +17,12 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const SCRIPT = path.join(__dirname, '..', '..', '..', 'scripts', 'install', 'optimize-settings.js');
-const { audit, applyFixes, isSecretName, harnessEnvNamesReadByCode, envNamesUsedOnlyByOptionalStack } = require('../../../scripts/install/optimize-settings');
+const { audit, applyFixes, isSecretName, harnessEnvNamesReadByCode } = require('../../../scripts/install/optimize-settings');
 const { LINEUP, expectedLineup, resolveModelId, stripVariant } = require('../../../scripts/lib/model-lineup');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
 
 // A name no shipped script reads, so it must be reported dead.
 const RETIRED = 'HARNESS_RETIRED_TEST_ONLY';
-// Read only by an opt-in hook, so it is inert while the profile is minimal.
-const OPTIONAL_ONLY = 'HARNESS_CONTEXT_MONITOR_COST_WARNINGS';
 // A value that must never appear in output.
 const FAKE_SECRET = 'zzz-not-a-real-key-3f9a1c7e-do-not-print';
 
@@ -131,19 +129,16 @@ function runTests() {
     fs.rmSync(home, { recursive: true, force: true });
   })) passed++; else failed++;
 
-  if (test('calls an optional-stack env inert under minimal, not under standard', () => {
-    assert.ok(envNamesUsedOnlyByOptionalStack(REPO_ROOT).has(OPTIONAL_ONLY), `${OPTIONAL_ONLY} should be optional-only`);
-
-    const minimal = tmpHome({ env: { HARNESS_HOOK_PROFILE: 'minimal', [OPTIONAL_ONLY]: 'off' } });
-    const a = auditHome(minimal);
-    assert.deepStrictEqual(a.findings['inert-env'].map(f => f.name), [OPTIONAL_ONLY]);
-    assert.strictEqual(a.actionable, 0, 'inert is informational — nothing to fix');
-    fs.rmSync(minimal, { recursive: true, force: true });
-
-    const standard = tmpHome({ env: { HARNESS_HOOK_PROFILE: 'standard', [OPTIONAL_ONLY]: 'off' } });
-    const b = auditHome(standard);
-    assert.deepStrictEqual(b.findings['inert-env'], [], 'the value has an effect at standard');
-    fs.rmSync(standard, { recursive: true, force: true });
+  if (test('a settings.json that does not parse is reported and never overwritten', () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'harness-optimize-'));
+    const file = path.join(home, 'settings.json');
+    const broken = '{ "permissions": { "allow": ["Bash(ls *)"] }, }';
+    fs.writeFileSync(file, broken);
+    const r = run(home, ['--apply']);
+    assert.notStrictEqual(r.code, 0);
+    assert.match(r.stderr, /settings\.json/);
+    assert.strictEqual(fs.readFileSync(file, 'utf8'), broken);
+    fs.rmSync(home, { recursive: true, force: true });
   })) passed++; else failed++;
 
   if (test('finds a secret-bearing backup and never prints the value', () => {

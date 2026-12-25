@@ -37,7 +37,6 @@
   #    하네스 사본(skills/humanize-korean + 에이전트 9종 + /humanize·/humanize-redo)이
   #    동기화 PR 을 거듭해도 상류보다 뒤처져서 공식 플러그인으로 넘겼다.
   #    커맨드: /humanize-korean:humanize · humanize-redo · humanize-scan
-  #    상류에 없는 humanize-web-architect(lab)만 하네스에 남는다.
   claude plugin marketplace add epoko77-ai/im-not-ai
   claude plugin install humanize-korean@im-not-ai
 

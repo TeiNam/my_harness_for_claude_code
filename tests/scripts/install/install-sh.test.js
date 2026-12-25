@@ -128,6 +128,38 @@ function runTests() {
     fs.rmSync(home, { recursive: true, force: true });
   })) passed++; else failed++;
 
+  // 옛 실행 줄은 지워진 스크립트를 부른다. 재설치가 고치지 않으면 훅이 조용히 꺼진다.
+  if (test('reinstall refreshes harness hooks that are already installed, without being asked', () => {
+    const home = tmp('hooks-refresh');
+    const settings = path.join(home, 'settings.json');
+    const old = `node -e "require('scripts/hooks/plugin-hook-bootstrap.js')" node scripts/hooks/pre-bash-dispatcher.js`;
+    fs.writeFileSync(settings, JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: old }] }] } }));
+    const r = runInstall(['--workload=core', '--no-extras'], home);
+    assert.strictEqual(r.status, 0, r.stderr || r.stdout);
+    const after = fs.readFileSync(settings, 'utf8');
+    assert.ok(!after.includes('plugin-hook-bootstrap') && after.includes('pre-bash-dispatcher.js'), after);
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
+  if (test('a plain install does not add hooks nobody asked for', () => {
+    const home = tmp('hooks-none');
+    const r = runInstall(['--workload=core', '--no-extras'], home);
+    assert.strictEqual(r.status, 0, r.stderr || r.stdout);
+    assert.ok(!fs.existsSync(path.join(home, 'settings.json')));
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
+  if (test('a failed hook merge is not reported as done', () => {
+    const home = tmp('hooks-fail');
+    const settings = path.join(home, 'settings.json');
+    fs.writeFileSync(settings, '{ broken');
+    const r = runInstall(['--workload=core', '--with-hooks'], home);
+    assert.notStrictEqual(r.status, 0);
+    assert.ok(!r.stdout.includes('hooks merged into'), r.stdout);
+    assert.strictEqual(fs.readFileSync(settings, 'utf8'), '{ broken');
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
   console.log(`\nResults: Passed: ${passed}, Failed: ${failed}`);
   return failed === 0;
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "totalCommands": 35,
+  "totalCommands": 24,
   "commands": [
     {
       "command": "aside",
@@ -39,15 +39,6 @@
       "path": "commands/checkpoint.md"
     },
     {
-      "command": "code-review",
-      "description": "Code review — local uncommitted changes or GitHub·Gitea PR (pass PR number/URL for PR mode)",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/code-review.md"
-    },
-    {
       "command": "cross-review",
       "description": "코드 리뷰의 기본 경로(\"리뷰해줘\"·\"2way 리뷰\"·\"크로스 리뷰\") — 현재 diff(또는 PR)를 code-reviewer(Claude Opus)와 OpenAI Codex 가 따로 읽고, 두 결과를 대조·검증한다",
       "type": "testing",
@@ -55,15 +46,6 @@
       "allAgents": [],
       "skills": [],
       "path": "commands/cross-review.md"
-    },
-    {
-      "command": "fastapi-review",
-      "description": "Review a FastAPI application for architecture, async correctness, dependency injection, Pydantic schemas, security, performance, and testability.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/fastapi-review.md"
     },
     {
       "command": "feature-dev",
@@ -84,15 +66,6 @@
       "path": "commands/fork-as.md"
     },
     {
-      "command": "harness-audit",
-      "description": "Run a deterministic repository harness audit and return a prioritized scorecard.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/harness-audit.md"
-    },
-    {
       "command": "learn",
       "description": "Extract reusable patterns from the session, self-evaluate quality before saving, and determine the right save location (Global vs Project).",
       "type": "review",
@@ -111,24 +84,6 @@
         "lessons-learned"
       ],
       "path": "commands/lessons.md"
-    },
-    {
-      "command": "loop-start",
-      "description": "Start a managed autonomous loop pattern with safety defaults and explicit stop conditions.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/loop-start.md"
-    },
-    {
-      "command": "loop-status",
-      "description": "Inspect active loop state, progress, failure signals, and recommended intervention.",
-      "type": "general",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/loop-status.md"
     },
     {
       "command": "model-route",
@@ -152,12 +107,8 @@
       "command": "plan",
       "description": "Restate requirements, assess risks, and create step-by-step implementation plan. WAIT for user CONFIRM before touching any code.",
       "type": "testing",
-      "primaryAgents": [
-        "planner"
-      ],
-      "allAgents": [
-        "planner"
-      ],
+      "primaryAgents": [],
+      "allAgents": [],
       "skills": [],
       "path": "commands/plan.md"
     },
@@ -178,19 +129,6 @@
       "allAgents": [],
       "skills": [],
       "path": "commands/project-init.md"
-    },
-    {
-      "command": "python-review",
-      "description": "Comprehensive Python code review for PEP 8 compliance, type hints, security, and Pythonic idioms. Invokes the python-reviewer agent.",
-      "type": "testing",
-      "primaryAgents": [
-        "python-reviewer"
-      ],
-      "allAgents": [
-        "python-reviewer"
-      ],
-      "skills": [],
-      "path": "commands/python-review.md"
     },
     {
       "command": "quality-gate",
@@ -220,45 +158,6 @@
       "path": "commands/resume-session.md"
     },
     {
-      "command": "review-pr",
-      "description": "Comprehensive PR review using specialized agents",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/review-pr.md"
-    },
-    {
-      "command": "rust-build",
-      "description": "Fix Rust build errors, borrow checker issues, and dependency problems incrementally. Invokes the rust-build-resolver agent for minimal, surgical fixes.",
-      "type": "testing",
-      "primaryAgents": [
-        "rust-build-resolver"
-      ],
-      "allAgents": [
-        "rust-build-resolver"
-      ],
-      "skills": [
-        "rust-patterns"
-      ],
-      "path": "commands/rust-build.md"
-    },
-    {
-      "command": "rust-review",
-      "description": "Comprehensive Rust code review for ownership, lifetimes, error handling, unsafe usage, and idiomatic patterns. Invokes the rust-reviewer agent.",
-      "type": "testing",
-      "primaryAgents": [
-        "rust-reviewer"
-      ],
-      "allAgents": [
-        "rust-reviewer"
-      ],
-      "skills": [
-        "rust-patterns"
-      ],
-      "path": "commands/rust-review.md"
-    },
-    {
       "command": "rust-test",
       "description": "Enforce TDD workflow for Rust. Write tests first, then implement. Verify 80%+ coverage with cargo-llvm-cov.",
       "type": "testing",
@@ -282,34 +181,12 @@
       "command": "security-scan",
       "description": "Run AgentShield against agent, hook, MCP, permission, and secret surfaces.",
       "type": "review",
-      "primaryAgents": [
-        "security-reviewer"
-      ],
-      "allAgents": [
-        "security-reviewer"
-      ],
+      "primaryAgents": [],
+      "allAgents": [],
       "skills": [
         "security-scan"
       ],
       "path": "commands/security-scan.md"
-    },
-    {
-      "command": "sessions",
-      "description": "Manage Claude Code session history, aliases, and session metadata.",
-      "type": "general",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/sessions.md"
-    },
-    {
-      "command": "setup-pm",
-      "description": "Configure your preferred package manager (npm/pnpm/yarn/bun)",
-      "type": "build",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/setup-pm.md"
     },
     {
       "command": "skill-create",
@@ -350,43 +227,21 @@
   ],
   "statistics": {
     "byType": {
-      "build": 1,
-      "general": 3,
+      "general": 1,
       "orchestration": 1,
       "planning": 1,
       "refactoring": 1,
       "review": 4,
-      "testing": 24
+      "testing": 16
     },
-    "topAgents": [
-      {
-        "agent": "planner",
-        "count": 1
-      },
-      {
-        "agent": "python-reviewer",
-        "count": 1
-      },
-      {
-        "agent": "rust-build-resolver",
-        "count": 1
-      },
-      {
-        "agent": "rust-reviewer",
-        "count": 1
-      },
-      {
-        "agent": "security-reviewer",
-        "count": 1
-      }
-    ],
+    "topAgents": [],
     "topSkills": [
       {
-        "skill": "rust-patterns",
-        "count": 3
+        "skill": "lessons-learned",
+        "count": 1
       },
       {
-        "skill": "lessons-learned",
+        "skill": "rust-patterns",
         "count": 1
       },
       {

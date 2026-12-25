@@ -187,7 +187,7 @@ Artifacts referenced:
 
 Next steps:
   - $PR_CLI pr view <number> --web   → open in browser
-  - /code-review <number>            → review the PR
+  - /cross-review <number>           → review the PR
   - gh pr merge <number> --squash --delete-branch                → merge when ready (gh)
   - gt pr merge <number> --method squash --delete-branch --yes   → merge when ready (gt)
 ```

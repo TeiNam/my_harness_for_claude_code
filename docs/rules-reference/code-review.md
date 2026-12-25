@@ -38,7 +38,7 @@ Before marking code complete:
 
 ## Security Review Triggers
 
-**STOP and use security-reviewer agent when:**
+**Load the `security-audit` skill as well when the change touches:**
 
 - Authentication or authorization code
 - User input handling
@@ -57,29 +57,12 @@ Before marking code complete:
 | MEDIUM | Maintainability concern | **INFO** - Consider fixing |
 | LOW | Style or minor suggestion | **NOTE** - Optional |
 
-## Agent Usage
+## How to run a review
 
-Use these agents for code review:
-
-| Agent | Purpose |
-|-------|---------|
-| **code-reviewer** | General code quality, patterns, best practices |
-| **security-reviewer** | Security vulnerabilities, OWASP Top 10 |
-| **typescript-reviewer** | TypeScript/JavaScript specific issues |
-| **python-reviewer** | Python specific issues |
-| **go-reviewer** | Go specific issues |
-| **rust-reviewer** | Rust specific issues |
-
-## Review Workflow
-
-```
-1. Run git diff to understand changes
-2. Check security checklist first
-3. Review code quality checklist
-4. Run relevant tests
-5. Verify coverage >= 80%
-6. Use appropriate agent for detailed review
-```
+`/cross-review` is the default. It sends the change to `code-reviewer` (Claude Opus) and to
+Codex at the same time, then compares and verifies what the two report. `code-reviewer` loads
+the skill for the language it sees. Use `typescript-reviewer` on its own only for a TypeScript
+or React review, and `easy-rdbms:rdbms-reviewer` for schemas and migrations.
 
 ## Common Issues to Catch
 

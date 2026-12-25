@@ -101,7 +101,6 @@ const RULES = [
   { pattern: /^vite([-_]|$)/i, groups: ['frontend'] },
   { pattern: /^nextjs([-_]|$)/i, groups: ['frontend'] },
   { pattern: /^frontend([-_]|$)/i, groups: ['frontend'] },
-  { pattern: /^a11y[-_]architect$/i, groups: ['frontend'] },
   { pattern: /^design[-_]system$/i, groups: ['frontend'] },
   { pattern: /^liquid[-_]glass[-_]design$/i, groups: ['frontend'] },
   { pattern: /^motion[-_]/i, groups: ['frontend'] },
@@ -223,19 +222,15 @@ function classifyIdentifier(identifier, kind) {
 /**
  * Classify a rules/ file by its parent folder. Uses the folder, not the
  * basename, because rule basenames are generic.
- *
- * rules/python/fastapi.md 만 python-backend 한정으로 좁힌다 (파일명 기반 보정).
  */
 function classifyRulePath(relativePath) {
   const parts = relativePath.split(/[\\/]/).filter(Boolean);
-  // parts[0] === 'rules', parts[1] === folder, parts[parts.length - 1] === filename
+  // parts[0] === 'rules', parts[1] === folder
   const folder = (parts[1] || '').toLowerCase();
-  const baseName = (parts[parts.length - 1] || '').replace(/\.md$/i, '').toLowerCase();
   switch (folder) {
     case 'common':
       return ['core'];
     case 'python':
-      if (baseName === 'fastapi') return ['python-backend'];
       return ['python-backend', 'python-data'];
     case 'rust':
       return ['rust'];

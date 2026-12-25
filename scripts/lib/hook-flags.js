@@ -1,76 +1,22 @@
-#!/usr/bin/env node
-/**
- * Shared hook enable/disable controls.
- *
- * Controls:
- * - HARNESS_HOOK_PROFILE=minimal|standard|strict (default: minimal)
- * - HARNESS_DISABLED_HOOKS=comma,separated,hook,ids
- */
-
 'use strict';
+
+/**
+ * 훅 설정을 읽는다.
+ *
+ * - HARNESS_HOOK_PROFILE=minimal|standard|strict (기본 minimal). 훅 수는 같고, strict 만 확인 대신 막는다.
+ * - HARNESS_DISABLED_HOOKS=id,id 로 하나씩 끈다.
+ */
 
 const VALID_PROFILES = new Set(['minimal', 'standard', 'strict']);
 
-function normalizeId(value) {
-  return String(value || '').trim().toLowerCase();
-}
-
 function getHookProfile() {
-  const raw = String(
-    process.env.HARNESS_HOOK_PROFILE || 'minimal'
-  ).trim().toLowerCase();
-  return VALID_PROFILES.has(raw) ? raw : 'minimal';
+  const profile = (process.env.HARNESS_HOOK_PROFILE ?? '').trim().toLowerCase();
+  return VALID_PROFILES.has(profile) ? profile : 'minimal';
 }
 
-function getDisabledHookIds() {
-  const raw = String(process.env.HARNESS_DISABLED_HOOKS || '');
-  if (!raw.trim()) return new Set();
-
-  return new Set(
-    raw
-      .split(',')
-      .map(v => normalizeId(v))
-      .filter(Boolean)
-  );
+function isHookEnabled(id) {
+  const disabled = (process.env.HARNESS_DISABLED_HOOKS ?? '').split(',').map(name => name.trim().toLowerCase());
+  return !disabled.includes(id);
 }
 
-function parseProfiles(rawProfiles, fallback = ['standard', 'strict']) {
-  if (!rawProfiles) return [...fallback];
-
-  if (Array.isArray(rawProfiles)) {
-    const parsed = rawProfiles
-      .map(v => String(v || '').trim().toLowerCase())
-      .filter(v => VALID_PROFILES.has(v));
-    return parsed.length > 0 ? parsed : [...fallback];
-  }
-
-  const parsed = String(rawProfiles)
-    .split(',')
-    .map(v => v.trim().toLowerCase())
-    .filter(v => VALID_PROFILES.has(v));
-
-  return parsed.length > 0 ? parsed : [...fallback];
-}
-
-function isHookEnabled(hookId, options = {}) {
-  const id = normalizeId(hookId);
-  if (!id) return true;
-
-  const disabled = getDisabledHookIds();
-  if (disabled.has(id)) {
-    return false;
-  }
-
-  const profile = getHookProfile();
-  const allowedProfiles = parseProfiles(options.profiles);
-  return allowedProfiles.includes(profile);
-}
-
-module.exports = {
-  VALID_PROFILES,
-  normalizeId,
-  getHookProfile,
-  getDisabledHookIds,
-  parseProfiles,
-  isHookEnabled,
-};
+module.exports = { getHookProfile, isHookEnabled };

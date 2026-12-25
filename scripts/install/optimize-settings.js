@@ -12,7 +12,6 @@
  *   hook-profile     `env.HARNESS_HOOK_PROFILE` 이 있고 유효한가 (없으면 minimal 기록)
  *   dead-env         하네스가 더 읽지 않는 `HARNESS_*` env — 훅이 은퇴하면 남는 찌꺼기.
  *                    현재 라인업에서 Claude Code 가 읽지 않는 env 도 여기서 본다
- *   inert-env        옵트인 훅만 읽는 `HARNESS_*` env 인데 프로파일이 minimal (보고만)
  *   secret-backups   `settings.json.bak.*` 사본에 평문 비밀값이 있는지 (값은 절대 출력하지 않음)
  *   skill-listing    설치된 스킬 description 이 `skillListing*` 캡에 걸리는지 (보고만)
  *   model-lineup     별칭 핀과 `availableModels` 가 현재 세대(`scripts/lib/model-lineup.js`)인지
@@ -130,71 +129,6 @@ function harnessEnvNamesReadByCode(root) {
   walk(path.join(root, 'scripts'));
   walk(path.join(root, 'hooks'));
   return names;
-}
-
-/**
- * 옵트인 스택(hooks-optional.json)만 부르는 스크립트가 읽는 env 이름.
- * 프로파일이 minimal 이면 이 값들은 아무 효과가 없다 — 지우지는 않고 알린다.
- *
- * @param {string} root
- * @returns {Set<string>}
- */
-function envNamesUsedOnlyByOptionalStack(root) {
-  const scriptsOf = file => {
-    const doc = readJson(path.join(root, 'hooks', file));
-    const out = new Set();
-    for (const groups of Object.values((doc && doc.hooks) || {})) {
-      for (const g of groups) {
-        for (const h of g.hooks || []) {
-          for (const m of String(h.command || '').matchAll(/scripts[\\/]hooks[\\/]([a-z0-9-]+\.js)/g)) out.add(m[1]);
-        }
-      }
-    }
-    return out;
-  };
-
-  // 훅이 부르는 진입점만으로는 부족하다 — 그 스크립트가 require 하는 것까지 따라간다.
-  const expand = names => {
-    const seen = new Set();
-    const queue = [...names];
-    while (queue.length) {
-      const name = queue.pop();
-      if (seen.has(name)) continue;
-      seen.add(name);
-      let src;
-      try {
-        src = fs.readFileSync(path.join(root, 'scripts', 'hooks', name), 'utf8');
-      } catch {
-        continue;
-      }
-      for (const m of src.matchAll(/require\('\.\/([a-z0-9-]+)'\)/g)) queue.push(`${m[1]}.js`);
-    }
-    return seen;
-  };
-
-  const core = expand(scriptsOf('hooks.json'));
-  const optional = expand(scriptsOf('hooks-optional.json'));
-
-  const envOf = name => {
-    const out = new Set();
-    try {
-      const src = fs.readFileSync(path.join(root, 'scripts', 'hooks', name), 'utf8');
-      for (const m of src.matchAll(/HARNESS_[A-Z0-9_]+/g)) out.add(m[0]);
-    } catch {
-      /* 없으면 기여분 0 */
-    }
-    return out;
-  };
-
-  const coreEnv = new Set();
-  for (const s of core) for (const v of envOf(s)) coreEnv.add(v);
-
-  const optionalOnly = new Set();
-  for (const s of optional) {
-    if (core.has(s)) continue;
-    for (const v of envOf(s)) if (!coreEnv.has(v)) optionalOnly.add(v);
-  }
-  return optionalOnly;
 }
 
 /**
@@ -322,7 +256,11 @@ function auditModelLineup(settings, processEnv) {
  */
 function audit({ claudeHome, settingsPath, root, processEnv = process.env }) {
   const settings = readJson(settingsPath) || {};
-  const findings = { 'hook-profile': [], 'dead-env': [], 'inert-env': [], 'secret-backups': [], 'skill-listing': [], 'model-lineup': [] };
+  // 문법 오류를 빈 설정으로 보면 --apply 가 권한·훅을 모두 지운 파일로 덮어쓴다
+  if (!readJson(settingsPath) && fs.existsSync(settingsPath) && fs.readFileSync(settingsPath, 'utf8').trim()) {
+    throw new Error(`${settingsPath} 을(를) JSON 으로 읽을 수 없습니다. 문법 오류를 고친 뒤 다시 실행하세요.`);
+  }
+  const findings = { 'hook-profile': [], 'dead-env': [], 'secret-backups': [], 'skill-listing': [], 'model-lineup': [] };
 
   const profile = String((settings.env && settings.env.HARNESS_HOOK_PROFILE) || '')
     .trim()
@@ -343,7 +281,6 @@ function audit({ claudeHome, settingsPath, root, processEnv = process.env }) {
   }
 
   const readByCode = harnessEnvNamesReadByCode(root);
-  const optionalOnly = envNamesUsedOnlyByOptionalStack(root);
   const effectiveProfile = VALID_HOOK_PROFILES.includes(profile) ? profile : DEFAULT_HOOK_PROFILE;
 
   for (const name of Object.keys(settings.env || {})) {
@@ -352,12 +289,6 @@ function audit({ claudeHome, settingsPath, root, processEnv = process.env }) {
     if (name === 'HARNESS_HOOK_PROFILE') continue;
     if (!readByCode.has(name)) {
       findings['dead-env'].push({ name, detail: '이 레포의 어떤 스크립트도 읽지 않습니다', fixable: true });
-    } else if (optionalOnly.has(name) && effectiveProfile === DEFAULT_HOOK_PROFILE) {
-      findings['inert-env'].push({
-        name,
-        detail: `옵트인 훅만 읽는 값인데 프로파일이 ${effectiveProfile} 이라 효과가 없습니다`,
-        fixable: false
-      });
     }
   }
 
@@ -515,7 +446,6 @@ module.exports = {
   auditModelLineup,
   applyFixes,
   harnessEnvNamesReadByCode,
-  envNamesUsedOnlyByOptionalStack,
   measureSkillListing,
   findSecretBackups,
   isSecretName,

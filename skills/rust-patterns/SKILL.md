@@ -12,7 +12,7 @@ workloads: [rust]
 
 # Rust Patterns
 
-`rules/rust/` loads with any `.rs` file and covers style, naming, errors, testing and security. This page has the choices those rules leave open, and what a review must catch because the compiler won't.
+`rules/rust/` loads with any `.rs` file and holds the one-line defaults. This page has the choices behind them, and what a review must catch because the compiler won't.
 
 ## Defaults
 

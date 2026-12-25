@@ -1,6 +1,6 @@
 {
   "name": "my-harness-for-claude-code",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "private": true,
   "description": "Personal Claude Code harness — agents, skills, commands, hooks, rules, and MCP configs tailored to my workloads",
   "license": "MIT",
@@ -19,8 +19,7 @@
     "eval:skills": "node scripts/eval-skills.js"
   },
   "dependencies": {
-    "ajv": "^8.20.0",
-    "sql.js": "^1.17.0"
+    "ajv": "^8.20.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

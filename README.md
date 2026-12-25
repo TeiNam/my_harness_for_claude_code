@@ -2,9 +2,9 @@
 
 ![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933.svg)
 ![Python](https://img.shields.io/badge/Python-3.x-3776AB.svg)
-![ESLint](https://img.shields.io/badge/ESLint-9.x-4B32C3.svg)
-![Tests](https://img.shields.io/badge/tests-1615%20passing-brightgreen.svg)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI/CD-2088FF.svg)
+![ESLint](https://img.shields.io/badge/ESLint-10.x-4B32C3.svg)
+![Tests](https://img.shields.io/badge/tests-572%20passing-brightgreen.svg)
+![Gitea Actions](https://img.shields.io/badge/Gitea%20Actions-CI-609926.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
 
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/teinam)
@@ -40,14 +40,14 @@ No drift — global install matches the repo selection.
 
 | 디렉터리 | 항목 수 | 설명 |
 |---|---:|---|
-| `agents/` | 35 | 위임 가능한 서브에이전트 (planner, reviewers, build-resolvers, devops, translator-docs, deep-researcher, tech-writer 등) |
-| `commands/` | 35 | 슬래시 커맨드 (frontmatter 기반 markdown) |
+| `agents/` | 10 | 위임 가능한 서브에이전트 (코드 리뷰 2, 조사 3, 기술 문서 5) |
+| `commands/` | 24 | 슬래시 커맨드 (frontmatter 기반 markdown) |
 | `skills/` | 61 | 도메인 지식·워크플로 정의 (NoSQL / FastAPI / Obsidian 플러그인 / AI / TUI 에이전트 / 문서 생성(PDF) / 다이어그램(drawio — archify 는 skills CLI 외부 설치) / 글쓰기 / 소셜 콘텐츠 / 랜딩페이지 디자인 / 보안 감사 등) |
-| `rules/` | 27 | common 4개(상시 로드되는 불변 제약) + 언어별 23개(typescript / python / rust / web) — 절차·참고 문서는 `docs/rules-reference/` |
-| `hooks/` | 2 + 28 | 코어 훅 2그룹(기본 설치 — 되돌리기 어려운 행위 차단만) + 옵트인 28그룹 (실행 스크립트 40종) |
+| `rules/` | 8 | common 4개(상시 로드되는 불변 제약) + 언어별 1개씩(python / rust / typescript / web, 해당 파일을 건드릴 때만 로드) — 절차·참고 문서는 `docs/rules-reference/` |
+| `hooks/` | 2 | Bash 직전의 git 검사(커밋·푸시 검사 우회 차단, 기본 브랜치 푸시 확인)와 서브에이전트 지침 |
 | `mcp-configs/` | — | MCP 서버 설정 샘플 |
-| `scripts/` | — | 훅 핸들러 / 설치 / CI 검증 / 세션 관리 도구 |
-| `tests/` | — | 1615개 테스트 (검증기 + 라이브러리 + 훅 + 통합) |
+| `scripts/` | — | 훅 핸들러 / 설치 / CI 검증 / 스킬 평가 |
+| `tests/` | — | 572개 테스트 (검증기 + 설치 + 훅) |
 | `docs/` | — | 장문 가이드(글쓰기 / 보안)와 steering 규칙 |
 
 상세 인덱스는 `docs/COMMAND-REGISTRY.json`에 자동 생성되어 있습니다.
@@ -64,9 +64,9 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 | 별칭 | 현재 매핑 | 성격 | 대표 에이전트 |
 |---|---|---|---|
 | `fable` | **Fable 5.2** | Opus 위 티어(토큰당 2× Opus — $8/$40, 캐시 읽기는 Opus 와 동일, thinking 상시). 역할 셋: ① Opus 가 못 푼 어렵고 복잡한 문제를 단독으로 해결 ② 오케스트레이션 마스터(계획·위임·판정은 Fable, 실행은 하위 티어) ③ 회복 불가 게이트의 최종 판정 1콜. 운영 규칙은 `fable-mode` 스킬 | (frontmatter 배정 0건 — 세션 `/model fable`·per-call·fork 로만 사용) |
-| `opus` | **Opus 5.6** | **기본 모델**(기본 effort `medium`) — 메인 세션의 일상 코딩과, 답의 형태가 미정인 일: 설계·미지의 원인 진단·사실 보존 판정·미분류 패턴 발견·보안/적대적 리뷰. 더 필요하면 먼저 effort(`high`→`xhigh`→`max`)를 올린다. 30일 데이터 보관이 필수인 모델이다(model-routing.md → Data retention) | `architect`, `planner`, `deep-researcher`, `code-reviewer`, `security-reviewer`, fidelity 감사관, 최종 리뷰어 |
-| `sonnet` | **Sonnet 5.6** | 기준이 이미 주어진 일: 명세가 정해진 구현·리팩터·rubric 대조 스캔·리포트대로 윤문·원인이 확정된 수리 | 언어별 리뷰어, `code-architect`, `code-explorer`, `devops`, `tdd-guide`, `refactor-cleaner`, 탐지기, 작성가/윤문가 |
-| `haiku` | **Haiku 5.5** | 기계적 편집·검색·문서 스캐폴딩 (Bedrock 은 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 핀 필요) | `doc-updater`, `docs-lookup`, 고빈도 워커 |
+| `opus` | **Opus 5.6** | **기본 모델**(기본 effort `medium`) — 메인 세션의 일상 코딩과, 답의 형태가 미정인 일: 설계·미지의 원인 진단·사실 보존 판정·미분류 패턴 발견·보안/적대적 리뷰. 더 필요하면 먼저 effort(`high`→`xhigh`→`max`)를 올린다. 30일 데이터 보관이 필수인 모델이다(model-routing.md → Data retention) | `code-reviewer`, `deep-researcher`, `tech-fidelity-auditor`, `doc-clarity-reviewer`, 내장 `Plan` |
+| `sonnet` | **Sonnet 5.6** | 기준이 이미 주어진 일: 명세가 정해진 구현·리팩터·rubric 대조 스캔·리포트대로 윤문·원인이 확정된 수리 | `typescript-reviewer`, `code-explorer`, `doc-quality-detector`, `tech-doc-writer`, `tech-writer-monolith` |
+| `haiku` | **Haiku 5.5** | 기계적 편집·검색·문서 스캐폴딩 (Bedrock 은 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 핀 필요) | `docs-lookup`, 고빈도 워커 |
 
 **티어를 가르는 질문은 "박스가 열려 있는가"입니다.** 추론 깊이는 답의 형태가 미정일 때만 의미가 있습니다. taxonomy·rubric 이 이미 있거나 원인과 해결이 확정된 상태에서 실행만 하는 일은 탐색 공간이 없으므로 Sonnet 5.6 으로 충분합니다. **여기에 opus 를 붙이는 것이 에이전트 함대에서 가장 흔한 낭비였습니다.** 반대로 설계·미지의 원인 진단·의미 보존 판정처럼 답을 스스로 만들어야 하는 일은 Opus 5.6 을 씁니다. Opus 위 사다리는 **effort 먼저**(`high`→`xhigh`) → Opus 가 그래도 못 풀면 **`fable`**(Fable 5.2 — 난제는 단독으로, 여러 티어에 걸친 일은 오케스트레이션 마스터로) → 그다음은 위가 아니라 **옆(Codex, 다른 모델 패밀리)**입니다.
 
@@ -76,11 +76,11 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 
 ## 핵심 에이전트
 
-- `article-writer`, `content-creator` — 장문 글 / 플랫폼별 소셜 콘텐츠 워크플로
-- `devops` — AWS / Docker / Terraform / K8s, 변경 전 plan·dry-run 우선
-- `translator-docs` — 한국어 / 영어 양방향 번역 + README·API 문서
-- `deep-researcher` — 출처 인용을 갖춘 멀티 소스 웹 리서치
-- `code-reviewer`, `python-reviewer`, `typescript-reviewer`, `rust-reviewer`, `architect` — 언어별 리뷰어와 아키텍트 조합
+- `code-reviewer` — `/cross-review` 의 Claude 쪽. Codex 와 서로 모르게 같은 변경을 읽고, 두 결과를 대조합니다
+- `typescript-reviewer` — TypeScript·React 변경만 따로 볼 때
+- `deep-researcher` — exa·Brave 로 찾아 출처를 붙이는 웹 리서치
+- `docs-lookup`, `code-explorer` — 최신 공식 문서 확인, 기존 기능의 흐름 추적
+- `tech-writer-monolith` 외 4종 — 기술 문서 작성·윤문·사실 검증 (`tech-writer` 스킬이 부릅니다)
 
 ## 핵심 스킬
 
@@ -92,7 +92,7 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 - **AI / 클라우드**: `claude-api`, `aws-bedrock`, `aws-cloud`, `aws-finops`(FinOps Foundation Framework + AWS 비용관리), `realtime-stt-huggingface`, `cost-aware-llm-pipeline`
 - **데이터 분석**: `python-data-analysis`(pandas/polars/duckdb 도구), `duckdb-patterns`
 - **Codex (교차 모델)**: codex 플러그인(openai/codex-plugin-cc, `docs/plugin.md`) — 다른 모델 패밀리의 독립 리뷰·tie-break·대규모 기계적 편집 오프로드. 하네스 자체 스킬은 플러그인과 중복이라 제거.
-- **보안 감사**: `security-audit`(origin: cloudflare/security-audit-skill, MIT) — 코드베이스 전체 감사·변경 1건 diff review·위협 모델 초안. 찾은 결함은 두 번째 에이전트가 검증합니다. 상류를 그대로 벤더링했고 `core` 워크로드입니다. `security-reviewer` 에이전트가 이 스킬을 preload 하고, `.claude` 설정 스캔은 `security-scan`.
+- **보안 감사**: `security-audit`(origin: cloudflare/security-audit-skill, MIT) — 코드베이스 전체 감사·변경 1건 diff review·위협 모델 초안. 찾은 결함은 두 번째 에이전트가 검증합니다. 상류를 그대로 벤더링했고 `core` 워크로드입니다. `.claude` 설정 스캔은 `security-scan`.
 - **문서 생성**: `pdf`(HTML→PDF 는 Playwright, 편집은 pypdf, 좌표 배치는 reportlab — 한글 깨짐 처리 포함). Word·Excel 은 모델이 python-docx·openpyxl 로 직접 처리한다. 슬라이드는 `ppt-authoring`·`frontend-slides`. `core` 워크로드.
 - **글쓰기**: `brand-voice`(장문 초안 포함), `crosspost`(리퍼포징·블로그 크로스포스트 포함), `frontend-slides`, `ppt-authoring`, `tech-writer`(한/영 기술 문서 작성·윤문 오케스트레이터, 5개 전용 에이전트)
 - **소셜 콘텐츠 (LinkedIn 개인 브랜딩)**: 13종, origin: charlie947/social-media-skills. `writing`과 분리된 별도 워크로드이며, 파이프라인 단계별 3그룹으로 나뉩니다 — **`social-voice`**(`voice-builder`, `newsletter-voice`, `profile-optimizer`) → **`social-content`**(`post-writer`(프레임워크 모드 포함), `post-scorer`, `hook-generator`, `content-matrix`, `pinned-comment`, `reels-scripting`, `analytics-dashboard`) → **`social-visual`**(`graphic-designer`(화이트보드·브랜드 인포그래픽·명언 그래픽), `gemini-carousel`, `youtube-thumbnail`). 설치 시 글쓰기 › 소셜 상세 tier(`--writing-social=`)로 골라 담습니다.
@@ -107,7 +107,6 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 - **`aws-finops` 스킬** — FinOps Foundation Framework(Inform/Optimize/Operate) 기반 비용관리. Cost Explorer·CUR·Budgets·Anomaly Detection, 태깅·Cost Categories, Savings Plans vs RI, Compute Optimizer, 단위경제학, showback/chargeback. `finops` 워크로드.
 - **`cost-aware-llm-pipeline` 스킬** — 토큰·비용 추적과 모델 라우팅으로 Bedrock 호출 비용을 통제.
 - **`claude-api` 스킬** — Bedrock과 Anthropic 직접 SDK를 함께 쓸 때의 스트리밍·tool use·캐싱 패턴.
-- **연계 에이전트** — `devops`(plan·dry-run 우선의 AWS 변경), `security-reviewer`(IAM·자격증명·SDK 호출 경로 점검), `architect`(추론 파이프라인·리트라이/백오프 설계).
 
 워크로드 설치 시 `--category=ai,cloud` (또는 `--workload=ai,cloud`) 를 고르면 위 자산만 골라 설치합니다. 관련 트리거 키워드: `bedrock-runtime`, `Converse`, `InvokeModel`, `BedrockAgent`, `retrieve_and_generate`, `guardrail`, `inference profile`, `provisioned throughput`.
 
@@ -171,8 +170,8 @@ Python(데이터 분석 / FastAPI), Rust, React + Vite + TypeScript, Obsidian �
 ```
 
 선택한 워크로드(agent·command·skill·rule)를 설치하고, **워크로드 밖인
-hooks·mcp 는 설치 후 대화형 터미널(TTY)일 때 추가 설치할지 물어봅니다.** `--with-hooks`
-를 지정하면 hooks 를 묻지 않고 바로 병합하고, `--with-mcp` 를 지정하면 MCP proxy 를 묻지 않고
+hooks·mcp 는 설치 후 대화형 터미널(TTY)일 때 추가 설치할지 물어봅니다.** 이미
+하네스 훅을 쓰고 있으면 묻지 않고 새 버전에 맞춥니다. `--with-hooks` 를 지정하면 hooks 를 묻지 않고 바로 병합하고, `--with-mcp` 를 지정하면 MCP proxy 를 묻지 않고
 바로 기동합니다(둘 다 비대화형에서도 동작). `--no-extras` 또는 비대화형(CI·파이프)
 이면 프롬프트 없이 워크로드만 설치합니다.
 
@@ -200,8 +199,6 @@ Windows 10+ + Developer Mode 또는 관리자 권한이 필요합니다 (심볼�
 
 훅 병합은 **선언적**입니다 — 실행 후 하네스 소유분은 머지한 집합과 정확히 일치하고, 은퇴한 훅은 자동으로 걷힙니다. 소유권은 `id` 가 아니라 **어떤 스크립트를 부르는가**로 판정하므로(Claude Code 가 `settings.json` 을 재작성할 때 `id` 를 떨어뜨립니다) 사용자·서드파티 훅은 보존됩니다. 변경 전 `settings.json.bak.<ISO>` 백업을 남깁니다. 판정 기준과 은퇴 이력은 `docs/hooks-policy.md`.
 
-`hooks/prompt-pack.json`은 실행용이 아닌 참고용 프롬프트 모음으로, `hooks/README-prompt-pack.md`를 참고해 세션이나 `CLAUDE.md`에 직접 붙여 사용합니다.
-
 ## 동반 플러그인 (하네스와 같이 설치)
 
 설치 스크립트는 플러그인을 건드리지 않습니다 — 아래는 손으로 설치하며, 명령 전체는 `docs/plugin.md`.
@@ -215,7 +212,7 @@ Windows 10+ + Developer Mode 또는 관리자 권한이 필요합니다 (심볼�
 | `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill | ~709 tok | 디자인 시스템·UI 스타일링 — 하네스 자체 `design-system` 스킬은 중복이라 제거됨 |
 | `claude-dashboard` | uppinote20/claude-dashboard | ~89 tok | **statusLine 담당** — 하네스 `harness-statusline.js`는 등록 대상이 아닌 죽은 경로라 2026-08 제거. |
 | `easy-rdbms` | TeiNam/easy-rdbms | ~1,768 tok | MySQL·PostgreSQL·SQLite 모델링·리뷰 — `bcb4bcb` 에서 하네스 밖으로 뺀 RDBMS 자산의 도착지. 상시 비용 2위라 RDBMS 작업을 하지 않는 기간에는 빼도 됩니다 |
-| `humanize-korean` | epoko77-ai/im-not-ai | ~581 tok | 한글 AI 티 제거(`/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`) — 2026-09-25 하네스 사본을 걷고 상류 플러그인을 SSOT 로 삼음. 하네스에는 `humanize-web-architect`(lab)만 남음 |
+| `humanize-korean` | epoko77-ai/im-not-ai | ~581 tok | 한글 AI 티 제거(`/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`) — 2026-09-25 하네스 사본을 걷고 상류 플러그인을 SSOT 로 삼음. |
 | `eli5` | anthropics/claude-plugins-community | ~40 tok | 주제를 5살 눈높이 HTML 그림 설명으로(`/eli5 <topic>`) |
 | `rea-games` | erkamyaman/rea-games | ~88 tok | 게임 동작 기록·명세(GAME.md)·다른 엔진 포팅·프레임 대조 — 분석 층은 아래 REA MCP |
 | `emil` | emilkowalski/skills | ~2,689 tok | UI 폴리시·애니메이션·제스처 23종, **모션·UI 의 SSOT** — 하네스 motion 스킬 3종은 2026-12-17 제거. 상시 비용 1위 |
@@ -258,12 +255,9 @@ nodejs 20.19.0
 | `OBSIDIAN_API_KEY` | MCP obsidian 서버 (프록시 `mcp-configs/proxy/.env`) |
 | `BRAVE_SEARCH_API_KEY` | MCP brave-search 서버 (프록시 `mcp-configs/proxy/.env`) |
 | `CLAUDE_HOME` | 기본값 `~/.claude` 재정의 |
-| `HARNESS_HOOK_PROFILE` | 훅 프로파일 (`minimal` / `standard` / `strict`) |
+| `HARNESS_HOOK_PROFILE` | `strict` 면 기본 브랜치 푸시를 묻지 않고 막음 (기본 `minimal` 은 확인) |
 | `HARNESS_DISABLED_HOOKS` | 비활성화할 훅 ID 목록(쉼표 구분) |
-| `HARNESS_STOP_TESTS` | `stop:run-tests` 자동 테스트 실행 끄기 (`off`/`0`/`false`) |
-| `HARNESS_OBSERVER_DIR` | 옵저버 출력 디렉터리 |
-| `HARNESS_GH_SHIM` | 테스트용 gh shim 활성화 |
-| `HARNESS_SESSION_RECORDING_DIR` | 세션 녹화 출력 경로 |
+| `HARNESS_ALLOW_MAIN_PUSH` | `1` 이면 기본 브랜치 푸시를 그대로 보냄 |
 
 훅 동작은 환경 변수만으로 조정합니다. 자세한 키 목록은 `hooks/README.md`를 참고하세요.
 
@@ -304,13 +298,13 @@ export BRAVE_SEARCH_API_KEY="..."   # api-dashboard.search.brave.com
 
 **2) 프록시 `.env`** — `cp mcp-configs/proxy/.env.example mcp-configs/proxy/.env` 후 값을 채웁니다. `.env` 는 커밋되지 않습니다.
 
-키를 안 넣으면 `obsidian` 만 인증 실패하고 나머지 프록시 서버는 정상 동작합니다.
+키를 안 넣은 서버만 실패하고 나머지는 정상 동작합니다.
 
 ## 자주 쓰는 슬래시 커맨드
 
 - 시작: `/plan`, `/feature-dev` (TDD는 superpowers 플러그인의 `test-driven-development` 스킬)
-- 리뷰: `/code-review`, `/cross-review`(codex 교차 모델), `/python-review`, `/rust-review`, `/fastapi-review`
-- 빌드 / 테스트: `/build-fix`, `/rust-build`, `/test-coverage`
+- 리뷰: `/cross-review` (Claude + Codex 2-way, PR 번호도 받음)
+- 빌드 / 테스트: `/build-fix`, `/rust-test`, `/test-coverage`
 - 정리 / 게이트: `/refactor-clean`, `/security-scan`, `/quality-gate`
 - 학습 / 스킬: `/skill-create`, `/learn`, `/lessons`
 - 세션: `/save-session`, `/resume-session`, `/checkpoint`
@@ -321,7 +315,7 @@ export BRAVE_SEARCH_API_KEY="..."   # api-dashboard.search.brave.com
 
 ```bash
 npm run lint                      # ESLint
-npm test                          # CI 검증 + 전체 테스트 슈트(1615개)
+npm test                          # CI 검증 + 전체 테스트 슈트(572개)
 node tests/run-all.js             # 테스트만 따로 실행
 npm run command-registry:write    # 커맨드 레지스트리 갱신
 npm run command-registry:check    # 동기화 상태만 확인 (CI용)
@@ -339,7 +333,7 @@ npm run command-registry:check    # 동기화 상태만 확인 (CI용)
 ## 코드 스타일 (스크립트)
 
 - Node.js >=22, `scripts/` 안에서는 일반 CommonJS 사용
-- 자체 스크립트에 TypeScript는 도입하지 않음 (`.d.ts`로 타입 선언만 제공)
+- 자체 스크립트에 TypeScript는 도입하지 않음
 - 파일 이름은 소문자 + 하이픈
 - 훅 스크립트는 작게 유지하고 단일 책임만 지며, 비치명적 오류 시 항상 exit 0으로 종료해 도구 호출을 막지 않음
 
@@ -356,6 +350,6 @@ npm run command-registry:check    # 동기화 상태만 확인 (CI용)
 
 - `CLAUDE.md` — Claude Code가 세션 시작 시 읽는 가이드
 - `CONTRIBUTING.md` — 포크 사용자를 위한 안내
-- `hooks/README.md` — 훅 작성·튜닝 가이드, 환경 변수 전체 목록
+- `hooks/README.md` — 훅 두 개가 하는 일, 끄는 법
 - `docs/rules-reference/README.md` — 규칙 레이어 구조와 프로젝트별 설치
 - `docs/the-longform-guide.md`, `docs/the-shortform-guide.md`, `docs/the-security-guide.md` — 장문 레퍼런스

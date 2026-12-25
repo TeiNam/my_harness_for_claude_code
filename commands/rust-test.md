@@ -299,8 +299,8 @@ cargo test --no-fail-fast
 
 ## Related Commands
 
-- `/rust-build` - Fix build errors
-- `/rust-review` - Review code after implementation
+- `/build-fix` - Fix build errors
+- `/cross-review` - Review code after implementation
 - `superpowers:verification-before-completion` skill - Run full verification loop
 
 ## Related

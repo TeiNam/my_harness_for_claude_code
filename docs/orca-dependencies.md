@@ -71,13 +71,13 @@ Orca 는 자기 스킬을 `~/.agents/skills/<name>` 에 두고 `~/.claude/skills
 | 다중 에이전트 오케스트레이션(팬아웃 · DAG · 블로킹 ask/reply · coordinator 루프) | **Orca** (`orchestration`) **전담.** `Workflow` 툴은 `~/.claude/settings.json` 의 `enableWorkflows: false` 로 아예 내렸다(`ultracode: false`) — 환경 분기 대신 설정 한 줄이다 |
 | 서브에이전트 1회 호출(오케스트레이션 아님, 그냥 도구 호출) | `Agent` 도구 — **`fork` 우선**, 역할이 필요할 때만 cold 에이전트. 공통 규율은 `subagent:budget` 훅 (§4) |
 | 워크트리 격리 실행 · 소유권 핸드오프 · 터미널 제어 | **Orca** (`orca-cli`) |
-| 한 세션 안의 read-edit-test 반복 | Claude Code + 하네스 optional 훅 스택 (`docs/hooks-policy.md` 의 루프 제어 표). 단일 세션 루프라 오케스트레이션이 아니다 — `/loop-start`·`/loop-status`·`loop-operator` 는 하네스에 남는다 |
+| 한 세션 안의 read-edit-test 반복 | Claude Code 의 `/loop`·`/goal`. 단일 세션 루프라 오케스트레이션이 아니다 |
 | statusLine | **claude-dashboard 플러그인** (하네스 `harness-statusline.js` 는 2026-08 제거) |
 | 세션 재개 | Claude Code 네이티브 `/resume` 또는 Orca 워크트리가 1순위. 하네스 `/save-session`·`/resume-session` 은 *요약된* 컨텍스트를 남기고 싶을 때만 |
 | 데스크톱 UI 조작 | Orca 임베디드 브라우저는 `orca-cli`, 그 밖의 앱·웹뷰는 `computer-use` |
 | 브라우저 자동화(탐색·클릭·스냅샷·JS 평가) | **1순위 `ego-browser`**(2026-12-17) — 사용자 로그인 세션·개인 컨텍스트를 그대로 쓰는 Chromium. 작업 전 `ego-browser skill` 로 설치 버전의 사용법을 받는다. 상태를 바꾸는 조작은 실행 전에 확인한다. **2순위 `orca-cli`** — `tab create/switch/close` · `goto` · `snapshot`(element ref) · `click`/`fill`/`type` · `eval` · `screenshot` · `wait` + **세션 프로필**(로그인 상태 유지). **실패하면 Playwright** 로 폴백한다(Orca 미실행·임베디드가 막히는 사이트·녹화 필요). playwright MCP 는 상시 등록하지 않고 `npx playwright` 스크립트로 시작하며, 폴백이 잦아지면 그때 등록한다 |
 | 검토 후 경로에서 제외한 것 | **Claude for Chrome 확장** — 쓰지 않기로 결정(2026-08-30). **`chrome-cli`** — `open`/`list`/`info`/`execute`/`source`/`size`/`position` 뿐이고 **접근성 스냅샷·element ref·대기·스크린샷이 없다**. 조작을 `execute` 안의 셀렉터 JS 로 손코딩하게 되므로 Orca 를 대체하지 못한다(시크릿 창·창 기하는 유일한 강점). **Puppeteer** — Playwright 와 중복 |
-| E2E 테스트 작성·실행 | Playwright **테스트 러너**(`npx playwright test`) — MCP 가 아니다. `agents/e2e-runner` 는 Agent Browser 우선, 그다음 이 CLI 다. 테스트가 아니라 페이지를 눈으로 확인할 때는 위 브라우저 자동화 순서를 따른다 |
+| E2E 테스트 작성·실행 | Playwright **테스트 러너**(`npx playwright test`) — MCP 가 아니다. 환경 안전·대기·격리 규칙은 `e2e-testing` 스킬. 테스트가 아니라 페이지를 눈으로 확인할 때는 위 브라우저 자동화 순서를 따른다 |
 
 하네스가 담당하는 것은 셋뿐이다: **① 취향·언어 규칙(`rules/`) ② 도메인 스킬(`skills/`)
 ③ 되돌리기 어려운 행위 차단(코어 훅 2개 — `pre:bash:dispatcher`·`subagent:budget`)**. 오케스트레이션·세션 상태·핸드오프는 Orca 에 맡긴다.
@@ -105,9 +105,8 @@ Orca 는 자기 스킬을 `~/.agents/skills/<name>` 에 두고 `~/.claude/skills
 1. **CLAUDE.md 계층 + `rules/`** — 자동. 프로젝트를 가리지 않는 전역 규칙을 서브에이전트까지
    내리려면 `~/.claude/CLAUDE.md` 에 둔다(현재 없음). `rules/` 는 설치가 링크한다.
 2. **`skills:` frontmatter** — 에이전트가 쓸 스킬 본문(description 이 아니라 **전문**)을 preload
-   한다. `agents/` 35종 중 **33종에 적용**(2026-09-25) — 나머지 2종은 매칭되는 rubric 스킬이
-   하네스에 없는 `tdd-guide`(TDD 는 superpowers 플러그인 담당)와 `humanize-web-architect`
-   (humanize 스킬은 im-not-ai 플러그인으로 이관)이다. 규칙은
+   한다. `agents/` 10종 중 **8종에 적용** — `code-reviewer` 는 변경에 맞는 스킬을 스스로 고르고,
+   `code-explorer` 는 필요한 rubric 이 없다. 규칙은
    `docs/rules-reference/agents.md` → Frontmatter Conventions.
 3. **`SubagentStart` 훅** — `subagent:budget` 이 예산·탐색 규율을 모든 서브에이전트에 주입한다
    (SessionStart 컨텍스트가 상속되지 않기 때문에 존재하는 훅이다). 훅은 늘릴 대상이 아니므로
@@ -118,7 +117,7 @@ Orca 는 자기 스킬을 `~/.agents/skills/<name>` 에 두고 `~/.claude/skills
 
 | 플러그인이 주는 것 | 서브에이전트 도달 |
 |---|---|
-| 스킬 | `tools:` 에 **`Skill` 이 있어야** 호출된다(46종 전부 보유, 2026-08-30). rubric 이면 `skills:` 로 preload |
+| 스킬 | `tools:` 에 **`Skill` 이 있어야** 호출된다(전부 보유). rubric 이면 `skills:` 로 preload |
 | SessionStart·UserPromptSubmit 훅으로 심는 규율 | **도달하지 않는다.** 플러그인이 자체 `SubagentStart` 훅을 갖고 있어야 한다 — ponytail 4.9.0 은 `ponytail-subagent.js`(upstream #252)로 직접 넣으므로 하네스는 그 룰셋을 **복제하지 않는다** |
 | 에이전트(`codex:codex-rescue` 등) | 서브에이전트는 leaf 라 재위임 불가 — 메인 세션에서 부른다 |
 | 슬래시 커맨드 | 서브에이전트는 실행하지 않는다 |

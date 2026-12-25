@@ -22,17 +22,17 @@ rules/
 └── web/             # gated on **/*.tsx, **/*.css, **/*.html, …
 
 docs/rules-reference/   # NOT installed → costs no context. Read when relevant.
-├── testing.md · patterns.md · performance.md · hooks.md
-├── code-review.md · development-workflow.md · agents.md
-├── model-routing.md
+├── testing.md · performance.md · code-review.md
+├── development-workflow.md · agents.md · model-routing.md
 └── README.md (this file)
 ```
 
 - **common/** contains universal principles — no language-specific code examples. Two tests
   in `tests/scripts/install/workloads.test.js` enforce the whitelist and the size budget,
   and require every non-common rule file to declare `paths:`.
-- **Language directories** extend the reference docs with framework-specific patterns and
-  code examples. Each file links to its counterpart under `../../docs/rules-reference/`.
+- **Language directories** hold one `coding-style.md` each: the defaults decided for this
+  setup and the skill to load. Anything the model already knows stays out — a rule loads
+  every time a matching file is touched.
 
 ## Installation
 
@@ -54,15 +54,8 @@ select. The four language directories are the only ones that exist; see the Stru
 
 ### Option 2: Manual Installation
 
-> **Important:** Copy entire directories — do NOT flatten with `/*`.
-> Common and language-specific directories contain files with the same names.
-> Flattening them into one directory causes language-specific files to overwrite
-> common rules, and breaks the relative `../common/` references used by
-> language-specific files.
->
-> Use the harness-owned namespace below for user-level Claude installs. Flat
-> package-level destinations can collide with other rule packs and do not
-> match the main README guidance.
+> Copy whole directories, not `/*`: every directory has a `coding-style.md`, so flattening
+> them makes one overwrite another.
 
 ```bash
 # Create the harness rule namespace once.
@@ -98,54 +91,18 @@ Language-specific rule files reference relevant skills where appropriate. Rules 
 
 ## Adding a New Language
 
-To add support for a new language (e.g., `go/`):
-
-1. Create a `rules/go/` directory
-2. Add files that extend the common rules:
-   - `coding-style.md` — formatting tools, idioms, error handling patterns
-   - `testing.md` — test framework, coverage tools, test organization
-   - `patterns.md` — language-specific design patterns
-   - `hooks.md` — PostToolUse hooks for formatters, linters, type checkers
-   - `security.md` — secret management, security scanning tools
-3. Add a YAML frontmatter block so the rule auto-loads when matching files are
-   edited, plus a `workloads:` tag for install selection:
+1. Create `rules/<language>/coding-style.md` with a `paths:` block. **Every non-common rule
+   file must declare `paths:`**; `tests/scripts/install/workloads.test.js` enforces it.
    ```
    ---
    paths:
      - "**/*.go"
-   workloads: [go]
    ---
    ```
-   - `paths:` is a list of globs. Claude Code loads the rule automatically when
-     an edited file matches. Use the language's file extensions.
-   - **Every non-common rule file must declare `paths:`** — all four language
-     directories do (typescript 5/5, python 6/6, rust 5/5, web 7/7), and
-     `tests/scripts/install/workloads.test.js` enforces it. `common/` is the only
-     exception: it is language-agnostic and always loaded, which is exactly why it
-     is capped at four files.
-4. After the frontmatter, each file should start with:
-   ```
-   > This file extends [common/xxx.md](../common/xxx.md) with <Language> specific content.
-   ```
-5. Reference existing skills if available, or create new ones under `skills/`.
-
-For non-language domains like `web/`, follow the same layered pattern when there is enough reusable domain-specific guidance to justify a standalone ruleset.
+2. Write only what this setup decided and the model would not do on its own: the tool to use,
+   the default to pick, the skill to load. No tutorials, no examples of standard idioms.
+3. Map the folder to a workload in `classifyRulePath` (`scripts/install/workloads.js`).
 
 ## Rule Priority
 
-When language-specific rules and common rules conflict, **language-specific rules take precedence** (specific overrides general). This follows the standard layered configuration pattern (similar to CSS specificity or `.gitignore` precedence).
-
-- `rules/common/` defines universal defaults applicable to all projects.
-- `rules/python/`, `rules/rust/`, `rules/typescript/`, `rules/web/` override those defaults where language idioms differ.
-
-### Example
-
-`common/coding-style.md` recommends immutability as a default principle. A language-specific `python/coding-style.md` can override this:
-
-> pandas and numpy expose in-place operations (`df.drop(..., inplace=True)`, `arr += 1`) that are idiomatic in analysis code — see [common/coding-style.md](../common/coding-style.md) for the general principle, but in-place mutation is acceptable on a locally-owned frame.
-
-### Common rules with override notes
-
-Rules in `rules/common/` that may be overridden by language-specific files are marked with:
-
-> **Language note**: This rule may be overridden by language-specific rules for languages where this pattern is not idiomatic.
+A language rule wins over a common rule when they conflict.

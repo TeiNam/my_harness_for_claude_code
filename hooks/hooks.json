@@ -7,11 +7,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"const p=require('path');const r=(()=>{var e=process.env.CLAUDE_PLUGIN_ROOT;if(e&&e.trim())return e.trim();var p=require('path'),f=require('fs'),q=p.join('scripts','lib','utils.js'),c=[];if(process.env.CLAUDE_PROJECT_DIR){var j=p.join(process.env.CLAUDE_PROJECT_DIR,'.claude');c.push(p.join(j,'_harness'),j)}var h=require('os').homedir(),d=p.join(h,'.claude');c.push(d,p.join(d,'_harness'),p.join(d,'plugins','_harness'));for(var l of c){if(f.existsSync(p.join(l,q)))return l}return d})();const s=p.join(r,'scripts/hooks/plugin-hook-bootstrap.js');process.env.CLAUDE_PLUGIN_ROOT=r;process.argv.splice(1,0,s);require(s)\" node scripts/hooks/pre-bash-dispatcher.js",
+            "command": "node -e \"const p=require('path'),f=require('fs'),h=require('os').homedir(),d=process.env.CLAUDE_PROJECT_DIR,s=p.join('scripts','hooks','pre-bash-dispatcher.js'),r=[process.env.CLAUDE_PLUGIN_ROOT,p.join(h,'.claude','_harness'),p.join(h,'.claude'),p.join(h,'.claude','plugins','_harness'),d&&p.join(d,'.claude','_harness'),d&&p.join(d,'.claude')].find(x=>x&&f.existsSync(p.join(x,s)));if(r)require(p.join(r,s))\"",
             "timeout": 10
           }
         ],
-        "description": "Consolidated Bash preflight dispatcher for quality, tmux, push, and GateGuard checks",
+        "description": "Before a Bash command runs: block git commands that skip commit/push checks, and ask before a push to the default branch",
         "id": "pre:bash:dispatcher"
       }
     ],
@@ -21,11 +21,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"const fs=require('fs');const path=require('path');const {spawnSync}=require('child_process');const raw=fs.readFileSync(0,'utf8');const rel=path.join('scripts','hooks','subagent-budget.js');const has=c=>{const v=typeof c==='string'?c.trim():'';return v.length>0&&fs.existsSync(path.join(path.resolve(v),rel));};const root=(()=>{const e=process.env.CLAUDE_PLUGIN_ROOT||'';if(has(e))return path.resolve(e.trim());const c=[];if(process.env.CLAUDE_PROJECT_DIR){const j=path.join(process.env.CLAUDE_PROJECT_DIR,'.claude');c.push(path.join(j,'_harness'),j);}const h=require('os').homedir();const d=path.join(h,'.claude');c.push(d,path.join(d,'_harness'),path.join(d,'plugins','_harness'));for(const x of c){if(has(x))return x;}return null;})();if(!root){process.stdout.write('{}');process.exit(0);}const r=spawnSync(process.execPath,[path.join(root,rel)],{input:raw,encoding:'utf8',env:process.env,cwd:process.cwd(),timeout:10000});process.stdout.write(typeof r.stdout==='string'&&r.stdout.trim()?r.stdout:'{}');process.exit(0);\"",
+            "command": "node -e \"const p=require('path'),f=require('fs'),h=require('os').homedir(),d=process.env.CLAUDE_PROJECT_DIR,s=p.join('scripts','hooks','subagent-budget.js'),r=[process.env.CLAUDE_PLUGIN_ROOT,p.join(h,'.claude','_harness'),p.join(h,'.claude'),p.join(h,'.claude','plugins','_harness'),d&&p.join(d,'.claude','_harness'),d&&p.join(d,'.claude')].find(x=>x&&f.existsSync(p.join(x,s)));if(r)require('child_process').spawnSync(process.execPath,[p.join(r,s)],{stdio:'inherit'})\"",
             "timeout": 10
           }
         ],
-        "description": "Inject the ponytail budget brief into every subagent (SessionStart context is not inherited by subagents)",
+        "description": "Give every subagent the harness brief (SessionStart context does not reach subagents)",
         "id": "subagent:budget"
       }
     ]

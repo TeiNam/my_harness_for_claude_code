@@ -5,8 +5,7 @@ workloads: [core]
 
 # /lessons — 교훈 로그 관리
 
-`lessons-learned` skill 의 한 줄 교훈 로그를 다룬다. `capture-lessons` hook 이
-Stop 시점에 반복 교정을 감지해 제안하지만, 이 커맨드로 직접 조회·추가·승격할 수 있다.
+`lessons-learned` skill 의 한 줄 교훈 로그를 조회·추가·승격한다.
 
 ## 인자
 

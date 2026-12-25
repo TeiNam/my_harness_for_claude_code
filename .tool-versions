@@ -2,4 +2,4 @@
 # Install asdf, then run: asdf install
 # These versions are also compatible with mise (https://mise.jdx.dev).
 
-nodejs 20.19.0
+nodejs 26.15.1

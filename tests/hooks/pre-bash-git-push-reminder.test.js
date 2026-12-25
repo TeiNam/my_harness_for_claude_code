@@ -162,6 +162,11 @@ test('기본 브랜치는 푸시하는 remote 기준으로 찾는다', () => {
   git('symbolic-ref', 'refs/remotes/upstream/HEAD', 'refs/remotes/upstream/develop');
   assert.strictEqual(run('git push upstream HEAD:develop', { cwd: repo }).decision?.permissionDecision, 'ask');
   assert.strictEqual(run('git push origin HEAD:develop', { cwd: repo }).decision, null);
+  // remote 를 적지 않으면 git 설정이 정한 곳으로 간다
+  git('switch', '-q', '-c', 'develop');
+  assert.strictEqual(run('git push', { cwd: repo }).decision, null);
+  git('config', 'remote.pushDefault', 'upstream');
+  assert.strictEqual(run('git push', { cwd: repo }).decision?.permissionDecision, 'ask');
   fs.rmSync(repo, { recursive: true, force: true });
 });
 

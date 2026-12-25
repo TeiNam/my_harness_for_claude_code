@@ -12,7 +12,7 @@ workloads: [frontend]
 
 # Frontend Patterns (React + TypeScript)
 
-`rules/web/` and `rules/typescript/` load with the files and cover types, composition and state categories. This page has the owner's choices and what a review looks for.
+`rules/web/` and `rules/typescript/` load with the files and hold the one-line defaults. This page has the owner's choices and what a review looks for.
 
 ## Defaults
 
@@ -50,4 +50,4 @@ workloads: [frontend]
 - Status that changes without a page load goes in a live region that is already in the DOM.
 - Motion respects `prefers-reduced-motion`.
 
-Related: `vite-patterns` (build), `frontend-design` and `emil:emil-design-eng` (visual direction and polish), `emil:animate` (motion), `a11y-architect` agent (WCAG audit).
+Related: `vite-patterns` (build), `frontend-design` and `emil:emil-design-eng` (visual direction and polish), `emil:animate` (motion).

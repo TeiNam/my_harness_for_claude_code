@@ -259,9 +259,8 @@ function main(argv) {
     console.log(`\nDrift detected. Re-sync with:\n  ${home}./install.sh --force${wl}${skip}`);
     if (buckets.orphan.length) {
       // --uninstall clears everything the harness installed, so the re-install
-      // must name the same workloads (otherwise the menu/--all decides for you)
-      // and re-apply the optional hook stack if it was in use. Spell both out —
-      // an incomplete instruction here costs the user their setup.
+      // must name the same workloads (otherwise the menu/--all decides for you).
+      // An incomplete instruction here costs the user their setup.
       // activeGroups already has the skips applied, so only re-state --skip-workload
       // when we are echoing the user's own --workload back at them.
       const restoreWl = wl || (activeGroups.length ? ` --workload=${activeGroups.join(',')}` : '');
@@ -274,9 +273,7 @@ function main(argv) {
       console.log(
         '\n  orphan links are not removed by --force (it only re-links what the repo declares).' +
           `\n  Clear them with:\n    ${home}./install.sh --uninstall && ${home}./install.sh${restoreWl}${restoreSkip}${restoreHooks}` +
-          '\n  Note: --uninstall drops every harness link and hook. Re-run with the same' +
-          `\n  workloads (above), and add \`${home}node scripts/install/merge-hooks.js --optional\`` +
-          '\n  afterwards if you were running the optional hook stack.'
+          '\n  Note: --uninstall drops every harness link and hook, so re-run with the same workloads (above).'
       );
     }
     return 1;

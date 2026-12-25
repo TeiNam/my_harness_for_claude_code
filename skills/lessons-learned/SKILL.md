@@ -10,7 +10,7 @@ origin: harness
 
 One stage of the self-evolution mechanism. Extract short, reusable lessons one line at a time from repeated corrections — to avoid making the same mistake twice.
 
-Pull in this steering manually (or via the `capture-lessons` hook suggestion flow) when starting work similar to past tasks, during review, or when fixing repeated failures.
+Pull in this steering when starting work similar to past tasks, during review, or when fixing repeated failures.
 
 ## Boundaries with Other Learning Mechanisms in this Harness
 
@@ -23,7 +23,6 @@ When lessons repeat stably, **promote to steering rules** — that's the final s
 
 ## How Items Are Added
 
-- The `capture-lessons` hook (Stop event) **only suggests** one-line lessons. It does not automatically edit this file.
 - Items are recorded **only after user confirmation**. This keeps user asset changes traceable.
 - Each lesson is kept as one actionable line.
 - Use the `/lessons` command to query the log, add manually, or promote to rules.

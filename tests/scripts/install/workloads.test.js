@@ -130,9 +130,7 @@ function runTests() {
 
   if (
     test('classifyRulePath uses parent folder, with python split', () => {
-      // rules/python/* → python-backend + python-data, except fastapi.md (backend only)
       assert.deepStrictEqual(classifyRulePath('rules/python/security.md'), ['python-backend', 'python-data']);
-      assert.deepStrictEqual(classifyRulePath('rules/python/fastapi.md'), ['python-backend']);
       assert.deepStrictEqual(classifyRulePath('rules/rust/coding-style.md'), ['rust']);
       assert.deepStrictEqual(classifyRulePath('rules/typescript/patterns.md'), ['frontend']);
       assert.deepStrictEqual(classifyRulePath('rules/web/performance.md'), ['frontend']);

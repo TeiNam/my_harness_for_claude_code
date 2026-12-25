@@ -10,13 +10,14 @@ This **reverses** the previous rule — "default is inline work, a subagent is t
 exception" (dropped 2026-08-30). That rule was right for its time: cold agents ran
 with no harness context, no rubric, no skills, so inline work was simply better
 work. The premise is gone. CLAUDE.md and `rules/` reach every non-fork subagent
-automatically, 38 of 46 agents preload their rubric through `skills:`, and `fork`
+automatically, agents preload their rubric through `skills:`, and `fork`
 carries the entire conversation. Delegating no longer costs quality, so the only
 open question is *which vehicle*.
 
 | The work is… | Vehicle |
 |---|---|
-| a role with a standing rubric (review, audit, translate, resolve build errors) | the matching `agents/` entry — **delegate, don't deliberate** |
+| a role with a standing rubric (review, research, technical writing) | the matching `agents/` entry — **delegate, don't deliberate** |
+| planning or designing from self-contained input | the built-in `Plan` agent with `model: "opus"` |
 | dependent on what just happened in this conversation | **`fork`** (`/fork-as <agent>` when a rubric also applies) |
 | broad reading where only the conclusion matters (repo-wide search, audit) | `Explore` or a cold agent — keeps the transcript out of the main context |
 | 2+ genuinely independent tasks | parallel `Agent` calls in a single message |
@@ -51,18 +52,15 @@ domain rules it cannot see. Rules:
    agent's, or a `core` skill (those are always installed). Otherwise a user who
    installed just that agent's workload gets a broken preload.
 2. **Rubric only.** Preload what *is* the agent's standard of judgment, not what
-   might help — the body is paid on every invocation (currently ~10KB ≈ 2.7k
-   tokens on average; `mle-reviewer` at 22KB is the ceiling). Everything else
-   stays reachable through the Skill tool.
-3. **Cap at 2**, and 3 only when one is tiny (`devops` + `aws-cloud`).
-4. **Skip `lab` agents** — they are `--workload=...,lab` manual-only, so their
-   companion skills may not be installed.
+   might help — the body is paid on every invocation. Everything else stays
+   reachable through the Skill tool.
+3. **Cap at 2.**
 
 **`tools:` — always keep `Skill` in the allowlist.** An explicit `tools:` list *is* the
 entire pool; only omitting the field inherits everything. A list without `Skill`
 therefore locks the agent out of every skill — harness and plugin alike — and
-`skills:` only covers what you named up front. All 46 agents now carry `Skill`
-(2026-08-30), which is what makes plugin skills (ponytail, superpowers,
+`skills:` only covers what you named up front. Every agent carries `Skill`, which is
+what makes plugin skills (ponytail, superpowers,
 ui-ux-pro-max, easy-rdbms) reachable from inside a subagent: `skills:` guarantees the
 rubric, `Skill` covers the rest on demand. The cost is the skill listing in the
 subagent's context — throttle with `skillListingMaxDescChars` /
@@ -81,25 +79,13 @@ agent and never an unpinned `sonnet` one.
 | `opus`, open box (design, unknown-cause diagnosis, multi-source synthesis) | `effort: high` |
 | `opus`, unrecoverable miss (security, fidelity audit, taxonomy discovery) | `effort: high` (see below) |
 | `haiku`, mechanical high-frequency | `effort: medium` (Haiku 5.5 — see below) |
-| `sonnet`, closed-box coding executor — cause/spec already fixed, job is edit → verify (`build-error-resolver`, `rust-build-resolver`, `refactor-cleaner`, `e2e-runner`, `tdd-guide`) | `effort: medium` |
-| `sonnet`, everything else (reviewers, writers, open-ish diagnosis like `pytorch-build-resolver`/`performance-optimizer`, `devops`) | **unset** — Sonnet's own level (`medium`, or the one `/effort` saved for Sonnet) |
-
-**Why `medium` for the executors (Sonnet 5.6, 2026-12).** Official guidance:
-*"Start with `medium`, the default. Set it explicitly"*, and at `low` *"the model
-uses fewer tokens but checks its work less"* — fatal for a build fixer whose output
-is a green build. The pin equals the default on purpose: it holds when Sonnet is
-the session model at a higher level, or when another level was saved for Sonnet,
-because a box with nothing left to search does not need more thinking. Two known
-weaknesses — stopping to ask, and leaving details out of the report — are countered
-by the `subagent:budget` brief. If an executor keeps missing on a task, the task
-wasn't closed-box: route it to `opus`, don't raise the pin.
+| `sonnet` (`typescript-reviewer`, `code-explorer`, detector and writers) | **unset** — Sonnet's own level (`medium`, or the one `/effort` saved for Sonnet) |
 
 **Why `medium` for `haiku` (Haiku 5.5, 2026-11).** Haiku 5.5 is the first Haiku
 with effort (default `medium`). Official guidance: *"`low` … In long agent prompts,
 the model is more likely to skip a search, stop early, or skip a check at this
-level."* A Claude Code subagent runs under a long system prompt, and both haiku
-agents depend on exactly those steps (`docs-lookup` searches, `doc-updater`
-edits then validates).
+level."* A Claude Code subagent runs under a long system prompt, and `docs-lookup`
+depends on exactly those steps.
 
 **Why `high` for the `opus` agents (Opus 5.6, 2026-12).** Level names are
 model-relative: *"A level doesn't produce the same amount of thinking as on"* the
@@ -118,31 +104,19 @@ them per agent when there is a reason, not as a sweep.
 
 ## Available Agents
 
-Located in `~/.claude/agents/`:
+| Agent | Model | When to use |
+|-------|-------|-------------|
+| code-reviewer | opus | The Claude side of `/cross-review`; alone only when the user asks for a Claude-only review |
+| typescript-reviewer | sonnet | A TypeScript or React review specifically |
+| deep-researcher | opus | Web research with sources (exa + Brave) |
+| docs-lookup | haiku | Current library docs, versions, signatures |
+| code-explorer | sonnet | Tracing how one existing feature works before changing it |
+| tech-writer-monolith, tech-doc-writer, tech-fidelity-auditor, doc-quality-detector, doc-clarity-reviewer | mixed | Called by the `tech-writer` skill |
 
-| Agent | Purpose | When to Use |
-|-------|---------|-------------|
-| planner | Implementation planning | Complex features, refactoring |
-| architect | System design | Architectural decisions |
-| tdd-guide | Test-driven development | New features, bug fixes |
-| code-reviewer | Code review | After writing code |
-| security-reviewer | Security analysis | Before commits |
-| build-error-resolver | Fix build errors | When build fails |
-| e2e-runner | E2E testing | Critical user flows |
-| refactor-cleaner | Dead code cleanup | Code maintenance |
-| doc-updater | Documentation | Updating docs |
-| rust-reviewer | Rust code review | Rust projects |
-| harmonyos-app-resolver | HarmonyOS app development | HarmonyOS/ArkTS projects |
-
-## Agent Candidates by Situation
-
-Subject to the Subagent Gate above (these are candidates, not auto-spawns):
-1. Complex feature requests (multi-phase, 5+ files) - **planner** agent
-2. Security-sensitive or large (5+ files) changes - **code-reviewer** agent
-3. Architectural decision with system-wide impact - **architect** agent
-4. TDD process explicitly requested - **tdd-guide** agent
-
-Small edits, single-file fixes, and doc changes: review inline yourself, no agent.
+Planning goes to the built-in `Plan` agent, searching to `Explore`, and implementation
+from a settled spec to `general-purpose` with `model: "sonnet"`. Twenty-five agents that
+nobody called in six weeks were removed on 2026-12-25; `docs/harness-assets.md` lists what
+replaces each one. Small edits, single-file fixes, and doc changes need no agent.
 
 ## Parallel Task Execution
 
@@ -160,11 +134,3 @@ Launch 3 agents in parallel:
 First agent 1, then agent 2, then agent 3
 ```
 
-## Multi-Perspective Analysis
-
-For complex problems, use split role sub-agents:
-- Factual reviewer
-- Senior engineer
-- Security expert
-- Consistency reviewer
-- Redundancy checker

@@ -31,8 +31,14 @@ function branchExists(cwd, name) {
   return Boolean(git(cwd, 'rev-parse', '--verify', '--quiet', `refs/heads/${name}`));
 }
 
-/** 푸시하는 remote(없으면 origin)의 HEAD 가 가리키는 브랜치. 모르면 main·master 중 실제로 있는 것 */
-function getDefaultBranch(cwd, remote = 'origin') {
+/** remote 를 적지 않은 푸시가 가는 곳. git 이 보는 순서와 같다 */
+function getImplicitRemote(cwd, current) {
+  const settings = [`branch.${current}.pushRemote`, 'remote.pushDefault', `branch.${current}.remote`];
+  return settings.map(name => git(cwd, 'config', name)).find(Boolean) ?? 'origin';
+}
+
+/** 푸시하는 remote 의 HEAD 가 가리키는 브랜치. 모르면 main·master 중 실제로 있는 것 */
+function getDefaultBranch(cwd, remote) {
   for (const name of new Set([remote, 'origin'])) {
     const remoteHead = git(cwd, 'symbolic-ref', '--short', `refs/remotes/${name}/HEAD`);
     if (remoteHead) return remoteHead.slice(name.length + 1);
@@ -117,8 +123,8 @@ function findDirectPush(command, startDir) {
     }
 
     const push = parsePushArgs(call.args);
-    const branch = getDefaultBranch(repo, push.remote);
     const current = switched.get(repo) || git(repo, 'branch', '--show-current');
+    const branch = getDefaultBranch(repo, push.remote ?? getImplicitRemote(repo, current));
     if (!branch || !touchesDefaultBranch(push, repo, current, branch)) continue;
 
     // gh(GitHub) 레포와 gt(Gitea) 레포가 공존한다 — origin 호스트로 안내할 CLI 를 고른다

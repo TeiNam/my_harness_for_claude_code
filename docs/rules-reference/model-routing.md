@@ -45,8 +45,6 @@ Consequences:
 - Moving to a new generation: edit `model-lineup.js`, run
   `npm run optimize-settings -- --apply`, then update this page. Run the edit
   first — with an old table, `--apply` moves the settings *back*.
-- `scripts/hooks/cost-tracker.js` keeps earlier generations' prices only so old
-  transcripts are costed correctly.
 
 ### Provider caveat — aliases resolve per provider
 
@@ -198,9 +196,7 @@ Behavioral deltas that affect agent prompts:
   written for Fable 5.1 (whole-file rewrites, one tool call per turn); they are
   harmless on 5.2 and stay until measured otherwise.
 - **Sonnet 5.6** (official "Prompting Claude Sonnet 5.6") — start at `medium`;
-  `low` is the cost lever, `max` is the last resort. The five closed-box coding
-  executors pin `effort: medium` (rationale: `agents.md` → Frontmatter
-  Conventions). It can stop to ask, make changes or send messages nobody asked
+  `low` is the cost lever, `max` is the last resort. It can stop to ask, make changes or send messages nobody asked
   for, and leave important details out of its report; the `subagent:budget` brief
   counters all three. Measured 2026-12-25 with that brief: 6/6 reports named every
   changed file, the unrelated failing test, the skipped test, and what was left
@@ -208,8 +204,8 @@ Behavioral deltas that affect agent prompts:
   mostly at `max`. It follows formatting instructions closely, and it can lose
   full file paths when a long conversation is compacted — keep paths in a file.
 - **Haiku 5.5** — first Haiku with effort (default `medium`). At `low` in long
-  agent prompts it skips searches and checks and stops early; the two `haiku`
-  agents pin `medium`. Give it today's date and an explicit "versions and
+  agent prompts it skips searches and checks and stops early; `docs-lookup`
+  pins `medium`. Give it today's date and an explicit "versions and
   'latest' may have changed — look them up" line when it searches (`docs-lookup`
   has one). Strong baseline judgment but rarely invokes skills unprompted —
   safety-critical skills lead their description with "Use before …". Treats
@@ -294,17 +290,17 @@ known, the output format is fixed:
 **Open box → `opus`.** The answer's shape is genuinely undetermined, or a miss
 is expensive and unrecoverable:
 
-- Design decisions: what should exist, how it should be structured (`architect`, `planner`, `code-architect`)
+- Design decisions: what should exist, how it should be structured (built-in `Plan` with `model: "opus"`)
 - Diagnosis when the cause is *not* yet known (system-wide debugging, stuck loops)
 - Judging whether meaning/fact survived a transformation — an open-ended
   equivalence call over arbitrary content (`tech-fidelity-auditor`; `humanize-finalizer` in the im-not-ai plugin)
 - Finding what the taxonomy *doesn't* cover yet (`doc-clarity-reviewer`,
   taxonomist/gap-analyzer agents)
-- Security review, adversarial review, ambiguous requirements
+- Code review before a merge (`code-reviewer`), security and adversarial review, ambiguous requirements
 - Multi-source synthesis with no fixed answer shape (`deep-researcher`)
 
-**`haiku`** — mechanical, high-frequency: `doc-updater`, `docs-lookup`, and any
-future search/scaffold worker.
+**`haiku`** — mechanical, high-frequency: `docs-lookup` and any future
+search/scaffold worker.
 
 ### Two traps
 

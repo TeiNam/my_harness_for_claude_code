@@ -204,8 +204,10 @@ function Get-Selection {
     return & node @args
 }
 
+# 종료 코드를 돌려준다(3 = 깔린 하네스 훅이 없음).
 function Invoke-HookMerge {
-    $argList = @($MergeScript)
+    param([string[]]$Extra = @())
+    $argList = @($MergeScript) + $Extra
     if ($DryRun)    { $argList += '--dry-run' }
     if ($Uninstall) { $argList += '--uninstall' }
     $argList += @('--hooks',    (Join-Path $HarnessDir 'hooks/hooks.json'))
@@ -213,7 +215,8 @@ function Invoke-HookMerge {
 
     Write-Host ''
     Write-Host '==> Hook merge (settings.json)'
-    & node @argList
+    & node @argList | Out-Host
+    return $LASTEXITCODE
 }
 
 # 워크로드 외(hooks·mcp) 추가 설치 프롬프트. 대화형 콘솔일 때만 묻는다.
@@ -394,15 +397,16 @@ foreach ($line in Get-Selection -WlCsv $ResolvedWorkloads) {
 # 워크로드 외 자산(hooks·mcp). uninstall: 함께 제거. install: -WithHooks / -WithMcp
 # 면 각각 묻지 않고 바로 실행, 아니면 대화형 콘솔일 때 물어본다(-NoExtras/리다이렉트 skip).
 $hooksDone = $false
+$hooksFailed = $false
 $mcpDone = $false
 if ($Uninstall) {
-    Invoke-HookMerge
+    Invoke-HookMerge | Out-Null
 } else {
     # -WithHooks / -WithMcp 는 프롬프트 없이 바로 실행 (비대화형에서도 동작).
-    if ($WithHooks) {
-        Invoke-HookMerge
-        $hooksDone = $true
-    }
+    # 이미 쓰고 있는 하네스 훅은 묻지 않고 새 버전에 맞춘다(옛 실행 줄은 지워진 스크립트를 부른다).
+    $mergeCode = if ($WithHooks) { Invoke-HookMerge } else { Invoke-HookMerge -Extra @('--if-installed') }
+    if ($mergeCode -eq 0) { $hooksDone = $true }
+    elseif ($WithHooks -or $mergeCode -ne 3) { $hooksFailed = $true }
     if ($WithMcp) {
         Set-McpProxy
         $mcpDone = $true
@@ -412,9 +416,8 @@ if ($Uninstall) {
         -and (-not $hooksDone -or -not $mcpDone)) {
         Write-Host ''
         Write-Host '──> 워크로드 외 추가 설치 (선택)'
-        if (-not $hooksDone -and (Confirm-Extra 'hooks 를 settings.json 에 병합할까요? (포맷·품질·세션 훅)')) {
-            Invoke-HookMerge
-            $hooksDone = $true
+        if (-not $hooksDone -and -not $hooksFailed -and (Confirm-Extra 'hooks 를 settings.json 에 병합할까요? (커밋 검사 우회 차단 · main 푸시 확인 · 서브에이전트 지침)')) {
+            if ((Invoke-HookMerge) -eq 0) { $hooksDone = $true } else { $hooksFailed = $true }
         }
         if (-not $mcpDone -and (Confirm-Extra 'MCP proxy 를 지금 설치·기동할까요? (docker compose up -d)')) {
             Set-McpProxy
@@ -433,7 +436,9 @@ if (-not $Uninstall) {
     Write-Host ''
     if ($hooksDone) {
         Write-Host "Done. Symlinks installed and hooks merged into `$ClaudeDir\settings.json."
-        Write-Host "Hook profile: minimal. Raise it via env.HARNESS_HOOK_PROFILE in settings.json."
+        Write-Host "Hook profile: minimal (asks before a push to main). Set env.HARNESS_HOOK_PROFILE to strict to block it."
+    } elseif ($hooksFailed) {
+        Write-Host "Symlinks installed, but the hook merge FAILED (message above). settings.json was not changed."
     } else {
         Write-Host "Done. Symlinks installed. Hooks NOT merged - re-run with -WithHooks"
         Write-Host "(or answer yes to the hooks prompt) to enable them."

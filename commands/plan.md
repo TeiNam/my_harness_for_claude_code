@@ -8,7 +8,7 @@ workloads: [core]
 
 This command creates a comprehensive implementation plan before writing any code. It accepts either free-form requirements or a PRD markdown file.
 
-**요구사항이 `$ARGUMENTS` 나 PRD 파일에 다 들어 있으면 `planner` 에이전트에 위임한다**(cold 로 충분하다 — 입력이 자족적이다). 요구사항이 지금까지의 대화에 흩어져 있으면 cold 는 그걸 못 받으므로 `/fork-as planner` 로 fork 하거나 인라인으로 진행한다. `planner` 가 없는 런타임(에이전트 파일 없이 커맨드만 배포된 플러그인)에서는 인라인이 폴백이다.
+**요구사항이 `$ARGUMENTS` 나 PRD 파일에 다 들어 있으면 내장 `Plan` 에이전트에 `model: "opus"` 로 위임한다**(입력이 자족적이라 대화 맥락이 필요 없고, 탐색 과정이 메인 컨텍스트에 쌓이지 않는다). 요구사항이 지금까지의 대화에 흩어져 있으면 `fork` 로 띄우거나 인라인으로 진행한다.
 
 ## What This Command Does
 
@@ -184,17 +184,8 @@ If you want changes, respond with:
 After planning:
 - Use the `superpowers:test-driven-development` skill to implement with test-driven development
 - Use `/build-fix` if build errors occur
-- Use `/code-review` to review completed implementation
+- Use `/cross-review` to review completed implementation
 - Use `/pr` to open a pull request
 
 > **Need requirements first?** Use `/plan-prd` for a lean PRD at `.claude/prds/{name}.prd.md`.
 >
-
-## Planner Agent
-
-The harness ships a `planner` agent (`model: opus`, `effort: high`, preload 스킬 없음). **자족적인 입력이면 여기에 위임하는 것이 기본이다** — 계획은 열린 박스 작업이라 티어·effort 를 박아둔 쪽이 인라인보다 유리하고, 탐색 전사(轉寫)가 메인 컨텍스트에 쌓이지 않는다.
-
-위임하지 않는 경우는 둘이다: ① 판단에 필요한 맥락이 이 대화에만 있다(→ `/fork-as planner`) ② `planner` 가 이 런타임에 없다. 후자면 "Agent type 'planner' not found" 를 내지 말고 조용히 인라인으로 계속한다.
-
-For manual installs, the source file lives at:
-`agents/planner.md`

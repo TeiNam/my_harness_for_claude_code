@@ -27,7 +27,7 @@ A structured feature-development workflow that emphasizes understanding existing
 
 ### 4. Architecture Design
 
-- use `code-architect` to design the feature
+- use the built-in `Plan` agent (`model: "opus"`) to design the feature
 - provide the implementation blueprint
 - wait for approval before implementing
 
@@ -39,7 +39,7 @@ A structured feature-development workflow that emphasizes understanding existing
 
 ### 6. Quality Review
 
-- use `code-reviewer` to review the implementation
+- run `/cross-review` on the implementation
 - address critical and important issues
 - verify test coverage
 

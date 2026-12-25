@@ -15,7 +15,7 @@ workloads: [python-backend]
 
 # FastAPI Backend
 
-`rules/python/fastapi.md` loads with the code and covers the basics (thin routers, no blocking calls in async routes, separate schemas). This page has the layout, the auth and docs discipline, library choices, and traps. Behavior was run on FastAPI 0.168 and pytest-asyncio 1.5 (2026-12-25).
+The basics are assumed: thin routers, no blocking calls in async routes, separate request and response schemas. This page has the layout, the auth and docs discipline, library choices, and traps. Behavior was run on FastAPI 0.168 and pytest-asyncio 1.5 (2026-12-25).
 
 ## Layout — one folder per feature
 

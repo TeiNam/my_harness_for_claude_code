@@ -311,8 +311,9 @@ prune_dangling_links() {
     return 0
 }
 
+# 추가 인자는 merge-hooks.js 에 그대로 넘긴다. 반환값도 그대로다(3 = 깔린 하네스 훅이 없음).
 merge_hooks() {
-    local merge_args=()
+    local merge_args=("$@")
     if [ "$DRY_RUN" -eq 1 ]; then merge_args+=("--dry-run"); fi
     if [ "$UNINSTALL" -eq 1 ]; then merge_args+=("--uninstall"); fi
     merge_args+=("--hooks" "$HARNESS_DIR/hooks/hooks.json")
@@ -477,9 +478,10 @@ main() {
     # repo root 를 $CLAUDE_DIR/_harness 로 링크.
     # hooks.json 의 inline bootstrap 은 다음 순서로 harness root 를 찾는다:
     #   1) $CLAUDE_PLUGIN_ROOT (claude-code 가 직접 주입)
-    #   2) $CLAUDE_PROJECT_DIR/.claude/_harness, $CLAUDE_PROJECT_DIR/.claude
-    #   3) $HOME/.claude, $HOME/.claude/_harness, $HOME/.claude/plugins/_harness
-    # CLAUDE_HOME 을 통해 프로젝트 로컬 설치한 경우라면 (2) 가 잡아준다.
+    #   2) $HOME/.claude/_harness, $HOME/.claude, $HOME/.claude/plugins/_harness
+    #   3) $CLAUDE_PROJECT_DIR/.claude/_harness, $CLAUDE_PROJECT_DIR/.claude
+    # 프로젝트 폴더가 마지막인 이유: 남의 레포를 열었을 때 그 안의 코드가 훅으로 돌면 안 된다.
+    # CLAUDE_HOME 을 통해 프로젝트 로컬 설치한 경우라면 (3) 이 잡아준다.
     if [ "$UNINSTALL" -eq 1 ]; then
         unlink_one "" "_harness"
     else
@@ -524,14 +526,24 @@ main() {
     # uninstall: hooks 도 함께 제거. install: --with-hooks / --with-mcp 면
     # 각각 묻지 않고 바로 실행. 그 외엔 TTY 일 때 물어본다(--no-extras / 비대화형은 skip).
     local hooks_done=0
+    local hooks_failed=0
     local mcp_done=0
     if [ "$UNINSTALL" -eq 1 ]; then
         merge_hooks || true
     else
         # --with-hooks / --with-mcp 는 프롬프트 없이 바로 실행 (비대화형에서도 동작).
         if [ "$WITH_HOOKS" -eq 1 ]; then
-            merge_hooks || true
-            hooks_done=1
+            if merge_hooks; then hooks_done=1; else hooks_failed=1; fi
+        else
+            # 이미 쓰고 있는 하네스 훅은 묻지 않고 새 버전에 맞춘다. 옛 실행 줄은 지워진 스크립트를
+            # 부르므로, 그대로 두면 훅이 조용히 꺼진다.
+            local merge_status=0
+            merge_hooks --if-installed || merge_status=$?
+            case "$merge_status" in
+                0) hooks_done=1 ;;
+                3) ;;
+                *) hooks_failed=1 ;;
+            esac
         fi
         if [ "$WITH_MCP" -eq 1 ]; then
             setup_mcp_proxy || true
@@ -542,10 +554,9 @@ main() {
             && { [ "$hooks_done" -eq 0 ] || [ "$mcp_done" -eq 0 ]; }; then
             echo
             echo "──> 워크로드 외 추가 설치 (선택)"
-            if [ "$hooks_done" -eq 0 ] \
-                && prompt_yes_no "hooks 를 settings.json 에 병합할까요? (포맷·품질·세션 훅)"; then
-                merge_hooks || true
-                hooks_done=1
+            if [ "$hooks_done" -eq 0 ] && [ "$hooks_failed" -eq 0 ] \
+                && prompt_yes_no "hooks 를 settings.json 에 병합할까요? (커밋 검사 우회 차단 · main 푸시 확인 · 서브에이전트 지침)"; then
+                if merge_hooks; then hooks_done=1; else hooks_failed=1; fi
             fi
             if [ "$mcp_done" -eq 0 ] \
                 && prompt_yes_no "MCP proxy 를 지금 설치·기동할까요? (docker compose up -d)"; then
@@ -575,8 +586,10 @@ main() {
         echo
         if [ "$hooks_done" -eq 1 ]; then
             echo "Done. Symlinks installed and hooks merged into \$CLAUDE_DIR/settings.json."
-            echo "Hook profile: minimal (되돌리기 어려운 행위 차단만). 올리려면 settings.json 의"
-            echo "env.HARNESS_HOOK_PROFILE 을 standard 또는 strict 로 바꾼다."
+            echo "Hook profile: minimal (main 푸시는 확인). 막으려면 settings.json 의"
+            echo "env.HARNESS_HOOK_PROFILE 을 strict 로 바꾼다."
+        elif [ "$hooks_failed" -eq 1 ]; then
+            echo "Symlinks installed, but the hook merge FAILED (message above). settings.json was not changed."
         else
             echo "Done. Symlinks installed. Hooks NOT merged — re-run with --with-hooks"
             echo "(or answer yes to the hooks prompt) to enable them."
@@ -584,6 +597,7 @@ main() {
         echo
         echo "settings.json 점검:  npm run optimize-settings        (고치려면 -- --apply)"
         echo "심볼릭 링크 점검:    npm run check-drift"
+        [ "$hooks_failed" -eq 0 ] || return 1
     fi
 }
 

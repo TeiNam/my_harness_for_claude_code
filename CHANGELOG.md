@@ -4,6 +4,8 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-25
 
+- refactor!: 쓰지 않는 에이전트 25개·커맨드 11개·rules 19개·훅 28그룹 제거 (v0.51.0) (aa0ce67)
+- refactor: 에이전트 3개와 언어별 rules 를 핵심만 남기고 축소 (v0.50.0) (#16) (d4ac345)
 - fix: 코드 리뷰를 2-way 로 고정하고 고장 난 훅·리서치 검색을 고침 (v0.49.0) (#15) (ebc125d)
 - chore(changelog): 스쿼시 머지 #13 누락분 정정 (#14) (69c163a)
 - refactor(skills): 문서·도구 스킬 7개를 핵심만 남기고 축소, 틀린 내용 정정 (v0.48.0) (#13) (6bf92fc)
