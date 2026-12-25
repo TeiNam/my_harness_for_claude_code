@@ -93,6 +93,14 @@ In every language, use the latest stable release of each library or package you 
 - Batch independent reads, searches, and commands into one turn as parallel tool calls instead of one call per turn.
 - For small changes, edit only the affected lines; rewrite a whole file only when most of it changes.
 
+## 작업 범위와 검증량
+
+- 바꾼 부분의 테스트를 한 번, 전체 테스트는 마지막에 한 번 돌린다.
+- 요청이 없으면 벤치마크, 전후 비교, 통과한 테스트의 재실행을 하지 않는다.
+- 요청받은 일만 한다. 다른 문제는 고치지 말고 마지막에 적는다.
+- 재현이 어려운 버그나 마이그레이션 같은 위험한 변경은 필요한 만큼 검증한다.
+- 다른 에이전트의 반대는 의견이다. 직접 확인해서 틀렸으면 이유를 남기고 계속한다. 사용자 지시, 권한 거부, 훅 차단은 그대로 따른다.
+
 ## Code Quality Checklist
 
 Before marking work complete:

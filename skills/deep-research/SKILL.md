@@ -73,6 +73,8 @@ brave_llm_context(query: "<narrow question>", maximum_number_of_tokens: 4096)
 - Aim for 15-30 unique sources total
 - Prioritize: academic, official, reputable news > blogs > forums
 
+**Keep each tool output small.** Use narrow search terms and pull only the passage you need; widen only if the first look misses. This limits what you load per call, not how many sources you check.
+
 ### Step 4: Deep-Read Key Sources
 
 For the most promising URLs, fetch full content:
@@ -130,6 +132,8 @@ Sub-questions investigated: [list]
 Check every claim in the draft against the Quality Rules below. If a claim has no source, or rests on a single source without an "unverified" label, go back to Step 3 for that sub-question and search again. Deliver only when every claim passes.
 
 ### Step 6: Deliver
+
+The reader sees only the final answer, not the research: anything you found and left out is lost to them.
 
 - **Short topics**: Post the full report in chat
 - **Long reports**: Post the executive summary + key takeaways, save full report to a file

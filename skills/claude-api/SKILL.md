@@ -53,6 +53,7 @@ In the response:
 - `stop_reason: "schema_enforcement_failed"` — rare schema mismatch (Bedrock returns an error). Check the stop reason before parsing JSON or running a strict tool call.
 - Select blocks by `type`, never by position. Text between tool calls arrives as `thinking` blocks, empty at the default `display: "omitted"`; `display: "updates"` (beta `thinking-display-updates-2026-08-18`) returns readable progress notes.
 - `display: "summarized"` returns each summary *after* the reasoning ends. While the model thinks, an empty `thinking_delta` arrives about once a second — reset idle timeouts on any event.
+- To show progress while it thinks, send the `thinking-token-count-2026-05-13` beta header: `thinking_delta` events gain `estimated_tokens`, the count since the last estimate or `null`. Sum them for a running total; bill from `usage`.
 
 **Switching models in a conversation:** Opus 5.6 reads its own thinking blocks and those of Sonnet 5.6, Haiku 5.5 and Fable 5.2. Its own blocks are read by no other model; Sonnet 5.6's only by Opus 5.6 and itself. Keep sending the full history — unreadable blocks are dropped, not rejected. Blocks also work only in the account that produced them.
 
@@ -265,6 +266,8 @@ message = client.messages.create(
 print(f"Cache read: {message.usage.cache_read_input_tokens}")
 print(f"Cache creation: {message.usage.cache_creation_input_tokens}")
 ```
+
+An entry lives 5 minutes, counted from the start of the request that last used it. If an agent often waits longer than that on commands or tests, set `"cache_control": {"type": "ephemeral", "ttl": "1h"}`. The write then costs 2× base input instead of 1.25×, so compare both on real runs.
 
 ## Batches API
 

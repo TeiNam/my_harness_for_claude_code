@@ -178,7 +178,9 @@ Behavioral deltas that affect agent prompts:
   independent suites and run them in parallel. It writes more concisely,
   occasionally too tersely for a full record: ask for the complete list when the
   output *is* the record. Asked for only a number at `low`/`medium`, it sometimes
-  miscalculates — let it show the working or use a tool.
+  miscalculates — let it show the working or use a tool. It also checks its own work
+  more than Opus 5.5 did; `rules/common/coding-style.md` (작업 범위와 검증량) caps
+  that, and tells it to verify another agent's objection instead of stopping.
 - **Fable 5.2** (official "Prompting Claude Fable 5.2"; the working rules are in
   the `fable-mode` skill) — start at `high`: most of the gain is there, `xhigh`
   only where a gain was measured. A prompt line asking it to think less does not
@@ -232,9 +234,11 @@ Behavioral deltas that affect agent prompts:
 | Security analysis | `opus` | Can't afford a missed vuln |
 | Ambiguous / underspecified work | `opus` | Reasoning about intent |
 | Debugging system-wide bugs | `opus` | Must hold the whole system in mind |
+| Drawings, screenshots, 3D, or mouse-driven screen work | `opus` | Its clearest lead over Opus 5.5, and it held up against Fable 5.2 (Anthropic, "Getting the most out of Opus 5.6", 2026-12-21). Attach the image instead of describing it |
 | Overnight / long-horizon autonomous runs | `opus` at `xhigh` | Raise effort before tier; move the run to `fable` if Opus stalls or the miss is expensive |
 | Final adversarial verify on high-stakes output | `opus` at `xhigh`/`max` | Deep judge when a miss is expensive |
 | A hard or complex problem Opus could not solve (two failed attempts or a loop at raised effort) | `fable`, solo session | The tier above Opus: it works the core itself at `high`, with a handoff of what was tried |
+| Days of unattended work, or leading a large team of agents | `fable` | Anthropic's pick for both (same post). A team past 3 agents runs in Orca `orchestration`, with the Fable session as coordinator |
 | Planning and judging work that spans several tiers | `fable` as orchestrator | Fable's output goes to plan, briefs and verdicts; execution runs on `opus`/`sonnet`/`haiku` |
 | Unrecoverable-miss gate where the Opus verdict is not trusted | `fable`, one call | Pay 2× for the single judging call, not the pipeline |
 | Independent cross-family second opinion | **Codex** | Different model family — catches what re-prompting Claude cannot (see below) |

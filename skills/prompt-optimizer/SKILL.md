@@ -31,7 +31,10 @@ workloads: [ai]
 
 - The goal and the reason, the current state, and decisions already made.
 - Scope: files or areas to change, and what to leave alone.
-- Done: the checks that must pass, with their commands.
+- Done: the checks that must pass, with their commands. When there is a score, a failing test or a number to beat, give that and leave the method open — spelled-out steps rule out better approaches.
+- How much to check: when to stop on a small fix; for something people will look at (page, chart, slides), a critique by a fresh subagent and another pass, two rounds at most.
+- Inputs as they are: attach the sketch, screenshot or drawing instead of describing it. With several sources, ask what in them doesn't match.
+- For a long run: the time limit, and whether anyone will answer questions.
 - What is approved in advance, and what needs a question first.
 - The form of the result.
 
