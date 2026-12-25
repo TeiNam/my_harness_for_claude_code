@@ -4,8 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-25
 
-- fix(hooks,mcp): 2-way 리뷰 지적 반영 (10daa64)
-- fix: 코드 리뷰를 2-way 로 고정하고 고장 난 훅·리서치 검색을 고침 (v0.49.0) (bccaceb)
+- fix: 코드 리뷰를 2-way 로 고정하고 고장 난 훅·리서치 검색을 고침 (v0.49.0) (#15) (ebc125d)
 - chore(changelog): 스쿼시 머지 #13 누락분 정정 (#14) (69c163a)
 - refactor(skills): 문서·도구 스킬 7개를 핵심만 남기고 축소, 틀린 내용 정정 (v0.48.0) (#13) (6bf92fc)
 - refactor(skills): 개발·데이터 스킬 5개를 핵심만 남기고 축소, 틀린 내용 정정 (v0.47.0) (#12) (ae5050f)

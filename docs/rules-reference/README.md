@@ -16,7 +16,7 @@ rules/
 │   ├── git-workflow.md      # branch → commit → push → PR → merge
 │   ├── korean-language.md   # output language
 │   └── security.md          # secrets, input validation
-├── typescript/      # gated on **/*.ts, **/*.tsx, **/*.js, **/*.jsx
+├── typescript/      # gated on **/*.ts, **/*.tsx
 ├── python/          # gated on **/*.py
 ├── rust/            # gated on **/*.rs
 └── web/             # gated on **/*.tsx, **/*.css, **/*.html, …
