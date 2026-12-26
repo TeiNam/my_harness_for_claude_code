@@ -130,6 +130,18 @@ async function runTests() {
     assert.strictEqual(input.isRaw, false, 'raw mode restored on cleanup');
   });
 
+  await track('redraw moves up by the full height of a multi-line title', async () => {
+    const input = fakeStdin();
+    const output = sink();
+    const p = checkboxPrompt({ title: '\n[group] pick', options: OPTS, input, output });
+    const firstFrameHeight = output.writes.join('').split('\n').length - 1;
+    output.writes.length = 0;
+    input.emit('keypress', null, { name: 'down' });
+    assert.ok(output.writes[0] === `\x1b[${firstFrameHeight}A`, `expected ${firstFrameHeight} lines up, got ${JSON.stringify(output.writes[0])}`);
+    input.emit('keypress', null, { name: 'return' });
+    await p;
+  });
+
   await track('checkboxPrompt rejects on ctrl-c', async () => {
     const input = fakeStdin();
     const output = sink();

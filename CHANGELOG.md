@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-26
 
+- docs: README 를 트렌딩 방식으로 개편하고 설치 데모 GIF 추가 (#23) (74f6f74)
 - feat(skills): readme-rule 히어로를 움직이는 데모 GIF 우선으로 변경 (v0.54.0) (#22) (6526f99)
 - fix(skills): readme-rule 에 핵심 기술 배지(최대 5개)를 되살림 (v0.53.1) (#21) (c2abb80)
 - feat(skills): readme-rule 을 GitHub 트렌딩 README 방식으로 재작성 (v0.53.0) (#20) (7f2fbee)

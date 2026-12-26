@@ -8,7 +8,7 @@ If you're reading this from a fork: feel free to copy any agents/skills/commands
 
 ```bash
 npm run lint                      # ESLint
-npm test                          # CI 검증 + 전체 테스트 슈트(572개)
+npm test                          # CI 검증 + 전체 테스트 슈트(573개)
 node tests/run-all.js             # 테스트만 따로 실행
 npm run command-registry:write    # 커맨드 레지스트리 갱신
 npm run command-registry:check    # 동기화 상태만 확인 (CI용)

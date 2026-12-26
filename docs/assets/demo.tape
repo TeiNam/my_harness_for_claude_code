@@ -32,9 +32,21 @@ Sleep 400ms
 Space
 Sleep 1s
 Enter
-Sleep 1800ms
+Sleep 900ms
+Space
+Sleep 300ms
+Down
+Sleep 300ms
+Space
+Sleep 800ms
 Enter
-Sleep 1800ms
+Sleep 900ms
+Space
+Sleep 300ms
+Down
+Sleep 300ms
+Space
+Sleep 800ms
 Enter
 Sleep 3s
 Enter

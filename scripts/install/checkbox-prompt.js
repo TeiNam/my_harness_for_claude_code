@@ -109,7 +109,8 @@ function normalizeKey(str, key) {
 function render(out, title, state, prevLines) {
   if (prevLines > 0) out.write(`\x1b[${prevLines}A`); // 위로 prevLines 줄
   let lines = 0;
-  const write = s => { out.write(s + '\x1b[K\n'); lines++; }; // \x1b[K = 줄 끝까지 클리어
+  // 제목에 줄바꿈이 있을 수 있어 실제 줄 단위로 센다. \x1b[K = 줄 끝까지 클리어
+  const write = s => s.split('\n').forEach(line => { out.write(line + '\x1b[K\n'); lines++; });
   write(title);
   state.options.forEach((o, i) => {
     const cursor = i === state.cursor ? '›' : ' ';
