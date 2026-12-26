@@ -84,6 +84,14 @@ Windows 는 개발자 모드나 관리자 권한이 필요하다.
 | [훅](hooks/README.md) | 2 | git 검사, 서브에이전트 지침 |
 | [MCP](mcp-configs/README.md) | 5 | 웹 검색 2종, AWS 문서, Obsidian, Terraform. Docker 프록시 하나로 묶어 실행 (선택) |
 
+## 이렇게 일한다
+
+<p align="center">
+  <img src="docs/assets/workflow.svg" alt="작업을 요청하면 Claude Code 가 계획을 세우고, 내가 승인하면 구현한다. Claude 와 Codex 가 따로 리뷰해 지적이 있으면 구현으로 돌아가고, 통과하면 git 검사를 거쳐 PR 과 머지로 이어진 뒤 교훈을 저장한다" width="560">
+</p>
+
+계획은 내가 승인해야 구현으로 넘어가고, 리뷰 지적은 고친 뒤 다시 검토한다. git 검사는 훅을 함께 설치했을 때 동작한다.
+
 ## 자주 쓰는 커맨드
 
 | 하고 싶은 일 | 커맨드 |
