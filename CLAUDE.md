@@ -135,7 +135,7 @@ node tests/hooks/hooks-json.test.js
 
 1. **버전 범프** — `VERSION`(설치가 읽는 정본)과 `package.json`·`package-lock.json`(2곳)을 **함께** 올린다. 한쪽만 올리면 `_harness-manifest.json` 이 낡은 버전을 기록하고 `check-global` 이 "current" 로 오판한다(v0.5.0 에서 실제로 발생). `tests/scripts/install/manifest.test.js` 의 "VERSION and package.json version agree" 가 이 드리프트를 잡는다. 기준은 **설치본이 그 변경을 참조하는가**다: 자산 계약·정책·훅 출력이 바뀌면 **마이너**, 스크립트·설치 동작의 버그 수정이면 **패치**, `docs/`·README 만 바뀌면 **범프하지 않는다**(설치되지 않는 파일이라 manifest 가 가리킬 것이 없다 — 레포 이력에도 문서 PR 범프 전례가 없다).
 2. **CHANGELOG.md** — `.githooks/pre-commit` 이 자동 재생성한다. 단 **스쿼시 머지 뒤에는 병합 전 해시가 남는다**(그 커밋들이 main 에 없다). 머지 후 첫 커밋이 정정하므로 릴리스 커밋을 머지 다음에 두거나, 머지 후 `head CHANGELOG.md` 로 확인한다.
-3. **README.md** — 변경이 README 의 사실을 건드렸는지 본다: 자산 개수(에이전트·커맨드·스킬·훅), 설치 플래그·메뉴, 모델 티어 표, 자주 쓰는 커맨드 목록. 커맨드를 추가하면 `npm run command-registry:write` 도 함께 돌린다.
+3. **README.md·README.ko.md·README.ja.md** — 변경이 README 의 사실을 건드렸는지 본다: 자산 개수(에이전트·커맨드·스킬·훅), 설치 플래그·메뉴, 모델 티어 표, 자주 쓰는 커맨드 목록. 커맨드를 추가하면 `npm run command-registry:write` 도 함께 돌린다.
 
 ## Key Commands (subset)
 
@@ -152,7 +152,7 @@ node tests/hooks/hooks-json.test.js
 
 ## README Conventions
 
-README.md 를 새로 쓰거나 고칠 때는 **`readme-rule` 스킬**(`skills/readme-rule/`, `core` 워크로드)을 쓴다. GitHub 트렌딩 상위 레포 방식이다: 가운데 정렬 헤더(로고 → 이름 → 태그라인 → 상태 배지 최대 5개 → 핵심 기술 배지 최대 5개 → 링크 줄) → 움직이는 데모 GIF(없으면 스크린샷) → 이점 중심 기능 → 복붙되는 Quick Start → 전체 흐름도 한 장(archify, 설계도가 아니라 사용자 관점의 흐름). 린터 같은 부수 도구는 배지로 올리지 않고, 이미지·수치·명령은 레포에서 확인되는 것만 쓴다. 후원 배지(Buy Me A Coffee)는 `git remote` owner 가 `teinam` 인 개인 레포에만 붙인다 — 클라이언트·회사 레포로 개인 링크가 새어 나가지 않게 하기 위해서다.
+README.md 를 새로 쓰거나 고칠 때는 **`readme-rule` 스킬**(`skills/readme-rule/`, `core` 워크로드)을 쓴다. 영어 `README.md` 가 기준이고 `README.ko.md`·`README.ja.md` 를 같은 PR 에서 함께 고친다. GitHub 트렌딩 상위 레포 방식이다: 가운데 정렬 헤더(로고 → 이름 → 태그라인 → 상태 배지 최대 5개 → 핵심 기술 배지 최대 5개 → 링크 줄) → 움직이는 데모 GIF(없으면 스크린샷) → 이점 중심 기능 → 복붙되는 Quick Start → 전체 흐름도 한 장(archify, 설계도가 아니라 사용자 관점의 흐름). 린터 같은 부수 도구는 배지로 올리지 않고, 이미지·수치·명령은 레포에서 확인되는 것만 쓴다. 후원 배지(Buy Me A Coffee)는 `git remote` owner 가 `teinam` 인 개인 레포에만 붙인다 — 클라이언트·회사 레포로 개인 링크가 새어 나가지 않게 하기 위해서다.
 
 ## Code Style (Node parts)
 

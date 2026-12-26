@@ -4,6 +4,9 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-26
 
+- docs: README 에 Orca·ego-browser 최적화 안내 추가 (c48a8e3)
+- feat(skills): README 를 영어 기본에 한국어·일본어판으로 쓰고 데스크톱 앱 녹화법 추가 (v0.56.0) (8df151f)
+- feat(skills): readme-rule 에 사용자 관점 흐름도 한 장 추가, README 에 적용 (v0.55.0) (#25) (89bc8c1)
 - fix(install): 설치 메뉴에서 키를 누를 때마다 제목이 겹쳐 찍히던 문제 수정 (v0.54.1) (#24) (9bc6994)
 - docs: README 를 트렌딩 방식으로 개편하고 설치 데모 GIF 추가 (#23) (74f6f74)
 - feat(skills): readme-rule 히어로를 움직이는 데모 GIF 우선으로 변경 (v0.54.0) (#22) (6526f99)

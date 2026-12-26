@@ -1,0 +1,182 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "From request to merge",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "output": "workflow.html"
+  },
+  "lanes": [
+    {
+      "id": "me",
+      "label": "You"
+    },
+    {
+      "id": "claude",
+      "label": "Claude Code"
+    },
+    {
+      "id": "check",
+      "label": "Checks"
+    }
+  ],
+  "mainPath": [
+    "ask",
+    "plan",
+    "approve",
+    "build",
+    "review",
+    "guard",
+    "ship",
+    "learn"
+  ],
+  "nodes": [
+    {
+      "id": "ask",
+      "lane": "me",
+      "col": 0,
+      "type": "external",
+      "icon": "person",
+      "label": "Request",
+      "sublabel": "/plan"
+    },
+    {
+      "id": "plan",
+      "lane": "claude",
+      "col": 0,
+      "type": "backend",
+      "icon": "calendar",
+      "label": "Plan",
+      "sublabel": "steps and risks"
+    },
+    {
+      "id": "approve",
+      "lane": "me",
+      "col": 1,
+      "type": "external",
+      "icon": "decision",
+      "label": "Approve plan",
+      "sublabel": "no edits before this"
+    },
+    {
+      "id": "build",
+      "lane": "claude",
+      "col": 1,
+      "type": "backend",
+      "icon": "active",
+      "label": "Build",
+      "sublabel": "matching skills, rules"
+    },
+    {
+      "id": "review",
+      "lane": "check",
+      "col": 1,
+      "type": "security",
+      "icon": "security",
+      "label": "Cross review",
+      "sublabel": "Claude and Codex apart"
+    },
+    {
+      "id": "guard",
+      "lane": "check",
+      "col": 2,
+      "type": "security",
+      "icon": "stop",
+      "label": "Git guard",
+      "sublabel": "no bypass, ask on main"
+    },
+    {
+      "id": "ship",
+      "lane": "claude",
+      "col": 2,
+      "type": "backend",
+      "icon": "success",
+      "label": "PR and merge",
+      "sublabel": "starts on a branch"
+    },
+    {
+      "id": "learn",
+      "lane": "me",
+      "col": 2,
+      "type": "database",
+      "icon": "flag",
+      "label": "Save lesson",
+      "sublabel": "/lessons, you confirm"
+    },
+    {
+      "id": "fix",
+      "lane": "check",
+      "col": 0,
+      "type": "security",
+      "icon": "waiting",
+      "label": "Fix findings",
+      "sublabel": "then review again"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "ask",
+      "to": "plan",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "plan",
+      "to": "approve",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "approve",
+      "to": "build",
+      "label": "approved",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "build",
+      "to": "review",
+      "label": "review",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "review",
+      "to": "fix",
+      "label": "findings",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "e6",
+      "from": "review",
+      "to": "guard",
+      "label": "pass",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "guard",
+      "to": "ship",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e8",
+      "from": "ship",
+      "to": "learn",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e9",
+      "from": "fix",
+      "to": "build",
+      "variant": "security",
+      "role": "branch"
+    }
+  ]
+}

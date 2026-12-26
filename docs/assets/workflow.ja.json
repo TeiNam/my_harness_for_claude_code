@@ -1,0 +1,181 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "依頼からマージまで",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "output": "workflow.html"
+  },
+  "lanes": [
+    {
+      "id": "me",
+      "label": "自分"
+    },
+    {
+      "id": "claude",
+      "label": "Claude Code"
+    },
+    {
+      "id": "check",
+      "label": "チェック"
+    }
+  ],
+  "mainPath": [
+    "ask",
+    "plan",
+    "approve",
+    "build",
+    "review",
+    "guard",
+    "ship",
+    "learn"
+  ],
+  "nodes": [
+    {
+      "id": "ask",
+      "lane": "me",
+      "col": 0,
+      "type": "external",
+      "icon": "person",
+      "label": "作業を依頼",
+      "sublabel": "/plan"
+    },
+    {
+      "id": "plan",
+      "lane": "claude",
+      "col": 0,
+      "type": "backend",
+      "icon": "calendar",
+      "label": "計画",
+      "sublabel": "手順とリスクを整理"
+    },
+    {
+      "id": "approve",
+      "lane": "me",
+      "col": 1,
+      "type": "external",
+      "icon": "decision",
+      "label": "計画を承認",
+      "sublabel": "承認前は変更しない"
+    },
+    {
+      "id": "build",
+      "lane": "claude",
+      "col": 1,
+      "type": "backend",
+      "icon": "active",
+      "label": "実装",
+      "sublabel": "合うスキルとルール"
+    },
+    {
+      "id": "review",
+      "lane": "check",
+      "col": 1,
+      "type": "security",
+      "icon": "security",
+      "label": "クロスレビュー",
+      "sublabel": "ClaudeとCodexが別々に"
+    },
+    {
+      "id": "guard",
+      "lane": "check",
+      "col": 2,
+      "type": "security",
+      "icon": "stop",
+      "label": "gitチェック",
+      "sublabel": "回避を防ぎmainは確認"
+    },
+    {
+      "id": "ship",
+      "lane": "claude",
+      "col": 2,
+      "type": "backend",
+      "icon": "success",
+      "label": "PRとマージ",
+      "sublabel": "ブランチから開始"
+    },
+    {
+      "id": "learn",
+      "lane": "me",
+      "col": 2,
+      "type": "database",
+      "icon": "flag",
+      "label": "学びを保存",
+      "sublabel": "/lessons、確認後に記録"
+    },
+    {
+      "id": "fix",
+      "lane": "check",
+      "col": 0,
+      "type": "security",
+      "icon": "waiting",
+      "label": "指摘を修正",
+      "sublabel": "直して再レビュー"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "ask",
+      "to": "plan",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "plan",
+      "to": "approve",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "approve",
+      "to": "build",
+      "label": "承認",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "build",
+      "to": "review",
+      "label": "レビュー",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "review",
+      "to": "fix",
+      "label": "指摘",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "e6",
+      "from": "review",
+      "to": "guard",
+      "label": "合格",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "guard",
+      "to": "ship",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e8",
+      "from": "ship",
+      "to": "learn",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e9",
+      "from": "fix",
+      "to": "build",
+      "variant": "security",
+      "role": "branch"
+    }
+  ]
+}
