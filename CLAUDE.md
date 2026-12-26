@@ -152,7 +152,7 @@ node tests/hooks/hooks-json.test.js
 
 ## README Conventions
 
-README.md 를 새로 쓰거나 고칠 때는 **`readme-rule` 스킬**(`skills/readme-rule/`, `core` 워크로드)을 쓴다. GitHub 트렌딩 상위 레포 방식이다: 가운데 정렬 헤더(로고 → 이름 → 태그라인 → 상태 배지 최대 5개 → 링크 줄) → 히어로 이미지 → 이점 중심 기능 → 복붙되는 Quick Start. 기술 스택 배지는 나열하지 않고, 이미지·수치·명령은 레포에서 확인되는 것만 쓴다. 후원 배지(Buy Me A Coffee)는 `git remote` owner 가 `teinam` 인 개인 레포에만 붙인다 — 클라이언트·회사 레포로 개인 링크가 새어 나가지 않게 하기 위해서다.
+README.md 를 새로 쓰거나 고칠 때는 **`readme-rule` 스킬**(`skills/readme-rule/`, `core` 워크로드)을 쓴다. GitHub 트렌딩 상위 레포 방식이다: 가운데 정렬 헤더(로고 → 이름 → 태그라인 → 상태 배지 최대 5개 → 핵심 기술 배지 최대 5개 → 링크 줄) → 히어로 이미지 → 이점 중심 기능 → 복붙되는 Quick Start. 린터 같은 부수 도구는 배지로 올리지 않고, 이미지·수치·명령은 레포에서 확인되는 것만 쓴다. 후원 배지(Buy Me A Coffee)는 `git remote` owner 가 `teinam` 인 개인 레포에만 붙인다 — 클라이언트·회사 레포로 개인 링크가 새어 나가지 않게 하기 위해서다.
 
 ## Code Style (Node parts)
 

@@ -1,6 +1,6 @@
 ---
 name: readme-rule
-description: "README.md 를 새로 쓰거나 고칠 때(생성·업데이트·개편·배지·오픈소스 준비) GitHub 트렌딩 상위 레포 방식으로 쓴다 — 가운데 정렬 헤더(로고·이름·태그라인·상태 배지·링크 줄), 히어로 이미지, 이점 중심 기능 소개, 복붙되는 Quick Start. 기술 스택 배지는 나열하지 않고, 후원 배지는 git remote owner 가 teinam 일 때만 붙인다."
+description: "README.md 를 새로 쓰거나 고칠 때(생성·업데이트·개편·배지·오픈소스 준비) GitHub 트렌딩 상위 레포 방식으로 쓴다 — 가운데 정렬 헤더(로고·이름·태그라인·상태 배지·핵심 기술 배지·링크 줄), 히어로 이미지, 이점 중심 기능 소개, 복붙되는 Quick Start. 기술 배지는 핵심만 최대 5개 넣고, 후원 배지는 git remote owner 가 teinam 일 때만 붙인다."
 origin: harness
 workloads: [core]
 ---
@@ -12,7 +12,7 @@ workloads: [core]
 
 근거는 2026-12-26 GitHub 트렌딩(일·주·월간) 45개 레포의 README 실측이다. 첫 절 앞의 헤더 기준으로
 이미지 80%, 가운데 정렬 73%, 배지 60%(중앙값 3개), 링크 줄 44%, 다른 언어 링크 31%.
-**기술 스택 배지는 8%뿐이다.** 문서 전체로는 표 77%, 접기(`<details>`) 35%, 목차 절 4%.
+기술 배지는 13%(대부분 언어 버전 하나)라 많이 나열하지 않고 핵심만 둔다. 문서 전체로는 표 77%, 접기(`<details>`) 35%, 목차 절 4%.
 
 ## 새로 쓸 때와 고칠 때
 
@@ -26,7 +26,7 @@ workloads: [core]
 
 ## 구성
 
-1. **헤더** (가운데 정렬): 로고 → 이름 → 태그라인 → 상태 배지 → 링크 줄 → 언어 줄
+1. **헤더** (가운데 정렬): 로고 → 이름 → 태그라인 → 상태 배지 → 기술 배지 → 링크 줄 → 언어 줄
 2. **히어로**: 스크린샷·GIF·데모 한 장
 3. **소개 문단**: 2~3문장
 4. **기능**: 이점 중심 4~7개
@@ -48,6 +48,10 @@ workloads: [core]
 [![CI](https://github.com/example/stockline/actions/workflows/ci.yml/badge.svg)](https://github.com/example/stockline/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/example/stockline)](https://github.com/example/stockline/releases)
 [![License](https://img.shields.io/github/license/example/stockline)](LICENSE)
+
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 
 [Quick Start](#quick-start) · [문서](docs/) · [기여](CONTRIBUTING.md)
 
@@ -101,14 +105,21 @@ http://localhost:8000 을 열면 대시보드가 나온다.
 | 릴리스 또는 패키지 버전(npm·PyPI·crates.io) | 실제로 배포됨 |
 | 라이선스 | `LICENSE` 가 있음 |
 | 다운로드·스타 | 공개 레포이고 내세울 만한 수치일 때 |
-| 플랫폼·런타임 버전 | 설치 가능 여부를 가를 때(예: Apple Silicon 전용) |
+| 플랫폼 | 설치 가능 여부를 가를 때(예: Apple Silicon 전용) |
 | Discord 등 커뮤니티 | 실제 채널이 있음 |
 
-- **언어·프레임워크·DB·인프라를 배지로 나열하지 않는다.** 스택이 선택 이유면 태그라인이나 소개에 글로 쓴다.
-  사용자가 스택 배지를 요청하면 매니페스트에서 확인되는 것만 넣는다.
 - 값은 동적 배지로 받는다. 테스트 수·버전을 손으로 적은 정적 배지는 곧 틀린다.
 - `img.shields.io/github/*` 는 공개 GitHub 레포에서만 동작한다. 비공개·Gitea 레포는 CI 배지처럼 그 서버가
   주는 것과 정적 라이선스 배지만 쓴다.
+
+### 기술 배지
+
+상태 배지 다음 줄에 **핵심만 최대 5개**. 이 프로젝트를 한 줄로 설명할 때 이름이 나올 기술만 고른다.
+
+- 고르는 순서: 언어(버전) → 핵심 프레임워크 → DB → 배포에 꼭 필요한 인프라. 작은 CLI 는 언어 하나로 충분하다.
+- **넣지 않는다**: 린터·포매터·테스트 도구·번들러, 부수적인 라이브러리, CI(상태 배지에 이미 있다).
+- 매니페스트·`docker-compose.yml` 에서 확인되는 것만 넣는다. 버전은 `major.minor` 까지 쓰고, 근거가 없으면 생략한다.
+- 공식 색상과 `logo=` 를 쓰고, 상태 배지와 같은 스타일로 맞춘다.
 
 ## 후원 배지 — 개인 레포에서만
 
@@ -123,7 +134,7 @@ owner 비교는 **대소문자를 무시한다** — GitHub 계정명은 대소�
 
 | 판정 | 처리 |
 |------|------|
-| origin owner 가 `teinam` | 상태 배지 줄 아래에 후원 배지를 붙인다 |
+| origin owner 가 `teinam` | 기술 배지 줄 아래에 후원 배지를 붙인다 |
 | owner 가 다르거나(조직·회사 레포) remote 가 없음 | 넣지 않는다. 이미 있으면 그대로 두고, 빼야 할 것 같으면 사용자에게 알린다 |
 | 사용자가 명시적으로 넣으라고/빼라고 함 | 그 지시를 따른다 |
 
@@ -175,7 +186,7 @@ owner 비교는 **대소문자를 무시한다** — GitHub 계정명은 대소�
 마무리 확인:
 
 - [ ] 이미지·상대 링크·앵커가 모두 실제로 있다
-- [ ] 배지마다 근거(워크플로·릴리스·LICENSE)가 있고 5개 이하다
+- [ ] 배지마다 근거(워크플로·릴리스·LICENSE·매니페스트)가 있고, 상태·기술 배지가 각각 5개 이하다
 - [ ] 설치가 앞의 세 절 안에 있고, 명령이 프로젝트 파일과 일치한다
 - [ ] 첫 화면만 읽고 무엇인지, 누가 쓰는지 말할 수 있다
 - [ ] 후원 배지는 owner 가 `teinam` 일 때만 있다
