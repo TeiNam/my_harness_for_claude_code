@@ -176,3 +176,39 @@
 # 곁다리로 나온 것: 같은 손상이 `settings.json` 의 `env.NODE_EXTRA_CA_CERTS` 에도 있었다.
 # 죽은 경로를 가리키면 `claude` 호출마다 "Ignoring extra certs … load failed" 경고가 찍힌다.
 # 플러그인과 무관한 설정이므로 함께 고치지 말고 따로 판단할 것.
+
+## 한눈에 보기 — 역할과 상시 비용
+
+설치 스크립트는 플러그인을 건드리지 않습니다 — 아래는 손으로 설치하며, 명령은 위에 있습니다.
+13종(스킬형 11 + LSP 2) 합계 상시 컨텍스트 비용은 스킬·에이전트 `description` 기준 약 7.6k tok 입니다(`claude plugin details` 실측, LSP 2종은 0 tok).
+
+| 플러그인 | 마켓플레이스 | 상시 | 역할 (하네스와의 관계) |
+|---|---|---|---|
+| `superpowers` | anthropics/claude-plugins-official | ~706 tok | TDD·검증·디버깅·플랜 스킬 — 하네스 자체 `tdd-workflow`·`verification-loop` 스킬은 중복이라 제거됨 |
+| `ponytail` | DietrichGebert/ponytail | ~556 tok | 최소주의 코딩 모드 |
+| `codex` | openai/codex-plugin-cc | ~327 tok | 교차 모델 세컨드 오피니언 — 하네스 자체 `codex-cli` 스킬은 중복이라 제거됨 |
+| `ui-ux-pro-max` | nextlevelbuilder/ui-ux-pro-max-skill | ~709 tok | 디자인 시스템·UI 스타일링 — 하네스 자체 `design-system` 스킬은 중복이라 제거됨 |
+| `claude-dashboard` | uppinote20/claude-dashboard | ~89 tok | **statusLine 담당** — 하네스 `harness-statusline.js`는 등록 대상이 아닌 죽은 경로라 2026-08 제거. |
+| `easy-rdbms` | TeiNam/easy-rdbms | ~1,768 tok | MySQL·PostgreSQL·SQLite 모델링·리뷰 — `bcb4bcb` 에서 하네스 밖으로 뺀 RDBMS 자산의 도착지. 상시 비용 2위라 RDBMS 작업을 하지 않는 기간에는 빼도 됩니다 |
+| `humanize-korean` | epoko77-ai/im-not-ai | ~581 tok | 한글 AI 티 제거(`/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`) — 2026-09-25 하네스 사본을 걷고 상류 플러그인을 SSOT 로 삼음. |
+| `eli5` | anthropics/claude-plugins-community | ~40 tok | 주제를 5살 눈높이 HTML 그림 설명으로(`/eli5 <topic>`) |
+| `rea-games` | erkamyaman/rea-games | ~88 tok | 게임 동작 기록·명세(GAME.md)·다른 엔진 포팅·프레임 대조 — 분석 층은 아래 REA MCP |
+| `emil` | emilkowalski/skills | ~2,689 tok | UI 폴리시·애니메이션·제스처 23종, **모션·UI 의 SSOT** — 하네스 motion 스킬 3종은 2026-12-17 제거. 상시 비용 1위 |
+| `rust-analyzer-lsp` | anthropics/claude-plugins-official | 0 tok | Rust LSP 서버 |
+| `swift-lsp` | anthropics/claude-plugins-official | 0 tok | Swift LSP 서버(SourceKit-LSP) |
+| `aws-architecture-diagram` | vidanov/aws-architecture-diagram-skill | ~60 tok | AWS 아키텍처를 공식 아이콘 draw.io 로 — 일반 `.drawio` 는 하네스 `drawio-diagram`, HTML 다이어그램은 `archify` |
+
+플러그인이 아닌 외부 설치(명령은 위 목록):
+
+- **REA**(`rea-agents`, morluto/rea) — 역공학 MCP 서버 + `reverse-engineer-anything` 스킬. `npx rea-agents setup` 이 함께 넣고, `rea-games` 가 이것을 씁니다.
+- **`ego-browser`** — 브라우저 자동화 1순위(사용자 로그인 세션을 쓰는 Chromium). 실패하면 Orca 임베디드 브라우저 → Playwright 순서입니다.
+- **`archify`**(다이어그램 → standalone HTML) — 상류가 skills CLI 로만 배포해 `npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --yes` 로 설치합니다(2026-09-25 하네스에서 이관).
+- **`rust-anything`** — `npm i -g rust-anything` 후 `rust-anything setup --agent claude` 가 MCP 와 스킬을 넣습니다.
+
+전부 user scope 입니다. 로드 실패(`cache-miss`) 복구 절차는 위 트러블슈팅 절을 봅니다.
+
+**설치하지 말 것**
+
+- 하네스 스킬과 이중 노출 (2026-07-26 제거, 하네스 쪽이 SSOT): `frontend-design@claude-plugins-official`(하네스 `skills/frontend-design`과 동일 출처 중복).
+- 워크로드와 무관 (2026-08-14 제거 — 마켓플레이스 등록·캐시까지 정리): `motion-creative@motion-mcp`(광고 크리에이티브 분석, 17스킬 395 tok — 2026-07-26에 뺐다가 재설치돼 있던 것), `scroll-world@scroll-world`(스크롤 시네마틱 랜딩 — 랜딩페이지는 하네스 `taste-skill`이 담당), `rust-analyzer-lsp@claude-plugins-official`(LSP 서버 — 2026-11-12 재설치, 위 표).
+- 2026-08-30 제거 (마켓플레이스 등록·캐시까지 정리): `obsidian@obsidian-skills`(user·project 이중 scope 드리프트를 걷어내면서 플러그인 자체를 내렸습니다 — Obsidian 작업은 MCP 서버 `obsidian` 이 담당하고 플러그인과 무관하게 유지됩니다), `andrej-karpathy-skills@karpathy-skills`(스킬 1개짜리 행동 지침인데 `ponytail` 과 역할이 겹침 — 설치 후 줄곧 disabled 였음).

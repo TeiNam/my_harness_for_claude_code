@@ -2,6 +2,13 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-26
+
+- feat(skills): readme-rule 히어로를 움직이는 데모 GIF 우선으로 변경 (v0.54.0) (#22) (6526f99)
+- fix(skills): readme-rule 에 핵심 기술 배지(최대 5개)를 되살림 (v0.53.1) (#21) (c2abb80)
+- feat(skills): readme-rule 을 GitHub 트렌딩 README 방식으로 재작성 (v0.53.0) (#20) (7f2fbee)
+- feat: Opus 5.6 공식 블로그 기준으로 검증량·라우팅·스킬 보정 (v0.52.0) (#19) (42fac39)
+
 ## 2026-12-25
 
 - chore(changelog): 스쿼시 머지 #17 누락분 정정 (#18) (99df2fa)

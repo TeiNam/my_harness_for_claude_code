@@ -42,6 +42,18 @@ Filled-in (real content, not placeholder):
 - **Humanize (한글 AI 티 제거)**: 2026-09-25 상류 공식 플러그인 `humanize-korean@im-not-ai` 로 이관했다(스킬 4 + 에이전트 9, 상시 ~988 tok). 하네스 사본이 동기화 PR(#44·#48)을 거듭해도 상류보다 뒤처졌기 때문이다(이관 시점 monolith 14줄·taxonomist 10줄 차이). 커맨드는 `/humanize-korean:humanize`·`humanize-redo`·`humanize-scan`. 잃은 것: 하네스가 덧붙이던 `effort`·`skills:` preload·`tools` 제한·`workloads` 게이팅 — 모델 티어는 상류 frontmatter 를 따른다.
 - **Social Content (LinkedIn 개인 브랜딩 콘텐츠 제작)**: origin: charlie947/social-media-skills. 기술 문서/블로깅용 `writing` 워크로드와 분리했으므로 글쓰기 카테고리에서 "기술 문서"만 고르면 이 13종은 끌려오지 않는다. 설치 시 글쓰기 › 소셜 상세 tier(`--writing-social=`)로 파이프라인 단계별 3그룹을 골라 담는다 — **`social-voice`**(`voice-builder`(voice.md/about-me.md 생성), `newsletter-voice`, `profile-optimizer`) → **`social-content`**(콘텐츠 제작·검증: `post-writer`(프레임워크 모드 포함), `hook-generator`, `content-matrix`, `pinned-comment`, `reels-scripting`, `post-scorer`, `analytics-dashboard`) → **`social-visual`**(`graphic-designer`(화이트보드·브랜드 인포그래픽·명언 그래픽), `gemini-carousel`, `youtube-thumbnail`). `reels-scripting`은 `APIFY_API_TOKEN`·`GOOGLE_AI_API_KEY` 환경변수 필요.
 
+## AWS Bedrock 워크플로 (최적화 포인트)
+
+이 하네스는 "같은 모델을 AWS 계정·IAM·과금 경계 안에서" 쓰는 시나리오를 1급으로 다룹니다.
+
+- **`aws-bedrock` 스킬** — Converse API, `bedrock-runtime` 모델 호출(Claude / Nova / Llama / Mistral / Cohere / Titan), Bedrock Agents·Knowledge Bases(관리형 RAG). 그리고 Guardrails(PII·금칙어·문맥 필터), Titan/Cohere 임베딩, prompt caching, provisioned throughput, 크로스 리전 inference profile. Bedrock vs 직접 provider SDK 선택 기준표 포함.
+- **`aws-cloud` 스킬** — 신규로 쓰지 말아야 할 서비스와 대안, 컴퓨팅 선택표, IAM·네트워크·로그 기본값, 첫날 비용 가드레일, IaC 원칙.
+- **`aws-finops` 스킬** — FinOps Foundation Framework(Inform/Optimize/Operate) 기반 비용관리. Cost Explorer·CUR·Budgets·Anomaly Detection, 태깅·Cost Categories, Savings Plans vs RI, Compute Optimizer, 단위경제학, showback/chargeback. `finops` 워크로드.
+- **`cost-aware-llm-pipeline` 스킬** — 토큰·비용 추적과 모델 라우팅으로 Bedrock 호출 비용을 통제.
+- **`claude-api` 스킬** — Bedrock과 Anthropic 직접 SDK를 함께 쓸 때의 스트리밍·tool use·캐싱 패턴.
+
+워크로드 설치 시 `--category=ai,cloud` (또는 `--workload=ai,cloud`) 를 고르면 위 자산만 골라 설치합니다. 관련 트리거 키워드: `bedrock-runtime`, `Converse`, `InvokeModel`, `BedrockAgent`, `retrieve_and_generate`, `guardrail`, `inference profile`, `provisioned throughput`.
+
 ## 제거 이력 — 2026-12-25 (에이전트 35 → 10, 커맨드 35 → 24, rules 27 → 8, 훅 30 → 2그룹)
 
 판정 기준은 **실제로 불렸는가**다. 11월 12일부터 6주간의 세션 기록에서 한 번도 불리지 않은 에이전트 24개와,
