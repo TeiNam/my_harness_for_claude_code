@@ -1,6 +1,6 @@
 services:
   mcp-proxy:
-    image: ghcr.io/tbxark/mcp-proxy:v1.8.0   # 핀 고정 — :latest 는 상류 스키마 변경에 부팅 루프를 겪었다
+    image: ghcr.io/tbxark/mcp-proxy:latest   # 최신 추종 — 부팅 루프가 나면 마지막 정상 버전 v1.10.0 으로 고정한다
     container_name: harness-mcp-proxy
     restart: unless-stopped
     ports:

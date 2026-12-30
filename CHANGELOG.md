@@ -2,6 +2,18 @@
 
 All notable changes, grouped by commit date.
 
+## 2026-12-30
+
+- ci: 액션 미러를 NAS 내부 주소로 받는다 (#29) (2310e37)
+
+## 2026-12-29
+
+- ci: 외부 액션을 Gitea 공개 미러에서 받는다 (#28) [skip ci] (dad91cd)
+
+## 2026-12-28
+
+- docs: LICENSE 에 teinam 저작권 표시 추가 (#27) (76c1bf0)
+
 ## 2026-12-26
 
 - feat(skills): README 를 영어 기본에 한국어·일본어판으로 쓰고 데스크톱 앱 녹화법 추가 (v0.56.0) (#26) (e31c758)

@@ -53,8 +53,9 @@ node scripts/install/build-mcp-config.js --servers=a,b,c
    양쪽에 `mcpProxy.version` 을 넣었다. **스키마가 또 바뀔 수 있다는 뜻이므로**, 재구축이
    실패하면 먼저 `docker logs harness-mcp-proxy` 를 보고 상류
    `docs/CONFIGURATION.md` 와 대조한다.
-   그래서 2026-12-23 부터 compose 이미지는 **버전을 고정**한다(`mcp-proxy:v1.8.0`·
-   `terraform-mcp-server:1.4.1`). 올릴 때는 상류 릴리스·CHANGELOG 의 BREAKING 항목을 먼저 본다.
+   2026-12-23 에 `v1.8.0` 으로 고정했다가 2026-12-30 에 `mcp-proxy` 만 `:latest` 로 되돌렸다(당시 v1.10.0,
+   클라이언트 5개 정상 연결 확인). 부팅 루프가 나면 `mcp-proxy:v1.10.0` 으로 고정한다.
+   `terraform-mcp-server:1.4.1` 은 계속 고정이고, 올릴 때는 상류 CHANGELOG 의 BREAKING 항목을 먼저 본다.
 3. **키가 필요한 2개는 따로** — 5개 중 `obsidian`(`OBSIDIAN_API_KEY`)과 `brave-search`(`BRAVE_SEARCH_API_KEY`)만
    키를 요구하고, 비어 있으면 그것만 실패하고 나머지는 정상 연결된다. brave-search 는 2026-12-23 에 뺐다가
    12-25 에 되돌렸다 — exa 하나만 두면 그것이 끊길 때 `deep-research` 가 검색을 못 한다. 2026-12-23 에
