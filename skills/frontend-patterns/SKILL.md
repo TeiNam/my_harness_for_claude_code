@@ -50,4 +50,4 @@ workloads: [frontend]
 - Status that changes without a page load goes in a live region that is already in the DOM.
 - Motion respects `prefers-reduced-motion`.
 
-Related: `vite-patterns` (build), `frontend-design` and `emil:emil-design-eng` (visual direction and polish), `emil:animate` (motion).
+Related: `vite-patterns` (build), `frontend-design` and `emil:emil-design-eng` (visual direction, polish, new motion), `emil:improve-animations` (existing motion).

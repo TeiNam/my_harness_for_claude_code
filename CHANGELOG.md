@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2027-01-02
 
+- fix: optimize-settings 가 설명 없이 전달된 스킬을 찾아내도록 고침 (v0.61.1) (#36) (d1adb49)
 - feat: 메뉴 없이 기존 설치를 갱신하는 --update 추가 (v0.61.0) (#35) (22f5bb1)
 - feat: 서브에이전트 동시 실행 상한을 3개에서 5개로 올림 (v0.60.0) (#34) (18b441d)
 - feat(skills): create-verification-skill 추가 (v0.59.0) (#33) (f4dd3e7)
