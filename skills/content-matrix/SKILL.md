@@ -3,6 +3,7 @@ name: content-matrix
 description: >
   Generate 24 to 40 LinkedIn post ideas in a single table by pairing the user's content pillars with 8 proven content formats. Based on the Justin Welsh content matrix. Use this skill whenever the user says "give me post ideas", "content matrix", "what should I post about", "generate post ideas", "content ideation", or "map out my content for the month". Pulls from about-me.md and voice.md if they exist, otherwise asks for pillars and context.
 origin: charlie947/social-media-skills
+disable-model-invocation: true
 workloads: [social-content]
 ---
 
@@ -95,7 +96,7 @@ Below the table or chart, add one sentence naming the single strongest idea acro
 
 Ask:
 
-> Any cell here you want me to write as a full post? Reference the cell by pillar + format (for example "Hooks × Contrarian") and I will hand it to the post-writer skill (framework mode if you name one).
+> Any cell here you want me to write as a full post? Reference the cell by pillar + format (for example "Hooks × Contrarian") and type it after `/post-writer` (framework mode if you name one).
 
 When file tools are available, also offer to append the drafted post into the same `content-matrix-YYYY-MM-DD.md` file under the cell reference.
 

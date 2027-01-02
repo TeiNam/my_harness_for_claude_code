@@ -82,7 +82,7 @@ Do not build a second ad hoc voice checklist here unless the user explicitly wan
 - open with the point, conflict, or artifact — no warm-up paragraph
 - every section adds something new
 
-LinkedIn personal-branding posts: if the project has `voice.md` and `about-me.md`, hand them to `post-writer`, which follows those files.
+LinkedIn personal-branding posts: if the project has `voice.md` and `about-me.md`, ask the user to type `/post-writer`, which follows those files. You cannot start it yourself: the LinkedIn skills run only when typed.
 
 ## Repurposing Flow (one source → many outputs)
 

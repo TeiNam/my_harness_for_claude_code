@@ -50,21 +50,22 @@ Leave out role play, "think step by step", capitals and repeated MUSTs, and step
 | Small | One file, clear instructions | A direct request | Opus 5.6 `high` |
 | Medium | Several parts, one domain | `/plan` → test-first → review → the project's lint, type check and tests | Opus 5.6 `xhigh` |
 | Large | Crosses domains, 5+ files | `/plan`, then one prompt per phase | Opus 5.6 `xhigh` |
-| Epic | Several PRs or sessions | `/plan-prd` → `/plan` per phase, one PR each; parallel worktrees with `orca-cli`; `/save-session` between sessions | Opus 5.6 `xhigh` |
+| Epic | Several PRs or sessions | superpowers:brainstorming for the spec → superpowers:writing-plans per phase, one PR each; parallel worktrees with `orca-cli`; `/resume` between sessions | Opus 5.6 `xhigh` |
 
 ## Components by intent
 
 | Intent | Commands | Skills | Agents |
 |---|---|---|---|
 | New feature | `/plan`, `/feature-dev`, `/cross-review` | superpowers:test-driven-development | code-explorer, code-reviewer |
-| Bug fix | `/build-fix` | superpowers:systematic-debugging | code-explorer |
+| Bug fix, broken build | — | superpowers:systematic-debugging | code-explorer |
+| Speed, memory, latency | — | measure-performance | — |
 | Refactor | `/refactor-clean`, `/cross-review` | superpowers:verification-before-completion | code-explorer |
 | Research | `/plan` | deep-research, documentation-lookup | deep-researcher, docs-lookup |
-| Tests | `/test-coverage` | superpowers:test-driven-development, e2e-testing | — |
+| Tests | — | superpowers:test-driven-development, e2e-testing | — |
 | Review | `/cross-review` (Claude + Codex) | security-audit | code-reviewer, typescript-reviewer |
-| Docs | `/update-docs`, `/update-codemaps` | tech-writer, readme-rule | — |
+| Docs | — | tech-writer, readme-rule | — |
 | Infrastructure | `/plan` | docker-patterns, deployment-patterns, aws-cloud | — |
-| Design | `/plan`; `/plan-prd` when epic | — | — |
+| Design | `/plan` | superpowers:brainstorming | — |
 
 ## Components by stack
 
@@ -72,7 +73,7 @@ Leave out role play, "think step by step", capitals and repeated MUSTs, and step
 |---|---|---|
 | Python / FastAPI | fastapi-backend-best-practices | `/cross-review` |
 | Python data | python-data-analysis, duckdb-patterns | `/cross-review` |
-| Rust | rust-patterns | `/cross-review` (tests first with `/rust-test`) |
+| Rust | rust-patterns | `/cross-review` (tests first with superpowers:test-driven-development) |
 | TypeScript / React / Vite | frontend-patterns, vite-patterns | typescript-reviewer |
 | Obsidian plugin | obsidian-plugin-develop | typescript-reviewer |
 | Node.js backend | prisma-patterns, redis-patterns | typescript-reviewer |

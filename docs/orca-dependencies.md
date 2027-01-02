@@ -73,7 +73,7 @@ Orca 는 자기 스킬을 `~/.agents/skills/<name>` 에 두고 `~/.claude/skills
 | 워크트리 격리 실행 · 소유권 핸드오프 · 터미널 제어 | **Orca** (`orca-cli`) |
 | 한 세션 안의 read-edit-test 반복 | Claude Code 의 `/loop`·`/goal`. 단일 세션 루프라 오케스트레이션이 아니다 |
 | statusLine | **claude-dashboard 플러그인** (하네스 `harness-statusline.js` 는 2026-08 제거) |
-| 세션 재개 | Claude Code 네이티브 `/resume` 또는 Orca 워크트리가 1순위. 하네스 `/save-session`·`/resume-session` 은 *요약된* 컨텍스트를 남기고 싶을 때만 |
+| 세션 재개 | Claude Code 네이티브 `/resume` 또는 Orca 워크트리 |
 | 데스크톱 UI 조작 | Orca 임베디드 브라우저는 `orca-cli`, 그 밖의 앱·웹뷰는 `computer-use` |
 | 브라우저 자동화(탐색·클릭·스냅샷·JS 평가) | **1순위 `ego-browser`**(2026-12-17) — 사용자 로그인 세션·개인 컨텍스트를 그대로 쓰는 Chromium. 작업 전 `ego-browser skill` 로 설치 버전의 사용법을 받는다. 상태를 바꾸는 조작은 실행 전에 확인한다. **2순위 `orca-cli`** — `tab create/switch/close` · `goto` · `snapshot`(element ref) · `click`/`fill`/`type` · `eval` · `screenshot` · `wait` + **세션 프로필**(로그인 상태 유지). **실패하면 Playwright** 로 폴백한다(Orca 미실행·임베디드가 막히는 사이트·녹화 필요). playwright MCP 는 상시 등록하지 않고 `npx playwright` 스크립트로 시작하며, 폴백이 잦아지면 그때 등록한다 |
 | 검토 후 경로에서 제외한 것 | **Claude for Chrome 확장** — 쓰지 않기로 결정(2026-08-30). **`chrome-cli`** — `open`/`list`/`info`/`execute`/`source`/`size`/`position` 뿐이고 **접근성 스냅샷·element ref·대기·스크린샷이 없다**. 조작을 `execute` 안의 셀렉터 JS 로 손코딩하게 되므로 Orca 를 대체하지 못한다(시크릿 창·창 기하는 유일한 강점). **Puppeteer** — Playwright 와 중복 |
@@ -149,7 +149,7 @@ Claude Code 는 모델마다 다른 프롬프트 번들을 넣는다(2.1.358 바
 |---|---|
 | Orca 훅 12개 | 이미 no-op 이었으므로 변화 없음. `merge-hooks.js --uninstall` 로도 지워지지 않으니(우리 것이 아니다) 손으로 지우려면 `settings.json` 에서 직접 |
 | Orca 스킬 5종 | 878 tok 절약. 팬아웃이 필요해지면 `~/.claude/settings.json` 의 `enableWorkflows` 를 켠다 — **컨텍스트 내 팬아웃까지만** 되고 워크트리 격리·블로킹 ask/reply·worker_done 대기는 그래도 못 얻는다 |
-| 워크트리 기반 세션 보존 | Claude Code 네이티브 `/resume`, 또는 하네스 `/save-session`·`/resume-session` |
+| 워크트리 기반 세션 보존 | Claude Code 네이티브 `/resume` |
 
 즉 하네스 자체 기능은 하나도 잃지 않는다. 반대로 **Orca 만 쓰고 하네스를 빼도** Orca 는
 정상 동작한다 — 의존은 단방향도 아니고, 양쪽 다 없어도 되는 관계다.

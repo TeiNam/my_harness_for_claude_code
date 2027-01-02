@@ -216,6 +216,15 @@ function runTests() {
     fs.rmSync(home, { recursive: true, force: true });
   })) passed++; else failed++;
 
+  if (test('skips user-only skills, whose description never reaches the model', () => {
+    const home = tmpHome({ env: { HARNESS_HOOK_PROFILE: 'minimal' } });
+    for (const [name, extra] of [['auto', ''], ['manual', 'disable-model-invocation: true\n']]) {
+      fs.mkdirSync(path.join(home, 'skills', name), { recursive: true });
+      fs.writeFileSync(path.join(home, 'skills', name, 'SKILL.md'), `---\nname: ${name}\ndescription: about ${name}\n${extra}---\n`);
+    }
+    assert.deepStrictEqual(auditHome(home).listing.names, ['auto']);
+  })) passed++; else failed++;
+
   if (test('reports skills that reached the last session without a description', () => {
     const home = tmpHome({ env: { HARNESS_HOOK_PROFILE: 'minimal' }, skillOverrides: { muted: 'name-only' } });
     for (const name of ['shown', 'dropped', 'renamed', 'muted']) {

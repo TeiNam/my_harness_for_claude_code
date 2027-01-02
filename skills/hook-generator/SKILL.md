@@ -3,6 +3,7 @@ name: hook-generator
 description: >
   Generate 6 clickbait-style LinkedIn hook variations for any topic. Two-line hooks built on the formula: a 40-char opening line, a 40-char bold contrast line. Uses supplied numbers and genuine first-person experience when available. Use this skill whenever the user says "write me hooks", "hook ideas", "generate hooks", "I need a hook for a post about...", "훅 만들어줘", "후킹 문구", or pastes a topic and asks for openers. Fast output, no preamble.
 origin: charlie947/social-media-skills
+disable-model-invocation: true
 workloads: [social-content]
 ---
 
@@ -86,7 +87,7 @@ HOOKS for [topic]
 
 Ask:
 
-> Want me to build one of these into a full post? Call the post-writer skill with the hook number (name a framework for framework mode).
+> Want me to build one of these into a full post? Type `/post-writer` with the hook number (name a framework for framework mode).
 
 ## Rules
 

@@ -15,11 +15,12 @@ The Feature Implementation Workflow describes the development pipeline: research
    - Prefer adopting or porting a proven approach over writing net-new code when it meets the requirement.
 
 1. **Plan First**
-   - `/plan`, or the built-in `Plan` agent with `model: "opus"`
+   - The built-in `/plan`, `superpowers:brainstorming` then `superpowers:writing-plans`, or the
+     built-in `Plan` agent with `model: "opus"`, `effort: "xhigh"`
    - Before code, settle three things: the smallest change that meets the goal, the data
      shape it rests on, and how you will prove it works
-   - Write a document only when someone will read it: a PRD when the requirements are open
-     (`/plan-prd`), a design note when the work spans several PRs or people
+   - Write a document only when someone will read it: a short spec when the requirements are open
+     (`superpowers:brainstorming`), a design note when the work spans several PRs or people
    - Identify dependencies and risks
    - Break the work into units that each end in a check
 

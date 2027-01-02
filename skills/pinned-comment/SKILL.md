@@ -2,6 +2,7 @@
 name: pinned-comment
 description: Write deadpan LinkedIn pinned comments AND matching image generation prompts in the user’s voice. Use when the user asks for a pinned comment, pin comment, or first comment for a LinkedIn post. ALWAYS produce the image prompt FIRST, then caption it with the 4-line comment. Output both together unless told otherwise.
 origin: charlie947/social-media-skills
+disable-model-invocation: true
 workloads: [social-content]
 ---
 

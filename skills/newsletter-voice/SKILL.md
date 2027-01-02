@@ -3,6 +3,7 @@ name: newsletter-voice
 description: >
   Build newsletter writing instructions inside a Codex or Claude project. Runs after voice-builder. Produces newsletter-voice.md, a single file the assistant references when drafting newsletters in the user's voice. Works with or without existing newsletter samples: if the user has past issues, the skill analyses them; if not, the skill offers 6 archetypes tuned to the user's voice. Trigger whenever the user says "build my newsletter voice", "learn my newsletter style", "set up my newsletter system", "train on my newsletters", "newsletter onboarding", or drops newsletter samples into chat asking for an analysis. Requires voice-builder to have run first: the skill needs voice.md and about-me.md in the project to work.
 origin: charlie947/social-media-skills
+disable-model-invocation: true
 workloads: [social-voice]
 ---
 
@@ -22,7 +23,7 @@ The moment this skill is triggered, check the project root for voice.md and abou
 
 If either file is missing, tell the user:
 
-> Newsletter voice sits on top of your general voice profile. Run voice-builder first (upload the skill or say "build my voice"), then come back here once about-me.md and voice.md are in the project.
+> Newsletter voice sits on top of your general voice profile. Run `/voice-builder` first, then come back here once about-me.md and voice.md are in the project.
 
 Then stop. Do not continue until both files exist.
 

@@ -93,7 +93,7 @@ Windows では開発者モードまたは管理者権限が必要です。
 | 種類 | 数 | 内容 |
 |---|---:|---|
 | [スキル](docs/harness-assets.md) | 63 | FastAPI、Rust、React・Vite、Obsidian プラグイン、AWS・Bedrock、DuckDB・MongoDB、技術文書、スライド、LinkedIn 投稿 |
-| [コマンド](docs/COMMAND-REGISTRY.json) | 21 | 計画、レビュー、ビルド修正、セッション保存、学びの記録 |
+| [コマンド](docs/COMMAND-REGISTRY.json) | 11 | レビュー、機能開発、不要コードの整理、PR、学びの記録 |
 | [エージェント](docs/harness-assets.md) | 10 | コードレビュー 2、調査 3、技術文書 5 |
 | [ルール](docs/rules-reference/README.md) | 8 | 常に読み込む共通 4、該当言語のファイルを扱うときだけ読み込む 4 |
 | [フック](hooks/README.md) | 2 | git の検査、サブエージェントへの指示 |
@@ -111,12 +111,11 @@ Windows では開発者モードまたは管理者権限が必要です。
 
 | やりたいこと | コマンド |
 |---|---|
-| 作業を始める | `/plan`, `/feature-dev` |
+| 作業を始める | `/plan`(Claude Code 標準)、`/feature-dev` |
 | コードレビュー | `/cross-review`(PR 番号も指定可) |
-| ビルド・テスト | `/build-fix`, `/rust-test`, `/test-coverage` |
 | 整理・点検 | `/refactor-clean`, `/security-scan` |
 | 学びを残す | `/lessons`, `/learn` |
-| セッションの再開 | `/save-session`, `/resume-session` |
+| PR を出す | `/pr` |
 
 `/cross-review` で Codex を使うには、[codex プラグイン](docs/plugin.md)を別途インストールしてください。
 

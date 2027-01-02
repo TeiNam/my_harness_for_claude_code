@@ -174,6 +174,8 @@ function measureSkillListing(claudeHome, settings) {
     }
     const fm = head.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     if (!fm) continue;
+    // 사용자가 직접 입력해야만 도는 스킬은 설명이 모델로 나가지 않는다.
+    if (/^disable-model-invocation:\s*true\b/m.test(fm[1])) continue;
     const dm = fm[1].match(/^description:\s*([\s\S]*?)(?=\n[a-zA-Z_-]+:|$(?![\s\S]))/m);
     if (!dm) continue;
     const desc = dm[1].replace(/^[>|][+-]?\s/, '').replace(/\s+/g, ' ').trim();

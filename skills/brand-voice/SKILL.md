@@ -97,4 +97,4 @@ Use this skill before or inside:
 - article or launch writing (see Long-form Drafting above)
 - cold or warm outbound across X, LinkedIn, and email
 
-If the project has `voice.md` / `about-me.md` from `voice-builder`, LinkedIn personal-branding posts follow those files via `post-writer`; use this profile for the other platforms and outputs.
+If the project has `voice.md` / `about-me.md` from `voice-builder`, LinkedIn personal-branding posts follow those files: ask the user to type `/post-writer`, which you cannot start yourself; use this profile for the other platforms and outputs.

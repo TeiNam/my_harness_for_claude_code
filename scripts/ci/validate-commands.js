@@ -124,7 +124,7 @@ function validateCommands() {
     // Examples/templates inside ``` blocks are not real references.
     const contentNoCodeBlocks = content.replace(/```[\s\S]*?```/g, '');
 
-    // Check cross-references to other commands (e.g., `/build-fix`)
+    // Check cross-references to other commands (e.g., `/cross-review`)
     // Skip lines that describe hypothetical output (e.g., "→ Creates: `/new-table`")
     // Process line-by-line so ALL command refs per line are captured
     // (previous anchored regex /^.*`\/...`.*$/gm only matched the last ref per line)

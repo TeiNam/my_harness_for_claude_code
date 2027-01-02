@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "totalCommands": 21,
+  "totalCommands": 11,
   "commands": [
     {
       "command": "aside",
@@ -10,15 +10,6 @@
       "allAgents": [],
       "skills": [],
       "path": "commands/aside.md"
-    },
-    {
-      "command": "build-fix",
-      "description": "Detect the project build system and incrementally fix build/type errors with minimal safe changes.",
-      "type": "refactoring",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/build-fix.md"
     },
     {
       "command": "changelog-hook",
@@ -86,24 +77,6 @@
       "path": "commands/model-route.md"
     },
     {
-      "command": "plan-prd",
-      "description": "Generate a lean, problem-first PRD and hand off to /plan for implementation planning.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/plan-prd.md"
-    },
-    {
-      "command": "plan",
-      "description": "Restate requirements, assess risks, and create step-by-step implementation plan. WAIT for user CONFIRM before touching any code.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/plan.md"
-    },
-    {
       "command": "pr",
       "description": "Create a GitHub or Gitea PR from current branch with unpushed commits — discovers templates, analyzes changes, pushes",
       "type": "testing",
@@ -129,95 +102,18 @@
       "allAgents": [],
       "skills": [],
       "path": "commands/refactor-clean.md"
-    },
-    {
-      "command": "resume-session",
-      "description": "Load the most recent session file from ~/.claude/session-data/ and resume work with full context from where the last session ended.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/resume-session.md"
-    },
-    {
-      "command": "rust-test",
-      "description": "Enforce TDD workflow for Rust. Write tests first, then implement. Find untested behavior with cargo-llvm-cov.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [
-        "rust-patterns"
-      ],
-      "path": "commands/rust-test.md"
-    },
-    {
-      "command": "save-session",
-      "description": "Save current session state to a dated file in ~/.claude/session-data/ so work can be resumed in a future session with full context.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/save-session.md"
-    },
-    {
-      "command": "security-scan",
-      "description": "Run AgentShield against agent, hook, MCP, permission, and secret surfaces.",
-      "type": "review",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [
-        "security-scan"
-      ],
-      "path": "commands/security-scan.md"
-    },
-    {
-      "command": "test-coverage",
-      "description": "Use coverage to find untested behavior that matters, and write tests for it.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/test-coverage.md"
-    },
-    {
-      "command": "update-codemaps",
-      "description": "Scan project structure and generate token-lean architecture codemaps.",
-      "type": "planning",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/update-codemaps.md"
-    },
-    {
-      "command": "update-docs",
-      "description": "Sync documentation from source-of-truth files such as scripts, schemas, routes, and exports.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/update-docs.md"
     }
   ],
   "statistics": {
     "byType": {
       "orchestration": 1,
-      "planning": 1,
-      "refactoring": 1,
-      "review": 4,
-      "testing": 14
+      "review": 3,
+      "testing": 7
     },
     "topAgents": [],
     "topSkills": [
       {
         "skill": "lessons-learned",
-        "count": 1
-      },
-      {
-        "skill": "rust-patterns",
-        "count": 1
-      },
-      {
-        "skill": "security-scan",
         "count": 1
       }
     ]

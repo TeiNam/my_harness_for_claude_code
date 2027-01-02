@@ -3,6 +3,7 @@ name: post-writer
 description: >
   Write LinkedIn posts that match the user's voice system (about-me.md and voice.md), optionally in a named framework (PAS, AIDA, BAB, STAR, SLAY). Use this skill whenever the user says "write a post", "draft a post", "LinkedIn post", "post about [topic]", "content idea", or wants help writing any LinkedIn content. Also trigger when the user pastes a context dump (notes, transcripts, bullet points) and wants it turned into a post. Always references the voice files in the project before writing. Always outputs the final post in a code block.
 origin: charlie947/social-media-skills
+disable-model-invocation: true
 workloads: [social-content]
 ---
 

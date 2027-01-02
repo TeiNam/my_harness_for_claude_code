@@ -65,4 +65,7 @@ workloads: [rust]
 ```bash
 cargo fmt --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test
 cargo +nightly miri test     # when unsafe code changed
+cargo llvm-cov               # lines no test runs: test the ones whose failure would matter
 ```
+
+Time in tests: `tokio::time::pause()` instead of `sleep`. Parsers and encoders: a `proptest` round trip finds what examples miss.

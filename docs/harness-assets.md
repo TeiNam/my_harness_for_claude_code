@@ -81,16 +81,28 @@ cursor/plugins 의 pstack(MIT, Lauren Tan)을 읽고 비교해 빠진 것만 기
 `make-bot-ui`·`setup-pstack`(Cursor 전용), `no-comments`(주석을 거의 지움), 외부 전송도 묻지 않는 자율 규칙,
 `statechart`·정형 검증(지금 필요한 동시성 문제가 없음).
 
-## 제거 이력 — 2027-01-02 (커맨드 24 → 21)
+## 제거 이력 — 2027-01-02 (커맨드 24 → 11, 소셜 스킬 13종 수동 전환)
 
-pstack(cursor/plugins)과 비교하다가 고장 나 있거나 겹치는 커맨드를 찾았다. 셋 다 스킬·커맨드 사용 기록
-(`~/.claude.json` 의 `skillUsage`)에 한 번도 없었다.
+스킬·커맨드 사용 기록(`~/.claude.json` 의 `skillUsage`, 이 컴퓨터만)에 한 번도 없던 커맨드 16개를 읽어 보고 12개를
+지웠다. `resume-session` 은 한 번 쓰였지만 `save-session` 없이는 읽을 파일이 없어 함께 지웠다(저장된 세션 파일도 0개).
+남긴 4개는 `lessons`·`learn`(학습 경로), `refactor-clean`, `changelog-hook`(대신할 것이 없음)이다.
 
 | 지운 커맨드 | 이유와 대신 쓰는 것 |
 |---|---|
 | `checkpoint` | stash 로 저장하면 작업 내용이 작업 트리에서 치워지는데 기록에는 HEAD 만 남았다. 내장 `/rewind`(별칭 `/checkpoint`)나 커밋을 쓴다 |
 | `quality-gate` | 없앤 훅을 따라 한다고만 적혀 있고 실행할 명령이 없었다. 프로젝트의 린트·타입 검사·테스트를 직접 돌린다 |
 | `skill-create` | `/learn` 과 스킬 작성 규칙이 똑같이 중복됐고 커버리지 80% 예시가 정책과 어긋났다. `/learn` 을 쓴다 |
+| `plan`, `plan-prd` | 내장 `/plan`, `superpowers:brainstorming`·`writing-plans`(실제로 쓰는 쪽) |
+| `save-session`, `resume-session` | 내장 `/resume` |
+| `build-fix` | `superpowers:systematic-debugging` |
+| `rust-test` | `superpowers:test-driven-development`, `rust-patterns`(커버리지·proptest·가짜 시간 두 줄을 옮겼다) |
+| `test-coverage` | `docs/rules-reference/testing.md` 의 커버리지 기준 |
+| `security-scan` | 이름이 같은 스킬. `/security-scan` 은 그대로 동작한다 |
+| `update-docs`, `update-codemaps` | `tech-writer`·`readme-rule` 스킬. 코드맵은 만들자마자 낡는 문서였다 |
+
+소셜 스킬 13종은 설명이 전체 스킬 설명 글자의 29%였는데 기록된 사용은 `post-writer` 3회뿐이었다.
+`disable-model-invocation: true` 로 바꿔 `/post-writer` 처럼 입력할 때만 돈다. 자동으로 불리는지 보던 평가 사례
+`hook-gen`·`hook-gen-explicit` 도 지웠다. 되돌리려면 frontmatter 의 그 줄을 지운다.
 
 ## 제거 이력 — 2026-12-25 (에이전트 35 → 10, 커맨드 35 → 24, rules 27 → 8, 훅 30 → 2그룹)
 
@@ -106,10 +118,10 @@ pstack(cursor/plugins)과 비교하다가 고장 나 있거나 겹치는 커맨�
 | `planner`, `architect`, `code-architect` | 내장 `Plan`(`model: "opus"`), `superpowers:writing-plans` |
 | `python-reviewer`, `rust-reviewer`, `fastapi-reviewer` | `code-reviewer` 가 언어에 맞는 스킬을 읽는다 |
 | `security-reviewer` | `/cross-review`, 깊이 볼 때 `security-audit` 스킬. 보안 결함 14종을 심은 코드에서 `code-reviewer` 도 3회 모두 전부 찾았다 |
-| `build-error-resolver`, `rust-build-resolver`, `pytorch-build-resolver` | `/build-fix`. pytorch 쪽은 폐기된 `torch.cuda.amp` 를 안내하고 있었다 |
+| `build-error-resolver`, `rust-build-resolver`, `pytorch-build-resolver` | `superpowers:systematic-debugging`. pytorch 쪽은 폐기된 `torch.cuda.amp` 를 안내하고 있었다 |
 | `tdd-guide`, `pr-test-analyzer`, `e2e-runner` | `superpowers:test-driven-development`, `e2e-testing` 스킬 |
 | `performance-optimizer` | 세션이 직접. 출처가 불분명한 npm 패키지를 `npx` 로 실행하게 했고 지표도 낡았다(FID, TTI) |
-| `refactor-cleaner`, `doc-updater` | `/refactor-clean`, `/update-docs`. 개발이 멈춘 `ts-prune`·`depcheck` 와 없는 스크립트를 안내했다 |
+| `refactor-cleaner`, `doc-updater` | `/refactor-clean`, `tech-writer`·`readme-rule` 스킬. 개발이 멈춘 `ts-prune`·`depcheck` 와 없는 스크립트를 안내했다 |
 | `mle-reviewer`, `loop-operator`, `humanize-web-architect` | 없음. 각각 부를 수 없는 에이전트를 부르라고 했고, 꺼진 훅에 기댔고, 설치된 적이 없다 |
 | `devops` | `deployment-patterns`·`docker-patterns`·`aws-cloud` 스킬. 비밀값 조회까지 자동 허용했다 |
 | `seo-specialist`, `a11y-architect` | `seo-geo-aeo`, `frontend-patterns` 스킬 |
@@ -118,7 +130,7 @@ pstack(cursor/plugins)과 비교하다가 고장 나 있거나 겹치는 커맨�
 | 지운 커맨드 | 이유 |
 |---|---|
 | `code-review`, `review-pr`, `python-review`, `rust-review`, `fastapi-review` | `/cross-review` 하나로 모은다 |
-| `rust-build` | 부르던 에이전트가 없어졌다. `/build-fix` 를 쓴다 |
+| `rust-build` | 부르던 에이전트가 없어졌다 |
 | `loop-start`, `loop-status` | 켜던 훅이 없어졌다. Claude Code 의 `/loop`·`/goal` 을 쓴다 |
 | `sessions`, `setup-pm` | 기록을 쌓고 설정을 읽던 훅이 없어졌다 |
 | `harness-audit` | 부르는 스크립트가 이미 없어 동작하지 않았다 |

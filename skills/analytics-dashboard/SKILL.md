@@ -3,6 +3,7 @@ name: analytics-dashboard
 description: >
   Turn a LinkedIn Analytics export into an interactive dark-themed React dashboard plus a written strategic analysis with 5 data-backed content recommendations. Reads every sheet in the export, builds charts for engagement trend, follower growth, post performance scatter, day-of-week heatmap, and audience breakdown. Use this skill whenever the user says "analyse my linkedin", "linkedin analytics", "build my dashboard", "review my performance", or uploads a LinkedIn Analytics export file. Requires the user's LinkedIn Analytics export (xlsx) as input.
 origin: charlie947/social-media-skills
+disable-model-invocation: true
 workloads: [social-content]
 ---
 
@@ -132,7 +133,7 @@ Each one includes:
 
 After the analysis:
 
-> Want me to draft one of these 5 recommendations as a full post? Call the post-writer skill with the recommendation number.
+> Want me to draft one of these 5 recommendations as a full post? Type `/post-writer` with the recommendation number.
 
 ## Rules
 

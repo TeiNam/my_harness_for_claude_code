@@ -3,6 +3,7 @@ name: graphic-designer
 description: >
   Create LinkedIn post graphics. Decides between an HTML/CSS structured graphic, an AI-generated infographic (whiteboard or branded), or a quote graphic that recreates a reference image. Use this skill whenever the user says "design a graphic", "create a visual", "make an image", "graphic for my post", "LinkedIn image", "whiteboard infographic", "quote post", or wants any visual content to pair with a LinkedIn post. Also trigger when the user finishes writing a post and wants a matching graphic.
 origin: charlie947/social-media-skills
+disable-model-invocation: true
 workloads: [social-visual]
 ---
 

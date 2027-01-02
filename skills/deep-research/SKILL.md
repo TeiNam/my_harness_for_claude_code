@@ -146,7 +146,7 @@ For "what's trending in my niche" requests the report becomes a dated story tabl
 - Indexed search (exa, Brave) and logged-in feeds are different evidence. Reddit home / X For You need a real browser — `ego-browser` first, then the Orca embedded browser; if feeds are unavailable, continue with indexed results and label the missing coverage.
 - Read original post bodies and article text only. Never scrape comments or replies.
 - Output one compact table — theme, platforms, key sources, representative links, attention signals, what is being debated, why it matters for the niche, shareable angle — with the coverage note outside it. If fewer than 20 themes pass the filter, say so instead of padding.
-- To turn a row into a LinkedIn post, hand it to `post-writer`.
+- To turn a row into a LinkedIn post, the user types `/post-writer` with the row.
 
 ## Parallel Research with Subagents
 

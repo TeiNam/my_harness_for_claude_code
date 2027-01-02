@@ -54,7 +54,6 @@ For complex tasks requiring deep reasoning:
 ## Build Troubleshooting
 
 If build fails:
-1. `/build-fix`
-2. Analyze error messages
-3. Fix incrementally
-4. Verify after each fix
+1. Load `superpowers:systematic-debugging`
+2. Fix the first error in dependency order (imports and types before logic), then rebuild
+3. Two failed fixes on the same idea: test the idea itself before a third
