@@ -76,6 +76,8 @@ cursor/plugins 의 pstack(MIT, Lauren Tan)을 읽고 비교해 빠진 것만 기
 | `deployment-patterns` | 두 번 실행되거나 중간에 죽는 단계 |
 | `evals/skills` | 과발동 사례 `no-fire-*` 3개와 미리 정한 판정 기준 |
 | TypeScript·Python 규칙 | 구분된 유니온, 빠짐없는 분기 검사, 브랜드 타입·`NewType` |
+| `scripts/pr-wait.js` (신규) | CI 대기. 검사가 아직 등록되지 않은 것과 실패를 구분하고 `gh`·`gt` 를 고른다 |
+| `tests/run-all.js` | 테스트 파일을 최대 4개까지 동시에 실행 |
 
 가져오지 않은 것: `poteto-mode`·`tdd`·`unslop`·`swarm`·`teach`(superpowers·humanize-korean·Orca·eli5 와 겹침),
 `make-bot-ui`·`setup-pstack`(Cursor 전용), `no-comments`(주석을 거의 지움), 외부 전송도 묻지 않는 자율 규칙,

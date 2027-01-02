@@ -166,7 +166,7 @@ gt pr view --json number,url,title,state,base,head,additions,deletions,changed_f
 gt pr checks --json name,state 2>/dev/null || true
 ```
 
-To wait for CI instead of polling: `$PR_CLI pr checks <number> --watch`.
+To wait for CI: `node ~/.claude/_harness/scripts/pr-wait.js <number>`. It picks `gh` or `gt` and exits 0 (passed), 1 (CI failed), 2 (CLI or network error), 3 (no checks registered), or 8 (timed out). Right after a PR is created, `gh pr checks --watch` exits 1 when no check is registered yet, which looks like a failure.
 
 ---
 
