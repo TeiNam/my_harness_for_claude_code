@@ -80,6 +80,7 @@
 ### 그 외 옵션
 
 ```bash
+./install.sh --update                           # 지난번 워크로드 그대로 갱신 (npm run update = git pull + 이것)
 ./install.sh --dry-run                          # 변경 없이 미리 보기
 ./install.sh --uninstall                        # 모두 제거 (선택과 무관하게 전체 정리)
 ./install.sh --force                            # 기존 파일 덮어쓰기

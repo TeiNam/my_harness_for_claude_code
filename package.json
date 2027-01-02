@@ -1,6 +1,6 @@
 {
   "name": "my-harness-for-claude-code",
-  "version": "0.60.0",
+  "version": "0.61.0",
   "private": true,
   "description": "Personal Claude Code harness — agents, skills, commands, hooks, rules, and MCP configs tailored to my workloads",
   "license": "MIT",
@@ -13,6 +13,7 @@
     "command-registry:write": "node scripts/ci/generate-command-registry.js --write",
     "command-registry:check": "node scripts/ci/generate-command-registry.js --check",
     "install:link": "bash ./install.sh",
+    "update": "git pull --ff-only && bash ./install.sh --update",
     "uninstall:link": "bash ./install.sh --uninstall",
     "check-drift": "node scripts/install/check-drift.js",
     "optimize-settings": "node scripts/install/optimize-settings.js",

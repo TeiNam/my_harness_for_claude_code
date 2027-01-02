@@ -58,6 +58,12 @@ npm run check-drift
 
 `No drift` means it worked. Skills and commands show up in your next Claude Code session.
 
+To update later, run this. It pulls the repo and keeps the workloads you picked, with no menu (macOS and Linux).
+
+```bash
+npm run update
+```
+
 > [!NOTE]
 > Assets are linked to this clone, so moving or deleting the folder breaks the install. Run `./install.sh --uninstall` first.
 

@@ -149,6 +149,33 @@ function runTests() {
     fs.rmSync(home, { recursive: true, force: true });
   })) passed++; else failed++;
 
+  if (test('--update brings an old install to the repo version with the same workloads', () => {
+    const home = tmp('update');
+    runInstall(['--workload=core', '--no-extras'], home);
+    const manifestFile = path.join(home, '_harness-manifest.json');
+    const before = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+    fs.writeFileSync(manifestFile, JSON.stringify({ ...before, version: '0.1.0' }));
+    const links = fs.readdirSync(path.join(home, 'skills')).sort();
+    fs.unlinkSync(path.join(home, 'skills', links[0])); // 설치 뒤 레포에 새로 생긴 자산과 같은 상태
+
+    const r = runInstall(['--update'], home);
+    assert.strictEqual(r.status, 0, r.stderr || r.stdout);
+    const after = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+    assert.strictEqual(after.version, fs.readFileSync(path.join(REPO_ROOT, 'VERSION'), 'utf8').trim());
+    assert.deepStrictEqual(after.workloads, ['core']);
+    assert.deepStrictEqual(fs.readdirSync(path.join(home, 'skills')).sort(), links);
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
+  if (test('--update without a previous install stops instead of installing everything', () => {
+    const home = tmp('update-none');
+    const r = runInstall(['--update'], home);
+    assert.notStrictEqual(r.status, 0);
+    assert.ok(r.stderr.includes('--update'), r.stderr);
+    assert.deepStrictEqual(fs.readdirSync(home), []);
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
   if (test('a failed hook merge is not reported as done', () => {
     const home = tmp('hooks-fail');
     const settings = path.join(home, 'settings.json');

@@ -21,6 +21,9 @@
 #   --dry-run        실제 변경 없이 미리 보기
 #   --uninstall      모든 하네스 심볼릭 링크 제거 (선택과 무관하게 전체 정리)
 #   --force          기존 파일/링크 덮어쓰기
+#   --update         지난 설치 때 고른 워크로드 그대로 묻지 않고 갱신한다
+#                    (새 자산 링크 · 죽은 링크 정리 · 깔린 훅 · 기록된 버전).
+#                    --no-core/--skip-workload 로 설치했다면 그 플래그도 함께 준다.
 #   --with-hooks     hooks/hooks.json 을 ~/.claude/settings.json 에 병합.
 #                    TTY 면 워크로드 설치 후 hooks·mcp 추가 설치를 물어본다;
 #                    이 플래그를 주면 hooks 는 묻지 않고 바로 병합한다.
@@ -45,6 +48,7 @@ CLAUDE_DIR="${CLAUDE_HOME:-$HOME/.claude}"
 DRY_RUN=0
 UNINSTALL=0
 FORCE=0
+UPDATE=0
 WITH_HOOKS=0
 WITH_MCP=0
 NO_EXTRAS=0
@@ -60,6 +64,7 @@ for arg in "$@"; do
         --dry-run)              DRY_RUN=1 ;;
         --uninstall)            UNINSTALL=1 ;;
         --force)                FORCE=1 ;;
+        --update)               UPDATE=1; NO_EXTRAS=1 ;;
         --with-hooks)           WITH_HOOKS=1 ;;
         --with-mcp)             WITH_MCP=1 ;;
         --no-extras)            NO_EXTRAS=1 ;;
@@ -93,6 +98,16 @@ fi
 #      없으면 TTY 일 때 대화형, 아니면 --all 로 폴백.
 resolve_workloads() {
     if [ -n "$WORKLOAD" ]; then
+        return 0
+    fi
+
+    if [ "$UPDATE" -eq 1 ]; then
+        WORKLOAD="$(node -e 'const m=require(process.argv[1]).readManifest(process.argv[2]);console.log(((m&&m.workloads)||[]).join(","))' \
+            "$HARNESS_DIR/scripts/install/manifest.js" "$CLAUDE_DIR")"
+        if [ -z "$WORKLOAD" ]; then
+            echo "[install.sh] --update: $CLAUDE_DIR 에 설치 기록이 없습니다. ./install.sh 로 먼저 설치하세요." >&2
+            exit 1
+        fi
         return 0
     fi
 

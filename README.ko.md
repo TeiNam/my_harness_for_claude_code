@@ -53,6 +53,12 @@ npm run check-drift
 
 `No drift` 가 나오면 성공이다. 새 Claude Code 세션부터 스킬과 커맨드가 보인다.
 
+나중에 새 버전으로 올릴 때는 아래 명령만 실행한다. 레포를 내려받고, 처음 고른 워크로드 그대로 메뉴 없이 갱신한다(macOS·Linux).
+
+```bash
+npm run update
+```
+
 > [!NOTE]
 > 링크 설치라서 클론한 폴더를 옮기거나 지우면 설치도 깨진다. 먼저 `./install.sh --uninstall` 로 제거한다.
 
