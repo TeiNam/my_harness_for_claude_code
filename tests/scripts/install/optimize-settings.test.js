@@ -207,6 +207,41 @@ function runTests() {
     fs.rmSync(home, { recursive: true, force: true });
   })) passed++; else failed++;
 
+  if (test('measures block-scalar descriptions in full', () => {
+    const home = tmpHome({ env: { HARNESS_HOOK_PROFILE: 'minimal' } });
+    const dir = path.join(home, 'skills', 'folded');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'SKILL.md'), '---\nname: folded\ndescription: >\n  first line\n  second line\nworkloads: [core]\n---\n');
+    assert.strictEqual(auditHome(home).listing.totalChars, 'first line second line'.length);
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
+  if (test('reports skills that reached the last session without a description', () => {
+    const home = tmpHome({ env: { HARNESS_HOOK_PROFILE: 'minimal' }, skillOverrides: { muted: 'name-only' } });
+    for (const name of ['shown', 'dropped', 'renamed', 'muted']) {
+      fs.mkdirSync(path.join(home, 'skills', name), { recursive: true });
+      fs.writeFileSync(path.join(home, 'skills', name, 'SKILL.md'), `---\nname: ${name}\ndescription: about ${name}\n---\n`);
+    }
+    const project = path.join(home, 'projects', 'p');
+    fs.mkdirSync(project, { recursive: true });
+    const session = (file, at, content) =>
+      fs.writeFileSync(path.join(project, file), `${JSON.stringify({ timestamp: at, attachment: { type: 'skill_listing', isInitial: true, content } })}\n{"cut`);
+    const skillsIn = () => auditHome(home).findings['skill-listing'].flatMap(f => f.skills.map(s => s.skill));
+
+    session('old.jsonl', '2999-01-01T00:00:00.000Z', '- shown: about shown\n- dropped\n- renamed (other-name)\n- muted\n- plugin:x');
+    assert.deepStrictEqual(skillsIn().sort(), ['dropped', 'renamed']);
+    assert.ok(auditHome(home).findings['skill-listing'][0].detail.includes('skillListingBudgetFraction'));
+    assert.strictEqual(auditHome(home).actionable, 0);
+
+    session('new.jsonl', '2999-01-02T00:00:00.000Z', '- shown: a\n- dropped: b\n- renamed (other-name): c\n- muted');
+    assert.deepStrictEqual(skillsIn(), []);
+
+    fs.rmSync(path.join(project, 'new.jsonl'));
+    session('old.jsonl', '2000-01-01T00:00:00.000Z', '- dropped');
+    assert.ok(auditHome(home).findings['skill-listing'][0].detail.includes('새 세션'), 'settings changed after that session');
+    fs.rmSync(home, { recursive: true, force: true });
+  })) passed++; else failed++;
+
   if (test('exits 0 and says so when there is nothing to optimize', () => {
     const home = tmpHome(withLineup({ env: { HARNESS_HOOK_PROFILE: 'minimal' } }));
     const r = run(home);

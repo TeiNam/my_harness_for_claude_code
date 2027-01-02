@@ -66,7 +66,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 - 워크로드 흐름에 들어오는 kind 는 **agent·command·skill·rule** 4종. hooks·mcp 는 분류 밖이라 설치 후 별도로 묻는다(`--with-hooks` / `--with-mcp` / `--no-extras`).
 - 버전 올리기: `npm run update` — `git pull` 뒤 `install.sh --update` 로 기록된 워크로드 그대로 새 자산 링크·죽은 링크·깔린 훅·매니페스트 버전을 맞춘다(메뉴 없음, `install.ps1` 에는 없다).
 - 드리프트 점검: `npm run check-drift` — 레포가 깔아야 할 자산 vs 실제 심볼릭을 대조한다. 읽기 전용.
-- **settings.json 점검: `npm run optimize-settings`** — 읽기 전용이 기본이고 고칠 것이 있으면 exit 1, `-- --apply` 로 적용한다. 프로파일 유무·유효성, **모델 라인업**(별칭 핀·`availableModels` 가 현재 세대인지), 읽히지 않는 env(은퇴한 `HARNESS_*`, 현재 라인업에서 무효인 Claude Code 변수), 낮은 출력 한도, 평문 비밀값이 든 `settings.json.bak.*`(**값은 절대 출력하지 않고 sha+길이로만** 식별), 스킬 description 의 `skillListing*` 캡을 본다. 훅은 `merge-hooks.js`, 링크는 `check-drift.js` 담당이라 겹치지 않는다.
+- **settings.json 점검: `npm run optimize-settings`** — 읽기 전용이 기본이고 고칠 것이 있으면 exit 1, `-- --apply` 로 적용한다. 프로파일 유무·유효성, **모델 라인업**(별칭 핀·`availableModels` 가 현재 세대인지), 읽히지 않는 env(은퇴한 `HARNESS_*`, 현재 라인업에서 무효인 Claude Code 변수), 낮은 출력 한도, 평문 비밀값이 든 `settings.json.bak.*`(**값은 절대 출력하지 않고 sha+길이로만** 식별), 스킬 description 의 `skillListing*` 캡과 최근 세션에서 설명 없이 이름만 전달된 스킬을 본다. 훅은 `merge-hooks.js`, 링크는 `check-drift.js` 담당이라 겹치지 않는다.
 - **컨텍스트 절감 목적으로 워크로드를 줄이는 건 헛수고다**(실측): 안 쓰는 워크로드 6개를 다 빼도 상시 비용은 13 tok 만 줄었다(`aws-rds`·`devops`·`integration`·`data-analysis` 는 MCP 분류용 키라 자산이 없다). 줄일 곳은 **상시 로드분**이다 — 다른 프로젝트 상시는 ≈8.3k tok(스킬 description 5.1k + 에이전트 0.8k + rules 1.8k + 커맨드 0.6k)이고, 이 레포 CLAUDE.md 는 이 레포 세션에만 얹힌다.
 
 메뉴 구조·플래그·워크로드 키 전체 목록은 **`docs/install-menu.md`**.

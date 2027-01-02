@@ -13,7 +13,8 @@
  *   dead-env         하네스가 더 읽지 않는 `HARNESS_*` env — 훅이 은퇴하면 남는 찌꺼기.
  *                    현재 라인업에서 Claude Code 가 읽지 않는 env 도 여기서 본다
  *   secret-backups   `settings.json.bak.*` 사본에 평문 비밀값이 있는지 (값은 절대 출력하지 않음)
- *   skill-listing    설치된 스킬 description 이 `skillListing*` 캡에 걸리는지 (보고만)
+ *   skill-listing    설치된 스킬 description 이 `skillListing*` 캡에 걸리는지, 최근 세션에서
+ *                    실제로 모델에 전달됐는지 (보고만)
  *   model-lineup     별칭 핀과 `availableModels` 가 현재 세대(`scripts/lib/model-lineup.js`)인지
  *                    — 이전 세대 모델을 쓰지 못하게 한다. 출력 한도가 낮으면 알린다(보고만)
  *
@@ -60,6 +61,16 @@ const isSecretName = name => {
     .split('_')
     .some(seg => SECRET_SEGMENTS.has(seg));
 };
+
+/** Claude Code 기본값 (settings-reference, 2027-01-02 확인). */
+const DEFAULT_MAX_DESC_CHARS = 1536;
+const DEFAULT_LISTING_FRACTION = 0.01;
+
+/** 목록 기록을 찾을 최근 세션 파일 수. */
+const RECENT_TRANSCRIPTS = 20;
+
+/** 목록은 세션 첫머리에 있다. 세션 파일은 512MB 를 넘기도 해서 통째로 읽으면 죽는다. */
+const TRANSCRIPT_HEAD_BYTES = 1024 * 1024;
 
 /** 비밀값은 sha256 앞 8자와 길이로만 식별한다. */
 const fingerprint = value => {
@@ -144,7 +155,8 @@ function measureSkillListing(claudeHome, settings) {
   let totalChars = 0;
   let longest = 0;
   const overPerSkill = [];
-  const perSkillCap = Number(settings.skillListingMaxDescChars) || 0;
+  const perSkillCap = Number(settings.skillListingMaxDescChars) || DEFAULT_MAX_DESC_CHARS;
+  const names = [];
 
   let entries;
   try {
@@ -162,16 +174,98 @@ function measureSkillListing(claudeHome, settings) {
     }
     const fm = head.match(/^---\r?\n([\s\S]*?)\r?\n---/);
     if (!fm) continue;
-    const dm = fm[1].match(/^description:\s*([\s\S]*?)(?=\n[a-zA-Z_-]+:|$)/m);
+    const dm = fm[1].match(/^description:\s*([\s\S]*?)(?=\n[a-zA-Z_-]+:|$(?![\s\S]))/m);
     if (!dm) continue;
-    const desc = dm[1].replace(/\s+/g, ' ').trim();
+    const desc = dm[1].replace(/^[>|][+-]?\s/, '').replace(/\s+/g, ' ').trim();
     count++;
+    names.push(e.name);
     totalChars += desc.length;
     longest = Math.max(longest, desc.length);
-    if (perSkillCap && desc.length > perSkillCap) overPerSkill.push({ skill: e.name, chars: desc.length });
+    if (desc.length > perSkillCap) overPerSkill.push({ skill: e.name, chars: desc.length });
   }
 
-  return { count, totalChars, longest, perSkillCap, overPerSkill };
+  return { count, totalChars, longest, perSkillCap, overPerSkill, names };
+}
+
+/**
+ * 최근 세션 중 가장 나중에 모델로 나간 스킬 목록. 예산은 컨텍스트 창과 모든 플러그인의
+ * 스킬이 함께 정하므로 계산하지 않고 Claude Code 가 남긴 결과를 읽는다.
+ * shortcut: 비공개 트랜스크립트 형식(`skill_listing`)에 기댄다, 형식이 바뀌면 검사가 조용히 빠지므로 그때 고친다.
+ *
+ * @param {string} claudeHome
+ * @returns {{at: string, content: string} | null}
+ */
+function readLatestListing(claudeHome) {
+  const root = path.join(claudeHome, 'projects');
+  let files;
+  try {
+    files = fs
+      .readdirSync(root, { withFileTypes: true })
+      .filter(d => d.isDirectory())
+      .flatMap(d => fs.readdirSync(path.join(root, d.name)).map(n => path.join(root, d.name, n)))
+      .filter(f => f.endsWith('.jsonl'))
+      .map(file => ({ file, mtime: fs.statSync(file).mtimeMs }));
+  } catch {
+    return null; // 세션 기록이 없는 환경(CI, 새 설치)
+  }
+  return files
+    .sort((a, b) => b.mtime - a.mtime)
+    .slice(0, RECENT_TRANSCRIPTS)
+    .flatMap(({ file }) => readHead(file).split('\n'))
+    .filter(line => line.includes('"skill_listing"'))
+    .map(parseListing)
+    .filter(Boolean)
+    .reduce((latest, cur) => (!latest || cur.at > latest.at ? cur : latest), null);
+}
+
+function readHead(file) {
+  const fd = fs.openSync(file, 'r');
+  try {
+    const buffer = Buffer.alloc(TRANSCRIPT_HEAD_BYTES);
+    return buffer.toString('utf8', 0, fs.readSync(fd, buffer, 0, TRANSCRIPT_HEAD_BYTES, 0));
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function parseListing(line) {
+  try {
+    const { attachment, timestamp } = JSON.parse(line);
+    if (attachment?.type !== 'skill_listing' || !attachment.isInitial) return null;
+    return { at: timestamp, content: attachment.content };
+  } catch {
+    return null; // 쓰는 중이라 잘린 줄
+  }
+}
+
+/** 목록에 이름만 실린 스킬. 줄 형식은 `- 폴더명: 설명` 또는 `- 폴더명 (name): 설명`. */
+function findNameOnly(names, content, overrides = {}) {
+  const bare = new Set(
+    content
+      .split('\n')
+      .map(line => line.match(/^- (\S+?)(?: \([^)]*\))?$/)?.[1])
+      .filter(Boolean)
+  );
+  return names.filter(n => bare.has(n) && overrides[n] !== 'name-only');
+}
+
+function auditDroppedDescriptions({ names, claudeHome, settings, settingsPath }) {
+  const latest = readLatestListing(claudeHome);
+  if (!latest) return [];
+  const dropped = findNameOnly(names, latest.content, settings.skillOverrides);
+  if (!dropped.length) return [];
+  const fraction = settings.skillListingBudgetFraction || DEFAULT_LISTING_FRACTION;
+  const isStale = fs.existsSync(settingsPath) && fs.statSync(settingsPath).mtimeMs > Date.parse(latest.at);
+  const advice = isStale
+    ? '그 뒤 settings.json 이 바뀌었으니 새 세션을 연 다음 다시 점검하세요'
+    : `skillListingBudgetFraction(지금 ${fraction})을 올리거나 안 쓰는 플러그인을 끄세요`;
+  return [
+    {
+      detail: `최근 세션(${latest.at})에서 스킬 ${names.length}개 중 ${dropped.length}개가 설명 없이 이름만 전달돼 제때 불리지 않을 수 있습니다 — ${advice}`,
+      skills: dropped.map(skill => ({ skill })),
+      fixable: false
+    }
+  ];
 }
 
 /**
@@ -301,6 +395,9 @@ function audit({ claudeHome, settingsPath, root, processEnv = process.env }) {
       skills: listing.overPerSkill,
       fixable: false
     });
+  }
+  if (listing) {
+    findings['skill-listing'].push(...auditDroppedDescriptions({ names: listing.names, claudeHome, settings, settingsPath }));
   }
 
   findings['model-lineup'] = auditModelLineup(settings, processEnv);
