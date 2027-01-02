@@ -120,7 +120,7 @@ cold 에이전트도 **CLAUDE.md 계층과 `rules/` 는 자동으로 상속한�
 
 **자동 층위(instinct)는 없다.** 상시 관찰로 instinct 를 누적하던 continuous-learning-v2 는 산출물이 0이라 `627dd9f` 에서 제거됐다(-13,062줄). 다시 붙이려면 그 커밋을 되살리는 것이 아니라 관찰 결과가 **실제로 쓰이는 경로**(`/lessons` → `rules/`)부터 확인하고 시작한다.
 
-안정적으로 반복되는 lesson 은 `/lessons promote` 로 `rules/` steering 규칙으로 올린다 — 단 rules 는 상시 로드 예산이므로 불변 제약만 올린다.
+반복되는 lesson 은 `/lessons promote` 로 막는다 — 구조 → 타입·린트·CI → 테스트 순으로 검토하고, `rules/` 는 상시 로드 예산이므로 검사로 막을 수 없는 불변 제약만 올린다.
 
 ## Running Tests
 

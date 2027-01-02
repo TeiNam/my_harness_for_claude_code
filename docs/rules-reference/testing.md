@@ -1,52 +1,44 @@
-# Testing Requirements
+# Testing
 
-## Minimum Test Coverage: 80%
+## What to test
 
-Test Types (ALL required):
-1. **Unit Tests** - Individual functions, utilities, components
-2. **Integration Tests** - API endpoints, database operations
-3. **E2E Tests** - Critical user flows (framework chosen per language)
+A test is a claim about what users of the code can observe: return values, errors, state
+they can read back, and effects on outside systems. Judge each test with two imagined edits:
 
-## Test-Driven Development
+- **Break the behavior.** The test must fail. If it passes, the assertion is too loose, or
+  the expected value comes from the code under test.
+- **Change only the internals.** The test must still pass. If it fails, it is pinned to
+  the implementation.
 
-MANDATORY workflow:
-1. Write test first (RED)
-2. Run test - it should FAIL
-3. Write minimal implementation (GREEN)
-4. Run test - it should PASS
-5. Refactor (IMPROVE)
-6. Verify coverage (80%+)
+Rewrite or delete a test that fails either check.
 
-## Troubleshooting Test Failures
+## Which kind
 
-1. Check test isolation
-2. Verify mocks are correct
-3. Fix implementation, not tests (unless tests are wrong)
+Pick the cheapest test that would catch the failure. Not every change needs all three:
 
-## Test Structure (AAA Pattern)
+| Kind | Use for |
+|---|---|
+| Unit | Branching logic, parsing, calculation |
+| Integration | API endpoints, database queries, anything where the wiring can be wrong |
+| E2E | The few flows whose failure would stop users |
 
-Prefer Arrange-Act-Assert structure for tests:
+Money, auth, permissions, and data deletion or migration always get a test, including the
+failure paths.
 
-```typescript
-test('calculates similarity correctly', () => {
-  // Arrange
-  const vector1 = [1, 0, 0]
-  const vector2 = [0, 1, 0]
+## Test first
 
-  // Act
-  const similarity = calculateCosineSimilarity(vector1, vector2)
+- New behavior, or a bug with a cheap test path: write the test, see it fail for the
+  expected reason, then make it pass (`superpowers:test-driven-development`).
+- If a test would need heavy setup, brittle mocks, or production-only state, use the nearest
+  executable check (a script, a repro command, a browser run) and say so in the report.
 
-  // Assert
-  expect(similarity).toBe(0)
-})
-```
+## Coverage
 
-### Test Naming
+Coverage finds code that no test runs. It does not show that the tests are good, so there is
+no default target. Read the uncovered lines, test the ones whose failure would matter, and
+leave the rest. If a project sets its own threshold, follow it.
 
-Use descriptive names that explain the behavior under test:
+## When a test fails
 
-```typescript
-test('returns empty array when no markets match query', () => {})
-test('throws error when API key is missing', () => {})
-test('falls back to substring search when Redis is unavailable', () => {})
-```
+Check isolation and mocks first. Fix the implementation, not the test, unless the test
+contradicts the requirement.

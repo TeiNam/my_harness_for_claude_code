@@ -40,21 +40,12 @@ MANY SMALL FILES > FEW LARGE FILES:
 - Extract utilities from large modules
 - Organize by feature/domain, not by type
 
-## Error Handling
+## Errors and Validation: at the boundary
 
-ALWAYS handle errors comprehensively:
-- Handle errors explicitly at every level
-- Provide user-friendly error messages in UI-facing code
-- Log detailed error context on the server side
-- Never silently swallow errors
-
-## Input Validation
-
-ALWAYS validate at system boundaries:
-- Validate all user input before processing
-- Use schema-based validation where available
-- Fail fast with clear error messages
-- Never trust external data (API responses, user input, file content)
+- Validate where data enters (user input, API responses, files, env, DB rows): parse it into a typed value with a schema where available, and fail fast with a clear message. Inside, trust those types; don't check again.
+- Handle an error where you can do something about it: recover, retry, or tell the user. Elsewhere let it propagate, with context.
+- Never swallow an error. Log the detail on the server; show users a message they can act on.
+- Before you add a guard, ask whether that state is legitimate. If it should never exist, fix what produced it.
 
 ## Naming Conventions
 
@@ -73,6 +64,14 @@ Prefer early returns over nested conditionals once the logic starts stacking.
 ### Magic Numbers
 
 Use named constants for meaningful thresholds, delays, and limits.
+
+### Pass-through Layers
+
+Inline a wrapper with one caller and an adapter with one implementation.
+
+### Scattered State
+
+Use one state type or lookup table, not booleans that must stay in sync.
 
 ### Long Functions
 
@@ -98,6 +97,9 @@ In every language, use the latest stable release of each library or package you 
 - 바꾼 부분의 테스트를 한 번, 전체 테스트는 마지막에 한 번 돌린다.
 - 요청이 없으면 벤치마크, 전후 비교, 통과한 테스트의 재실행을 하지 않는다.
 - 요청받은 일만 한다. 다른 문제는 고치지 말고 마지막에 적는다.
+- 테스트는 사용자가 볼 수 있는 동작을 확인한다. 동작을 깨면 실패하고 내부만 바꾸면 통과해야 한다. 커버리지 숫자를 채우려고 쓰지 않는다.
+- 같은 전제로 고친 것이 두 번 실패하면, 세 번째 수정 전에 그 전제부터 직접 시험한다.
+- 성능 수치를 보고할 때는 작업이 실제로 실행됐는지, 오류는 없었는지, 무엇이 병목인지 함께 확인한다.
 - 재현이 어려운 버그나 마이그레이션 같은 위험한 변경은 필요한 만큼 검증한다.
 - 다른 에이전트의 반대는 의견이다. 직접 확인해서 틀렸으면 이유를 남기고 계속한다. 사용자 지시, 권한 거부, 훅 차단은 그대로 따른다.
 
@@ -108,7 +110,7 @@ Before marking work complete:
 - [ ] Functions are small (<50 lines)
 - [ ] Files are focused (<800 lines)
 - [ ] No deep nesting (>4 levels)
-- [ ] Proper error handling
+- [ ] Input validated at the boundary, no swallowed errors
 - [ ] No hardcoded values (use constants or config)
 - [ ] No mutation (immutable patterns used)
 - [ ] New or updated dependencies are on the latest stable version (checked, not recalled)

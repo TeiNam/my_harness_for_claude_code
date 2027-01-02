@@ -19,13 +19,13 @@ Pull in this steering when starting work similar to past tasks, during review, o
 | **lessons-learned** (this skill) | Lightweight | One-line lessons (accumulated in one file) | When repeated corrections appear |
 | `/learn` | Medium | 1 skill file/pattern | When a non-obvious problem is solved |
 
-When lessons repeat stably, **promote to steering rules** — that's the final stage.
+When a lesson repeats, run `/lessons promote`: block it with structure, a lint or CI check, or a test first. Steering rules are the last resort, for judgment calls only.
 
 ## How Items Are Added
 
 - Items are recorded **only after user confirmation**. This keeps user asset changes traceable.
 - Each lesson is kept as one actionable line.
-- Use the `/lessons` command to query the log, add manually, or promote to rules.
+- Use the `/lessons` command to query the log, add manually, or promote.
 
 ## Lesson Categories
 

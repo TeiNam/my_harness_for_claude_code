@@ -107,7 +107,7 @@ Your `.rules` folder holds `.md` files with best practices Claude should ALWAYS 
 ~/.claude/rules/
   security.md      # No hardcoded secrets, validate inputs
   coding-style.md  # Immutability, file organization
-  testing.md       # TDD workflow, 80% coverage
+  testing.md       # Test behavior, not a coverage number
   git-workflow.md  # Commit format, PR process
   agents.md        # When to delegate to subagents
   performance.md   # Model selection, context management
@@ -377,7 +377,7 @@ affoon:~ ctx:65% Opus 4.5 19:52
 ~/.claude/rules/
   security.md      # Mandatory security checks
   coding-style.md  # Immutability, file size limits
-  testing.md       # TDD, 80% coverage
+  testing.md       # Test behavior, not a coverage number
   git-workflow.md  # Conventional commits
   agents.md        # Subagent delegation rules
   patterns.md      # API response formats

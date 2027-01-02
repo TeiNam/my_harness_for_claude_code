@@ -30,11 +30,10 @@ Before marking code complete:
 - [ ] Functions are focused (<50 lines)
 - [ ] Files are cohesive (<800 lines)
 - [ ] No deep nesting (>4 levels)
-- [ ] Errors are handled explicitly
+- [ ] Input is validated at the boundary; no error is swallowed
 - [ ] No hardcoded secrets or credentials
 - [ ] No console.log or debug statements
-- [ ] Tests exist for new functionality
-- [ ] Test coverage meets 80% minimum
+- [ ] New behavior has a test that fails when the behavior breaks
 
 ## Security Review Triggers
 
@@ -80,9 +79,9 @@ or React review, and `easy-rdbms:rdbms-reviewer` for schemas and migrations.
 - Large functions (>50 lines) - split into smaller
 - Large files (>800 lines) - extract modules
 - Deep nesting (>4 levels) - use early returns
-- Missing error handling - handle explicitly
+- Swallowed errors, or guards that hide a state that should never exist
 - Mutation patterns - prefer immutable operations
-- Missing tests - add test coverage
+- Behavior that matters but has no test
 
 ### Performance
 
@@ -101,7 +100,7 @@ or React review, and `easy-rdbms:rdbms-reviewer` for schemas and migrations.
 
 This rule works with:
 
-- [testing.md](testing.md) - Test coverage requirements
+- [testing.md](testing.md) - What to test
 - [rules/common/security.md](../../rules/common/security.md) - Security checklist
 - [rules/common/git-workflow.md](../../rules/common/git-workflow.md) - Commit standards
 - [agents.md](agents.md) - Agent delegation

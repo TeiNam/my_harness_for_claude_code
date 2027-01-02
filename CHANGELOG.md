@@ -2,6 +2,10 @@
 
 All notable changes, grouped by commit date.
 
+## 2027-01-02
+
+- feat: 모든 작업을 opus xhigh 로, 단순 작업만 high 로 통일 (v0.57.0) (#31) (c2c6d93)
+
 ## 2026-12-30
 
 - chore(mcp): mcp-proxy 이미지를 :latest 로 되돌림 (v0.56.1) (#30) (c07536d)

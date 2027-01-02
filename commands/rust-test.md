@@ -1,5 +1,5 @@
 ---
-description: Enforce TDD workflow for Rust. Write tests first, then implement. Verify 80%+ coverage with cargo-llvm-cov.
+description: Enforce TDD workflow for Rust. Write tests first, then implement. Find untested behavior with cargo-llvm-cov.
 workloads: [rust]
 ---
 
@@ -14,7 +14,7 @@ This command enforces test-driven development methodology for Rust code using `#
 3. **Run Tests**: Verify tests fail for the right reason
 4. **Implement Code**: Write minimal code to pass (GREEN)
 5. **Refactor**: Improve while keeping tests green
-6. **Check Coverage**: Ensure 80%+ coverage with cargo-llvm-cov
+6. **Check Coverage**: Find untested behavior with cargo-llvm-cov
 
 ## When to Use
 
@@ -271,14 +271,11 @@ cargo test -- --nocapture
 cargo test --no-fail-fast
 ```
 
-## Coverage Targets
+## Coverage
 
-| Code Type | Target |
-|-----------|--------|
-| Critical business logic | 100% |
-| Public API | 90%+ |
-| General code | 80%+ |
-| Generated / FFI bindings | Exclude |
+No default target. Read the uncovered lines and test the ones whose failure would matter:
+critical business logic and error paths of the public API first. Exclude generated code and
+FFI bindings. If the project sets a threshold, meet it.
 
 ## TDD Best Practices
 

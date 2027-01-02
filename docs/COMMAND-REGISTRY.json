@@ -76,7 +76,7 @@
     },
     {
       "command": "lessons",
-      "description": "경량 lessons-learned 교훈 로그를 조회·추가하거나, 안정된 교훈을 steering 규칙으로 승격한다.",
+      "description": "경량 lessons-learned 교훈 로그를 조회·추가하거나, 반복되는 교훈을 구조·검사·테스트·규칙으로 막는다.",
       "type": "review",
       "primaryAgents": [],
       "allAgents": [],
@@ -159,7 +159,7 @@
     },
     {
       "command": "rust-test",
-      "description": "Enforce TDD workflow for Rust. Write tests first, then implement. Verify 80%+ coverage with cargo-llvm-cov.",
+      "description": "Enforce TDD workflow for Rust. Write tests first, then implement. Find untested behavior with cargo-llvm-cov.",
       "type": "testing",
       "primaryAgents": [],
       "allAgents": [],
@@ -199,7 +199,7 @@
     },
     {
       "command": "test-coverage",
-      "description": "Analyze coverage, identify gaps, and generate missing tests toward the target threshold.",
+      "description": "Use coverage to find untested behavior that matters, and write tests for it.",
       "type": "testing",
       "primaryAgents": [],
       "allAgents": [],

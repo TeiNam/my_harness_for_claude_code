@@ -16,16 +16,19 @@ The Feature Implementation Workflow describes the development pipeline: research
 
 1. **Plan First**
    - `/plan`, or the built-in `Plan` agent with `model: "opus"`
-   - Generate planning docs before coding: PRD, architecture, system_design, tech_doc, task_list
+   - Before code, settle three things: the smallest change that meets the goal, the data
+     shape it rests on, and how you will prove it works
+   - Write a document only when someone will read it: a PRD when the requirements are open
+     (`/plan-prd`), a design note when the work spans several PRs or people
    - Identify dependencies and risks
-   - Break down into phases
+   - Break the work into units that each end in a check
 
-2. **TDD Approach**
+2. **Test First**
    - `superpowers:test-driven-development` skill
    - Write tests first (RED)
    - Implement to pass tests (GREEN)
    - Refactor (IMPROVE)
-   - Verify 80%+ coverage
+   - What to test and when to skip: [testing.md](testing.md)
 
 3. **Code Review**
    - `/cross-review` once the change is complete
