@@ -62,6 +62,16 @@ After removing dead code, look for:
 - Wrapper functions that add no value — inline them
 - Re-exports that serve no purpose — remove indirection
 
+### When the structure changes, not only the amount of code
+
+Merging, inlining, and moving can change behavior, so a green baseline is not enough:
+
+1. **Pin the current behavior first.** Write a test or record real outputs from the code as it is now, and check that the pin fails when you break the behavior. Type checks and lint are not a pin.
+2. **Name what gets simpler**: a branch, a layer, or a state that can no longer occur. If you can't name one, leave the code alone.
+3. **Delete first, then reshape**, in small steps that each keep the pin green.
+4. **Move every caller and delete the old API in the same change.** No shims and no second path, unless users outside this repo depend on it.
+5. **Search strings, docs, and config for the old name.** Rename tools miss those.
+
 ## Step 6: Summary
 
 Report results:
@@ -83,4 +93,4 @@ All tests passing PASS:
 - **Never delete without a green baseline**
 - **One deletion, one commit**
 - **Skip if uncertain** — Better to keep dead code than break production
-- **Don't refactor while cleaning** — Separate concerns (clean first, refactor later)
+- **Clean first, restructure later** — separate commits

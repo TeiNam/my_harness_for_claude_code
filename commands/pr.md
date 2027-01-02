@@ -121,28 +121,29 @@ If a PR template was found in Phase 2, fill in each section using the commit and
 
 ### Without Template
 
-Use this default format:
+Use this format, 40 lines at most. The reviewer can already see the file list, so spend the lines on what the diff doesn't say. Leave out a section that has nothing in it. Long logs and tables go in a comment, with a link.
 
 ```markdown
 ## Summary
 
-<1-2 sentence description of what this PR does and why>
+<why this change exists, then what changes for the people who use it>
 
-## Changes
+## Tradeoffs
 
-<bulleted list of changes grouped by area>
+<only the alternatives a reviewer would ask about, and why they lost>
 
-## Files Changed
+## Blast radius
 
-<table or list of changed files with change type: Added/Modified/Deleted>
+<what this could break outside the diff, and the one fact that makes it safe>
 
-## Testing
+## Test plan
 
-<description of how changes were tested, or "Needs testing">
+- [x] <command run and its result>
+- [ ] <what was not verified, and why>
 
 ## Related Issues
 
-<linked issues with Closes/Fixes/Relates to #N, or "None">
+<Closes/Fixes/Relates to #N>
 ```
 
 ### Create the PR
@@ -167,6 +168,8 @@ gh pr checks --json name,status,conclusion 2>/dev/null || true
 gt pr view --json number,url,title,state,base,head,additions,deletions,changed_files
 gt pr checks --json name,state 2>/dev/null || true
 ```
+
+To wait for CI instead of polling: `$PR_CLI pr checks <number> --watch`.
 
 ---
 

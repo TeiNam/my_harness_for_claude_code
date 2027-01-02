@@ -233,7 +233,7 @@ fidelity와 clarity 결과를 **AND로 종합**한다. clarity의 5개 verdict�
 ## 참고 자료
 
 - 슬림 룰북 (Fast 전용 + **등급/변경률 정본 SSOT**): `references/quick-rules.md` — A~I 카테고리 + 작성/윤문 모드 + 자체검증 7항 + 등급·변경률 정의
-- 분류 체계 본진 (Strict 전용): `references/tech-doc-taxonomy.md` — 전체 패턴 + 예문 (v1.1: A 11·B-1~7·C-1~8·D-1~9·E-1~8·F-1~7·I-1~7. 2025–26 신규 D-8 안티테제(S1)·I-5 em-dash·E-6 구조과잉 등 포함)
+- 분류 체계 본진 (Strict 전용): `references/tech-doc-taxonomy.md` — 전체 패턴 + 예문 (v1.2: A 11·B-1~7·C-1~8·D-1~9·E-1~10·F-1~7·I-1~7. 2025–26 신규 D-8 안티테제(S1)·I-5 em-dash·E-6 구조과잉 등 포함)
 - 작성·윤문 처방 (Strict 전용): `references/tech-writing-playbook.md` — 장르별 템플릿·치환 레시피
 
 > 위 경로는 `${CLAUDE_SKILL_DIR}/references/` 기준이다. **에이전트에 전달할 때는 `${CLAUDE_SKILL_DIR}`를 절대경로로 치환**해 `quick_rules_path`·`taxonomy_path`·`playbook_path`로 넘긴다(경로 규약 참조).

@@ -59,3 +59,12 @@ Never offer `migrate reset` or `migrate resolve` alone as a rollback.
 - **CI authenticates with OIDC**, not stored cloud keys. Pushing to `ghcr.io` with `GITHUB_TOKEN` needs `permissions: packages: write`.
 - **Look up the current major version of every action and base image** — versions in examples and in memory are stale.
 - The production job sits behind an environment with a required approval.
+
+## Steps that will run twice
+
+Deploy steps, backfills, cron jobs, and webhook handlers get retried, and they die halfway.
+
+- **Work from the state that exists, not from what the last run meant to do**: read the current state, compare it with the goal, apply only the difference.
+- **Leftovers must be recognizable as stale.** A lock has an owner and an expiry, a file is written to a temporary path and then renamed, a claimed job can be taken back.
+- **Effects outside the database** (payment, email, message) carry an idempotency key that stays the same on a retry.
+- **Check it before production**: run it twice, then stop it after each step and run it again. The end state must be the same every time.

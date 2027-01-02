@@ -40,6 +40,8 @@ Find these in the code. Ask the user only what you cannot observe.
 | API | `curl` or the project's HTTP test client |
 | Obsidian plugin | A separate test vault with the built plugin copied in. Never the user's vault |
 
+Claude Code's own `/run-skill-generator` and `/verify` record a launch recipe in `.claude/skills/run-<name>/` and `.claude/skills/verify/`. If one exists, link to it from **Launch** instead of writing a second recipe; this skill adds the feature map, the doctor check, and the evidence rules.
+
 If the project does not build or start, report exactly where it fails. Fix it first only if the fix is small and the user's to approve. A recipe written against a broken base teaches wrong steps.
 
 ## 2. Write the skill
@@ -49,6 +51,7 @@ If the project does not build or start, report exactly where it fails. Fix it fi
 - **Launch** — the exact command, from an empty data directory, with migrations and seed data. Say how to tell it is *usable*, not just that a process answers.
 - **Doctor** — one read-only check that this instance is worth driving: process up, right build, port owned by this run, auth valid. Run it first, and again after any failed drive.
 - **Drive** — real selectors and commands. Prefer roles, labels, routes, and prompt text to coordinates and tab order. Wait for a state, not a fixed time.
+- **Verify a fix** — how to run the version before the fix next to the fixed one: `git worktree add` at the base commit, with its own port and data. See [Judge a fix](#judge-a-fix).
 - **Evidence** — what to capture and where. Use the real user path, not internal setters. Capture the action and the resulting state, and check side effects (files, rows, messages) through a second view. Watch what a dry-run mode really skips; don't trust its name.
 - **Cleanup** — stop what this run started and remove its scratch state. Evidence stays.
 
@@ -72,6 +75,16 @@ Run the skill's own instructions once: launch, doctor, drive one mapped feature,
 If a check fails, fix the skill, clean up, and run step 4 again. A skill that was never run is a draft: say so if you could not run it, and why. If you used a stand-in (a container, a local stack), list the setup the real target still needs.
 
 Report what was driven, where the evidence is, and which mapped features have not been driven yet.
+
+## Judge a fix
+
+Copy this procedure into the generated skill. "It works now" proves nothing when the symptom was never seen.
+
+1. On the version **before** the fix, follow the reported steps and see the symptom **twice**. If it does not appear twice, there is no baseline: answer `판정 불가` and say what you tried.
+2. On the fixed version, with the same data, settings, and steps, see twice that the symptom is gone **and** that the expected result appears. A blank screen also has no symptom.
+3. Keep the same kind of evidence for both sides, each labeled with its commit.
+
+Report one of `통과`, `실패`, `판정 불가`. Passing tests and a clean build are not evidence for this step.
 
 ## Update an existing one
 

@@ -24,12 +24,15 @@ workloads: [ai]
 
 1. **Read the project**, if there is one: `CLAUDE.md`, the manifest (`package.json`, `pyproject.toml`, `Cargo.toml`), and one existing file close to the change. Put the real stack, paths and conventions into the prompt.
 2. **Find the gaps**: target files, acceptance criteria, failure cases, auth and input validation, tests, schema changes, what must not change. Answer what the project answers. For the rest, pick a sensible default and mark it as an assumption. **Always deliver the prompt in this reply**: a prompt with marked assumptions is easier to correct than a list of questions. With no project to read, have the prompt tell the session that runs it to find the paths and conventions first.
-3. **Size the work** and choose components from the tables below.
-4. **Write the prompt** in the user's language.
+3. **Make it deeper, not bigger.** Add what changes the result and nothing that widens the scope: what an expert in this field would ask for that the draft leaves out; the rawest source to start from (the log, the recording, the schema, the query plan) instead of someone's summary of it; the evidence, other than the model's own word, that would show the result is right.
+4. **Size the work** and choose components from the tables below.
+5. **Write the prompt** in the user's language.
 
 ## What the prompt contains
 
 - The goal and the reason, the current state, and decisions already made.
+- Symptoms and facts apart from guesses. Label the user's theory of a cause as a guess to check: stated as a fact, it narrows the search to one place.
+- Choices that a quick experiment can settle: have the run build and compare them, and recommend one. Choices of taste or product direction: list them for the user.
 - Scope: files or areas to change, and what to leave alone.
 - Done: the checks that must pass, with their commands. When there is a score, a failing test or a number to beat, give that and leave the method open — spelled-out steps rule out better approaches.
 - How much to check: when to stop on a small fix; for something people will look at (page, chart, slides), a critique by a fresh subagent and another pass, two rounds at most.

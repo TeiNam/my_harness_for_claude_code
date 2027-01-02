@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2027-01-02
 
+- feat: 성능 측정 스킬, 타입 규칙, 테스트 병렬 실행 추가 (v0.63.0) (#39) (70206b8)
 - fix: 커맨드 결함 7건 정리 — 영향 범위 검색, 작업 유실 위험, 어긋난 정책 (v0.62.0) (#38) (59a43b6)
 - fix(skills): emil 2.x 에서 사라진 스킬 참조와 플러그인 수치 정정 (v0.61.2) (#37) (aa7665e)
 - fix: optimize-settings 가 설명 없이 전달된 스킬을 찾아내도록 고침 (v0.61.1) (#36) (d1adb49)

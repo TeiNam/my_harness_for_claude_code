@@ -10,7 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { buildPlugin, summarize, parseArgs } = require('../../scripts/eval-skills');
+const { buildPlugin, summarize, parseArgs, verdict } = require('../../scripts/eval-skills');
 
 let passed = 0;
 let failed = 0;
@@ -47,7 +47,15 @@ test('summarize shows per-arm scores and whether the skill fired', () => {
     cases: [{ name: 'docker-volume', arms: { with: [run(1, true)], without: [{ score: 0, graders: [{ name: 'criteria', passed: false }] }] } }]
   });
   assert.ok(text.includes('cost $0.50'));
-  assert.ok(/docker-volume\s+with: 1\(fired\)\s+without: 0/.test(text), text);
+  assert.ok(/docker-volume\s+with: 1\(fired\)\s+without: 0\s+이득/.test(text), text);
+});
+
+test('verdict compares arms and refuses to judge a run that errored', () => {
+  const scores = (...values) => values.map(score => ({ score }));
+  assert.strictEqual(verdict({ with: scores(1, 1), without: scores(1, 1) }), '차이 없음');
+  assert.strictEqual(verdict({ with: scores(0, 1), without: scores(1, 1) }), '나빠짐');
+  assert.strictEqual(verdict({ with: scores(1), without: [{ error: 'timeout' }] }), '판단 불가');
+  assert.strictEqual(verdict({ with: scores(1) }), '판단 불가');
 });
 
 test('parseArgs keeps defaults and reads overrides', () => {

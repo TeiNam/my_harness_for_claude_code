@@ -56,6 +56,31 @@ Filled-in (real content, not placeholder):
 
 워크로드 설치 시 `--category=ai,cloud` (또는 `--workload=ai,cloud`) 를 고르면 위 자산만 골라 설치합니다. 관련 트리거 키워드: `bedrock-runtime`, `Converse`, `InvokeModel`, `BedrockAgent`, `retrieve_and_generate`, `guardrail`, `inference profile`, `provisioned throughput`.
 
+## pstack 비교 반영 — 2027-01-02
+
+cursor/plugins 의 pstack(MIT, Lauren Tan)을 읽고 비교해 빠진 것만 기존 자산에 더했다. 문장을 가져온 것은
+`create-verification-skill` 뿐이고(LICENSE 포함) 나머지는 아이디어만 참고했다.
+
+| 자산 | 더한 것 |
+|---|---|
+| `/cross-review` | 검색이 못 찾는 영향, 재현을 요구하는 증명 모드, 버린 지적 보고 |
+| `measure-performance` (신규) | 교차 측정 도구, 보고 형식, 단계별 개선 절차 |
+| `tech-writer` | E-9(문서 유형 혼합), E-10(늦은 조건·경고) |
+| `prompt-optimizer` | 넓히지 않고 깊게 만드는 질문, 사실과 추측 구분, 실험으로 정할 선택 |
+| `code-explorer` | 커밋·PR 기록으로 "왜 이렇게 됐나"에 답하기(Bash 추가) |
+| `create-verification-skill` | 수정 전 버전에서 증상을 두 번 본 뒤에만 고쳐졌다고 판정 |
+| `fable-mode` | 통과·실패·판정 불가, 결정 기록, 사용자가 정할 일 목록 |
+| `/refactor-clean` | 구조를 바꾸기 전 현재 동작 고정, 호출부 이전과 옛 API 삭제를 함께 |
+| `/pr` | 파일 목록 대신 이유·포기한 대안·영향 범위·검증 |
+| `e2e-testing` | UI 이전 작업의 스크린샷 기준. 기본 `threshold` 는 작은 색 변화를 통과시킨다(Playwright 1.66 에서 확인) |
+| `deployment-patterns` | 두 번 실행되거나 중간에 죽는 단계 |
+| `evals/skills` | 과발동 사례 `no-fire-*` 3개와 미리 정한 판정 기준 |
+| TypeScript·Python 규칙 | 구분된 유니온, 빠짐없는 분기 검사, 브랜드 타입·`NewType` |
+
+가져오지 않은 것: `poteto-mode`·`tdd`·`unslop`·`swarm`·`teach`(superpowers·humanize-korean·Orca·eli5 와 겹침),
+`make-bot-ui`·`setup-pstack`(Cursor 전용), `no-comments`(주석을 거의 지움), 외부 전송도 묻지 않는 자율 규칙,
+`statechart`·정형 검증(지금 필요한 동시성 문제가 없음).
+
 ## 제거 이력 — 2027-01-02 (커맨드 24 → 21)
 
 pstack(cursor/plugins)과 비교하다가 고장 나 있거나 겹치는 커맨드를 찾았다. 셋 다 스킬·커맨드 사용 기록
