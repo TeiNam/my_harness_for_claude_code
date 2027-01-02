@@ -13,10 +13,8 @@ Run analysis tools based on project type:
 
 | Tool | What It Finds | Command |
 |------|--------------|---------|
-| knip | Unused exports, files, dependencies | `npx knip` |
-| depcheck | Unused npm dependencies | `npx depcheck` |
-| ts-prune | Unused TypeScript exports | `npx ts-prune` |
-| vulture | Unused Python code | `vulture src/` |
+| knip | Unused JS/TS exports, files, dependencies | `npx knip` |
+| vulture | Unused Python code | `uvx vulture src/` |
 | deadcode | Unused Go code | `deadcode ./...` |
 | cargo-udeps | Unused Rust dependencies | `cargo +nightly udeps` |
 
@@ -37,13 +35,16 @@ Sort findings into safety tiers:
 
 ## Step 3: Safe Deletion Loop
 
-For each SAFE item:
+Start from a clean tree: if `git status --short` shows anything, ask the user to commit or stash it first. The undo step below discards every uncommitted edit in the files it touches, including edits that were there before you came.
 
-1. **Run full test suite** — Establish baseline (all green)
-2. **Delete the dead code** — Use Edit tool for surgical removal
-3. **Re-run test suite** — Verify nothing broke
-4. **If tests fail** — Immediately revert with `git checkout -- <file>` and skip this item
-5. **If tests pass** — Move to next item
+Run the full test suite once for a baseline. Then, for each SAFE item:
+
+1. **Delete the dead code**
+2. **Run the tests that cover it**
+3. **Tests fail** — undo only this item with `git restore --staged --worktree -- <files you changed>` and skip it
+4. **Tests pass** — commit this item on its own, so the next undo cannot reach it
+
+Run the full suite again after the last item.
 
 ## Step 4: Handle CAUTION Items
 
@@ -79,7 +80,7 @@ All tests passing PASS:
 
 ## Rules
 
-- **Never delete without running tests first**
-- **One deletion at a time** — Atomic changes make rollback easy
+- **Never delete without a green baseline**
+- **One deletion, one commit**
 - **Skip if uncertain** — Better to keep dead code than break production
 - **Don't refactor while cleaning** — Separate concerns (clean first, refactor later)

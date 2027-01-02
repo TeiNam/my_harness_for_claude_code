@@ -2,21 +2,19 @@
 
 ## Subagent Routing (overrides "PROACTIVELY" / "MUST BE USED" phrasing everywhere)
 
-**Delegation is the default whenever the work has a shape.** Any "use PROACTIVELY",
-"MUST BE USED", or "immediately" wording elsewhere marks a *candidate*; this section
-decides which vehicle carries it.
+**A subagent multiplies cost and time.** It rebuilds context, explores again, and reports,
+and the main thread then reads the report. Delegate when the gain clearly exceeds that
+overhead; `CLAUDE.md` → "서브에이전트 위임" is the standing approval and wins if this page
+disagrees. Any "use PROACTIVELY", "MUST BE USED", or "immediately" wording elsewhere marks
+a *candidate*; the table decides which vehicle carries it.
 
-This **reverses** the previous rule — "default is inline work, a subagent is the
-exception" (dropped 2026-08-30). That rule was right for its time: cold agents ran
-with no harness context, no rubric, no skills, so inline work was simply better
-work. The premise is gone. CLAUDE.md and `rules/` reach every non-fork subagent
-automatically, agents preload their rubric through `skills:`, and `fork`
-carries the entire conversation. Delegating no longer costs quality, so the only
-open question is *which vehicle*.
+Quality is no longer a reason to avoid delegating: CLAUDE.md and `rules/` reach every
+non-fork subagent, agents preload their rubric through `skills:`, and `fork` carries the
+entire conversation.
 
 | The work is… | Vehicle |
 |---|---|
-| a role with a standing rubric (review, research, technical writing) | the matching `agents/` entry — **delegate, don't deliberate** |
+| a role with a standing rubric (review, research, technical writing) | the matching `agents/` entry |
 | planning or designing from self-contained input | the built-in `Plan` agent with `model: "opus"`, `effort: "xhigh"` |
 | dependent on what just happened in this conversation | **`fork`** (`/fork-as <agent>` when a rubric also applies) |
 | broad reading where only the conclusion matters (repo-wide search, audit) | `Explore` or a cold agent — keeps the transcript out of the main context |
@@ -41,9 +39,7 @@ Hard limits remain, but they cap **concurrency and recursion** — not frequency
 - **Smell test** — if writing the agent prompt takes longer than doing the task, do
   the task.
 
-Rationale for the shape of the cap: concurrency and recursion multiply cost
-super-linearly, so they stay bounded. A single delegation is cheap and now carries
-the harness with it, so it is no longer rationed.
+Concurrency and recursion multiply cost super-linearly, so they stay bounded.
 
 ## Frontmatter Conventions
 

@@ -25,10 +25,10 @@ own tool calls.
 
 3. Write `<root>/.githooks/pre-commit` with the script below and `chmod +x` it.
 
-4. Verify: run `git -C <root> commit --allow-empty -m "chore: test changelog hook"`,
-   confirm `CHANGELOG.md` is part of that commit
-   (`git -C <root> show --stat HEAD`), then `git -C <root> reset --hard HEAD~1`
-   to undo the test commit. Report the generated CHANGELOG head to the user.
+4. Verify without a test commit: run `(cd <root> && sh .githooks/pre-commit)`, then
+   confirm that `git -C <root> diff --cached --stat` lists `CHANGELOG.md`. Report the
+   generated CHANGELOG head to the user. Never test with a throwaway commit and
+   `git reset --hard`: it discards the user's uncommitted work.
 
 ## Hook script
 

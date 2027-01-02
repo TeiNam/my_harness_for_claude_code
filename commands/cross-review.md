@@ -41,46 +41,25 @@ diff가 비어 있으면 "리뷰할 변경 없음"으로 보고하고 중단. di
 ## 1.5 Blast radius — "바뀌지 않았지만 검토할 것"
 
 diff는 *무엇이 바뀌었나*만 말해준다. *그래서 어디가 깨지나*는 모른다. 두 리뷰 축에
-넘기기 전에 **diff 밖 영향권**을 뽑는다. 인덱스를 만들지 않으므로 stale 될 것이 없다.
+넘기기 전에 **diff 밖 영향권**을 뽑는다.
 
 ```bash
-# 변경 파일 목록 (PR 모드면 `$PR_CLI pr diff <n> --name-only`)
-changed() { git diff --name-only HEAD; git ls-files --others --exclude-standard; }
-
-# (a) 역참조 — 바뀐 모듈을 require/import 하는 파일
-changed | sort -u | while IFS= read -r f; do
-  case "$f" in *.js|*.ts|*.tsx) base=$(basename "${f%.*}");; *) continue;; esac
-  rg -l "(require|from)\s*\(?\s*['\"][^'\"]*${base}['\"]" . --glob '!node_modules' </dev/null 2>/dev/null
-done | sort -u
-
-# (b) 동반변경 — 히스토리상 같은 커밋에 자주 등장한 파일 (import 관계가 없어도 잡힌다)
-changed | sort -u | while IFS= read -r f; do
-  git log --full-diff --format='C%H' --name-only -- "$f" </dev/null \
-    | awk -v t="$f" 'function flush(){if(n>1&&n<20)for(i=1;i<=n;i++)if(f[i]!=t)print f[i];n=0}
-                     /^C/{flush();next} NF{f[++n]=$0} END{flush()}' \
-    | sort | uniq -c | sort -rn | head -5
-done | sort -rn
+node ~/.claude/_harness/scripts/blast-radius.js                                  # 로컬 변경분
+$PR_CLI pr diff <n> --name-only | node ~/.claude/_harness/scripts/blast-radius.js --stdin   # PR
 ```
 
-> **셸 함정 세 개** — 실측으로 확인했다. ① `rg` 에 **경로 인자(`.`)와 `</dev/null` 을 반드시**
-> 준다. 경로 없이 쓰면 rg 가 stdin 을 읽어 `while` 루프의 입력을 삼켜 **첫 파일만 처리하고
-> 조용히 끝난다**(빈 결과처럼 보인다). ② `$CHANGED` 를 `for` 로 돌리지 말고 위처럼 한 줄씩
-> 읽는다 — 공백 있는 경로가 깨지고, `awk -v` 에 개행이 섞여 `newline in string` 으로 죽는다.
->  ③ `git log -- <path>` 에는 **`--full-diff` 가 필수**다. pathspec 은 커밋만 고르는 게 아니라
-> `--name-only` 출력도 그 파일 하나로 좁혀서, 커밋마다 파일이 1개로 보이고(`n>1` 탈락) 동반변경이
-> **항상 빈 결과**가 된다. awk 의 `END{flush()}` 는 마지막(가장 오래된) 커밋 그룹을 빠뜨리지 않게 한다.
-
-결과에서 **diff에 포함되지 않은 파일만** 남겨 "참조 대상" 목록으로 만들고, 2단계의 두
-축에 함께 넘긴다. 특히 이 두 부류를 노린다:
+JS/TS·Python·Rust 파일을 **참조하는 파일**과, 히스토리에서 **함께 바뀌던 파일**(import 관계가 없어도
+잡힌다)을 보여 준다. 나온 파일이 "참조 대상" 목록이고, 2단계의 두 축에 함께 넘긴다. 특히 이 두
+부류를 노린다:
 
 - **카운터·카탈로그 정합** — diff가 어떤 숫자·목록을 고쳤으면 그 숫자의 *출처* 파일을 연다.
   (실제 사례: `CLAUDE.md` 훅 카운트를 고치면서 `hooks/hooks.json`을 안 봐서 틀린 값을 커밋. diff만 보면 완벽히 타당해 보이므로 두 리뷰 축 모두 통과했다. 지금은 `scripts/ci/validate-hooks.js`가 이 부류를 기계로 잡는다.)
-- **import 없는 커플링** — (b)만 잡는 종류. 예: `install/menu.js` 와 `tests/.../workloads.test.js` 는
+- **import 없는 커플링** — 함께 바뀌던 파일에서만 나온다. 예: `install/menu.js` 와 `tests/.../workloads.test.js` 는
   import 관계가 없는데 워크로드 키가 양쪽에 걸쳐 있어 6회 동반변경됐다.
 
-**한계를 알고 쓴다.** (b)는 히스토리 깊이가 필요하다 — 커밋이 1~2개뿐인 신규 파일에서는
-빈 결과가 정상이며, 그때는 (a)에만 의존한다. 목록이 20개를 넘으면 상위 5개만 쓰고
-**잘랐다는 사실을 리포트에 남긴다**(조용한 절단 금지).
+**한계를 알고 쓴다.** 이름으로 찾는 힌트라 무관한 파일이 섞이고, 동적 import·문자열 참조는 못 잡는다.
+커밋이 1~2개뿐인 신규 파일은 함께 바뀐 기록이 없는 게 정상이다. 출력 끝의 "검사하지 못한 변경 파일"은
+이름을 직접 검색한다. 목록이 길어 일부만 넘기면 **잘랐다는 사실을 리포트에 남긴다**(조용한 절단 금지).
 
 ## 2. 두 리뷰어를 한 메시지에서 같이 띄운다
 

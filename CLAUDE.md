@@ -73,7 +73,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 
 ## Hooks
 
-**훅은 "되돌리기 어려운 행위 차단"만 담당한다.** 모델이 좋아질수록 훅을 늘리면 답변 품질이 *내려간다* — 스스로 판단해서 하려던 일을 매번 끼어들어 되돌리기 때문이다. 그래서 훅 수는 늘릴 대상이 아니라 줄일 대상이고, `Edit`·`Write`·`Stop` 에 붙는 코어 훅은 **0개**다. 품질 점검은 커맨드(`/cross-review`, `/quality-gate`)로 사람이 부를 때 돈다.
+**훅은 "되돌리기 어려운 행위 차단"만 담당한다.** 모델이 좋아질수록 훅을 늘리면 답변 품질이 *내려간다* — 스스로 판단해서 하려던 일을 매번 끼어들어 되돌리기 때문이다. 그래서 훅 수는 늘릴 대상이 아니라 줄일 대상이고, `Edit`·`Write`·`Stop` 에 붙는 코어 훅은 **0개**다. 품질 점검은 커맨드(`/cross-review`)로 사람이 부를 때 돈다.
 
 - `hooks/hooks.json` — **2그룹**: `pre:bash:dispatcher`(Bash 직전에 git 의 커밋·푸시 검사 우회를 막고, 기본 브랜치 푸시는 사용자에게 확인) · `subagent:budget`(서브에이전트 지침). 설치: `./install.sh --with-hooks` (또는 `install.ps1 -WithHooks`)
 - **프로파일 기본은 `minimal`** 이고 설치가 `settings.json` 의 `env.HARNESS_HOOK_PROFILE` 에 명시한다. 훅 수는 같고 `strict` 만 확인 대신 막는다
@@ -143,9 +143,9 @@ node tests/hooks/hooks-json.test.js
 - `/plan` / `/feature-dev` — start work (TDD는 superpowers 플러그인의 `test-driven-development` 스킬)
 - `/cross-review` — 코드 리뷰의 기본(Claude + Codex)
 - `/build-fix` / `/rust-test` / `/test-coverage`
-- `/refactor-clean` / `/security-scan` / `/quality-gate`
-- `/skill-create` / `/learn` / `/lessons`
-- `/save-session` / `/resume-session` / `/checkpoint`
+- `/refactor-clean` / `/security-scan`
+- `/learn` / `/lessons`
+- `/save-session` / `/resume-session`
 
 ## Language
 

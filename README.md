@@ -93,7 +93,7 @@ All flags and environment variables are in [docs/install-menu.md](docs/install-m
 | Kind | Count | Contents |
 |---|---:|---|
 | [Skills](docs/harness-assets.md) | 62 | FastAPI, Rust, React and Vite, Obsidian plugins, AWS and Bedrock, DuckDB and MongoDB, technical docs, slides, LinkedIn content |
-| [Commands](docs/COMMAND-REGISTRY.json) | 24 | Planning, review, build fixes, session saving, lessons |
+| [Commands](docs/COMMAND-REGISTRY.json) | 21 | Planning, review, build fixes, session saving, lessons |
 | [Agents](docs/harness-assets.md) | 10 | 2 for code review, 3 for research, 5 for technical writing |
 | [Rules](docs/rules-reference/README.md) | 8 | 4 always loaded, 4 loaded only when you touch files of that language |
 | [Hooks](hooks/README.md) | 2 | Git checks, subagent brief |
@@ -114,9 +114,9 @@ Nothing is built until you approve the plan, and fixed findings are reviewed aga
 | Start work | `/plan`, `/feature-dev` |
 | Review code | `/cross-review` (also takes a PR number) |
 | Build and test | `/build-fix`, `/rust-test`, `/test-coverage` |
-| Clean up and check | `/refactor-clean`, `/security-scan`, `/quality-gate` |
-| Keep what you learned | `/lessons`, `/learn`, `/skill-create` |
-| Resume a session | `/save-session`, `/resume-session`, `/checkpoint` |
+| Clean up and check | `/refactor-clean`, `/security-scan` |
+| Keep what you learned | `/lessons`, `/learn` |
+| Resume a session | `/save-session`, `/resume-session` |
 
 The Codex half of `/cross-review` needs the [codex plugin](docs/plugin.md), installed separately.
 

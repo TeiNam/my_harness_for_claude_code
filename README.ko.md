@@ -88,7 +88,7 @@ Windows 는 개발자 모드나 관리자 권한이 필요하다.
 | 종류 | 수 | 내용 |
 |---|---:|---|
 | [스킬](docs/harness-assets.md) | 62 | FastAPI, Rust, React·Vite, Obsidian 플러그인, AWS·Bedrock, DuckDB·MongoDB, 기술 문서, 발표 자료, LinkedIn 콘텐츠 |
-| [커맨드](docs/COMMAND-REGISTRY.json) | 24 | 계획, 리뷰, 빌드 수정, 세션 저장, 교훈 기록 |
+| [커맨드](docs/COMMAND-REGISTRY.json) | 21 | 계획, 리뷰, 빌드 수정, 세션 저장, 교훈 기록 |
 | [에이전트](docs/harness-assets.md) | 10 | 코드 리뷰 2, 조사 3, 기술 문서 5 |
 | [규칙](docs/rules-reference/README.md) | 8 | 항상 읽는 공통 4개, 해당 언어 파일을 다룰 때만 읽는 4개 |
 | [훅](hooks/README.md) | 2 | git 검사, 서브에이전트 지침 |
@@ -109,9 +109,9 @@ Windows 는 개발자 모드나 관리자 권한이 필요하다.
 | 작업 시작 | `/plan`, `/feature-dev` |
 | 코드 리뷰 | `/cross-review` (PR 번호도 받는다) |
 | 빌드·테스트 | `/build-fix`, `/rust-test`, `/test-coverage` |
-| 정리·점검 | `/refactor-clean`, `/security-scan`, `/quality-gate` |
-| 배운 것 남기기 | `/lessons`, `/learn`, `/skill-create` |
-| 세션 이어가기 | `/save-session`, `/resume-session`, `/checkpoint` |
+| 정리·점검 | `/refactor-clean`, `/security-scan` |
+| 배운 것 남기기 | `/lessons`, `/learn` |
+| 세션 이어가기 | `/save-session`, `/resume-session` |
 
 `/cross-review` 의 Codex 쪽은 [codex 플러그인](docs/plugin.md)을 따로 설치해야 한다.
 

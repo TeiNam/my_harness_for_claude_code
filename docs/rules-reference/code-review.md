@@ -8,7 +8,7 @@ Code review ensures quality, security, and maintainability before code is merged
 
 **MANDATORY review triggers:**
 
-- After writing or modifying code
+- When a change is finished, once — not after every edit
 - Before any commit to shared branches
 - When security-sensitive code is changed (auth, payments, user data)
 - When architectural changes are made

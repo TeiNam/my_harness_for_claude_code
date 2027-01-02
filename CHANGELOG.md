@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2027-01-02
 
+- fix(skills): emil 2.x 에서 사라진 스킬 참조와 플러그인 수치 정정 (v0.61.2) (#37) (aa7665e)
 - fix: optimize-settings 가 설명 없이 전달된 스킬을 찾아내도록 고침 (v0.61.1) (#36) (d1adb49)
 - feat: 메뉴 없이 기존 설치를 갱신하는 --update 추가 (v0.61.0) (#35) (22f5bb1)
 - feat: 서브에이전트 동시 실행 상한을 3개에서 5개로 올림 (v0.60.0) (#34) (18b441d)

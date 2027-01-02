@@ -27,7 +27,7 @@ A structured feature-development workflow that emphasizes understanding existing
 
 ### 4. Architecture Design
 
-- use the built-in `Plan` agent (`model: "opus"`) to design the feature
+- use the built-in `Plan` agent (`model: "opus"`, `effort: "xhigh"`) to design the feature
 - provide the implementation blueprint
 - wait for approval before implementing
 

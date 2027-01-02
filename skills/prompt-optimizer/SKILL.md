@@ -45,7 +45,7 @@ Leave out role play, "think step by step", capitals and repeated MUSTs, and step
 | Size | Sign | Workflow | Model |
 |---|---|---|---|
 | Small | One file, clear instructions | A direct request | Opus 5.6 `high` |
-| Medium | Several parts, one domain | `/plan` → test-first → review → `/quality-gate` | Opus 5.6 `xhigh` |
+| Medium | Several parts, one domain | `/plan` → test-first → review → the project's lint, type check and tests | Opus 5.6 `xhigh` |
 | Large | Crosses domains, 5+ files | `/plan`, then one prompt per phase | Opus 5.6 `xhigh` |
 | Epic | Several PRs or sessions | `/plan-prd` → `/plan` per phase, one PR each; parallel worktrees with `orca-cli`; `/save-session` between sessions | Opus 5.6 `xhigh` |
 
@@ -53,8 +53,8 @@ Leave out role play, "think step by step", capitals and repeated MUSTs, and step
 
 | Intent | Commands | Skills | Agents |
 |---|---|---|---|
-| New feature | `/plan`, `/feature-dev`, `/cross-review`, `/quality-gate` | superpowers:test-driven-development | code-explorer, code-reviewer |
-| Bug fix | `/build-fix`, `/quality-gate` | superpowers:systematic-debugging | code-explorer |
+| New feature | `/plan`, `/feature-dev`, `/cross-review` | superpowers:test-driven-development | code-explorer, code-reviewer |
+| Bug fix | `/build-fix` | superpowers:systematic-debugging | code-explorer |
 | Refactor | `/refactor-clean`, `/cross-review` | superpowers:verification-before-completion | code-explorer |
 | Research | `/plan` | deep-research, documentation-lookup | deep-researcher, docs-lookup |
 | Tests | `/test-coverage` | superpowers:test-driven-development, e2e-testing | — |
@@ -105,7 +105,7 @@ Draft: "주문 목록에 검색 붙여줘" (React + Vite + TanStack Query projec
 1. /plan 으로 건드릴 파일과 순서를 확인받는다.
 2. 테스트를 먼저 쓴다(superpowers:test-driven-development): 검색, 결과 없음, URL 복원.
 3. 구현하고 typescript-reviewer 로 리뷰한다.
-4. /quality-gate 를 통과시킨다.
+4. npm run lint, npm run typecheck, npm test 를 통과시킨다.
 
 완료 기준: npm test 와 npm run typecheck 통과, 키보드만으로 검색과 지우기 가능.
 미리 승인: 위 파일과 그 테스트의 수정. 새 의존성 추가는 먼저 물어본다.

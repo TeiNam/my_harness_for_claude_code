@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "totalCommands": 24,
+  "totalCommands": 21,
   "commands": [
     {
       "command": "aside",
@@ -28,15 +28,6 @@
       "allAgents": [],
       "skills": [],
       "path": "commands/changelog-hook.md"
-    },
-    {
-      "command": "checkpoint",
-      "description": "Create, verify, or list workflow checkpoints after running verification checks.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/checkpoint.md"
     },
     {
       "command": "cross-review",
@@ -131,15 +122,6 @@
       "path": "commands/project-init.md"
     },
     {
-      "command": "quality-gate",
-      "description": "Run the harness quality pipeline for a file or project scope and report remediation steps.",
-      "type": "general",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/quality-gate.md"
-    },
-    {
       "command": "refactor-clean",
       "description": "Safely identify and remove dead code with verification after each change.",
       "type": "testing",
@@ -189,15 +171,6 @@
       "path": "commands/security-scan.md"
     },
     {
-      "command": "skill-create",
-      "description": "Analyze local git history to extract coding patterns and generate SKILL.md files. Local version of the Skill Creator GitHub App.",
-      "type": "testing",
-      "primaryAgents": [],
-      "allAgents": [],
-      "skills": [],
-      "path": "commands/skill-create.md"
-    },
-    {
       "command": "test-coverage",
       "description": "Use coverage to find untested behavior that matters, and write tests for it.",
       "type": "testing",
@@ -227,12 +200,11 @@
   ],
   "statistics": {
     "byType": {
-      "general": 1,
       "orchestration": 1,
       "planning": 1,
       "refactoring": 1,
       "review": 4,
-      "testing": 16
+      "testing": 14
     },
     "topAgents": [],
     "topSkills": [

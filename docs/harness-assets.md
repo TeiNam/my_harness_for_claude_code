@@ -55,6 +55,17 @@ Filled-in (real content, not placeholder):
 
 워크로드 설치 시 `--category=ai,cloud` (또는 `--workload=ai,cloud`) 를 고르면 위 자산만 골라 설치합니다. 관련 트리거 키워드: `bedrock-runtime`, `Converse`, `InvokeModel`, `BedrockAgent`, `retrieve_and_generate`, `guardrail`, `inference profile`, `provisioned throughput`.
 
+## 제거 이력 — 2027-01-02 (커맨드 24 → 21)
+
+pstack(cursor/plugins)과 비교하다가 고장 나 있거나 겹치는 커맨드를 찾았다. 셋 다 스킬·커맨드 사용 기록
+(`~/.claude.json` 의 `skillUsage`)에 한 번도 없었다.
+
+| 지운 커맨드 | 이유와 대신 쓰는 것 |
+|---|---|
+| `checkpoint` | stash 로 저장하면 작업 내용이 작업 트리에서 치워지는데 기록에는 HEAD 만 남았다. 내장 `/rewind`(별칭 `/checkpoint`)나 커밋을 쓴다 |
+| `quality-gate` | 없앤 훅을 따라 한다고만 적혀 있고 실행할 명령이 없었다. 프로젝트의 린트·타입 검사·테스트를 직접 돌린다 |
+| `skill-create` | `/learn` 과 스킬 작성 규칙이 똑같이 중복됐고 커버리지 80% 예시가 정책과 어긋났다. `/learn` 을 쓴다 |
+
 ## 제거 이력 — 2026-12-25 (에이전트 35 → 10, 커맨드 35 → 24, rules 27 → 8, 훅 30 → 2그룹)
 
 판정 기준은 **실제로 불렸는가**다. 11월 12일부터 6주간의 세션 기록에서 한 번도 불리지 않은 에이전트 24개와,

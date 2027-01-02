@@ -30,9 +30,10 @@ Look for:
 
 3. **Determine save location:**
    - Ask: "Would this pattern be useful in a different project?"
-   - **Global** (`~/.claude/skills/learned/`): Generic patterns usable across 2+ projects (bash compatibility, LLM API behavior, debugging techniques, etc.)
-   - **Project** (`.claude/skills/learned/` in current project): Project-specific knowledge (quirks of a particular config file, project-specific architecture decisions, etc.)
+   - **Global** (`~/.claude/skills/<pattern-name>/SKILL.md`): Generic patterns usable across 2+ projects (bash compatibility, LLM API behavior, debugging techniques, etc.)
+   - **Project** (`.claude/skills/<pattern-name>/SKILL.md` in the current project): Project-specific knowledge (quirks of a particular config file, project-specific architecture decisions, etc.)
    - When in doubt, choose Global (moving Global → Project is easier than the reverse)
+   - One folder per skill, and the file is named `SKILL.md`. Claude Code does not document loading a loose `.md` file or a folder one level deeper, so a skill saved that way may never load
 
 4. Draft the skill file using this format:
 
@@ -95,7 +96,7 @@ origin: auto-extracted
 - **Absorb into [X]**: Present target path + additions (diff format) + checklist results + verdict rationale → append after user confirmation
 - **Drop**: Show checklist results + reasoning only (no confirmation needed)
 
-7. Save / Absorb to the determined location
+7. Save / Absorb to the determined location, then confirm it loads: a new session lists the skill by name
 
 ## Output Format for Step 5
 

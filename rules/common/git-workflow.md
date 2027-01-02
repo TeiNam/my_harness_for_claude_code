@@ -45,7 +45,7 @@ CI 확인 등)가 있으면 멈추는 이유를 한 줄로 말한다.
 
 Types: feat, fix, refactor, docs, test, chore, perf, ci
 
-Note: Attribution disabled globally via ~/.claude/settings.json.
+커밋과 PR 에 Claude 서명(`Co-Authored-By`, "Generated with …")을 붙이지 않는다.
 
 ## Pull Request Workflow
 
