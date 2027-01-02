@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2027-01-02
 
+- feat(skills): create-verification-skill 추가 (v0.59.0) (#33) (f4dd3e7)
 - feat: 에러 처리·테스트·문서 규칙을 결과 중심으로 바꾸고 재발 방지·리뷰 검증을 강화 (v0.58.0) (#32) (4510827)
 - feat: 모든 작업을 opus xhigh 로, 단순 작업만 high 로 통일 (v0.57.0) (#31) (c2c6d93)
 

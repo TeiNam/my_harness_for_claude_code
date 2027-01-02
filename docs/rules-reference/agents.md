@@ -30,7 +30,10 @@ open question is *which vehicle*.
 
 Hard limits remain, but they cap **concurrency and recursion** — not frequency:
 
-- **Max 3 concurrent** unless the user asks for more scale. Beyond that it is Orca's.
+- **Max 5 concurrent** unless the user asks for more scale. Beyond that it is Orca's.
+  Raised from 3 on 2027-01-02 by owner preference, not measurement. It is a ceiling, not
+  a target: the main thread still has to check every report. Agents that edit files run
+  together only when their files don't overlap. If rate-limit errors appear, run fewer.
 - **No chains** — never spawn an agent whose main job is to spawn more. The
   `subagent:budget` hook pins every subagent as a leaf, and a fork cannot fork.
 - **No reviewer after every edit.** Delegate review when there is something to review
@@ -108,7 +111,7 @@ replaces each one. Small edits, single-file fixes, and doc changes need no agent
 ## Parallel Task Execution
 
 When the gate justifies multiple agents, launch independent ones in parallel
-(max 3 concurrent unless the user asked for more):
+(max 5 concurrent unless the user asked for more):
 
 ```markdown
 # GOOD: Parallel execution

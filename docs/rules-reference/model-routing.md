@@ -237,7 +237,7 @@ Behavioral deltas that affect agent prompts:
 | Overnight runs, final adversarial verify | `opus` | `xhigh`; `max` only when a miss is very expensive |
 | Drawings, screenshots, 3D, or mouse-driven screen work | `opus` | `xhigh`. Attach the image instead of describing it |
 | A hard problem Opus could not solve (two failed attempts or a loop at `xhigh`) | `fable`, solo session | `high` |
-| Days of unattended work, or leading a large team of agents | `fable` | `high`. A team past 3 agents runs in Orca `orchestration`, with the Fable session as coordinator |
+| Days of unattended work, or leading a large team of agents | `fable` | `high`. A team past 5 agents runs in Orca `orchestration`, with the Fable session as coordinator |
 | Unrecoverable-miss gate where the Opus verdict is not trusted | `fable`, one call | Pay 2× for the single judging call, not the pipeline |
 | Independent cross-family second opinion | **Codex** | Catches what re-prompting Claude cannot (see below) |
 
@@ -254,7 +254,7 @@ reasoning, plans and verdicts.
 | Role | Enter when | How |
 |------|-----------|-----|
 | **Solo solver** | Opus failed twice or loops on the same hard problem at `xhigh`; or the work is demanding, long-horizon, and a miss is expensive | A Fable session (`/model fable`, ideally fresh, with a handoff). Fable works the core itself; it delegates only broad search and the fix once the cause is known |
-| **Orchestrator** | The work splits into independent pieces, or the plan and the final judgment are the hard part | The Fable main thread plans, briefs, and judges; pieces run on `opus` agents with an explicit model and effort, at most 3 at once. Past that, Orca `orchestration` with this session as coordinator |
+| **Orchestrator** | The work splits into independent pieces, or the plan and the final judgment are the hard part | The Fable main thread plans, briefs, and judges; pieces run on `opus` agents with an explicit model and effort, at most 5 at once. Past that, Orca `orchestration` with this session as coordinator |
 | **Final judge** | One unrecoverable-miss gate (production migration, security sign-off, meaning-preservation verdict) | A single Agent call with `model: "fable"` from an Opus/Sonnet session, or a `fork` on a Fable session |
 
 Which mode a Fable session uses is decided per task — solo when the pieces
@@ -287,10 +287,10 @@ session already runs Fable.
 ## Multi-Agent Orchestration
 
 **Where orchestration runs** (see CLAUDE.md → Orca Integration): there are two
-layers. *In-session* — one main thread that plans, delegates to at most 3 leaf
+layers. *In-session* — one main thread that plans, delegates to at most 5 leaf
 subagents at a time, and judges — runs in Claude Code, led by Fable 5.2 when
 the session is on Fable (`fable-mode` skill). *Across worktrees* — fan-out past
-3, task DAGs, blocking waits — runs in **Orca `orchestration`**, always. Orca owns the worktrees, terminals, and blocking
+5, task DAGs, blocking waits — runs in **Orca `orchestration`**, always. Orca owns the worktrees, terminals, and blocking
 waits, and two coordinators over one work set is the failure mode to avoid. The
 `Workflow` tool is off globally (`~/.claude/settings.json`:
 `enableWorkflows: false`, `ultracode: false`) — if in-context fan-out is ever

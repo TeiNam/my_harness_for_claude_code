@@ -86,7 +86,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 
 ### 워크트리 간 오케스트레이션은 Orca 전담 — 세션 내 지휘는 Fable 5.2
 
-**층이 둘이다.** 세션 안에서 한 메인 스레드가 계획하고 leaf 서브에이전트(동시 3개까지)에 위임해 판정하는 일은 Claude Code 안에서 하고, 세션이 Fable 5.2 면 Fable 이 그 **오케스트레이션 마스터**다(`fable-mode` 스킬). 워크트리를 넘는 팬아웃·task DAG·coordinator 루프·블로킹 ask/reply 는 전부 **Orca `orchestration`** 이다(이때 조율자 세션을 Fable 로 둘 수 있다). 이유는 능력이 아니라 **상태의 소유자**다 — 워크트리·worker_done 대기를 들고 있는 쪽이 Orca 이고, 같은 작업 집합에 조율자가 둘이면 경쟁한다.
+**층이 둘이다.** 세션 안에서 한 메인 스레드가 계획하고 leaf 서브에이전트(동시 5개까지)에 위임해 판정하는 일은 Claude Code 안에서 하고, 세션이 Fable 5.2 면 Fable 이 그 **오케스트레이션 마스터**다(`fable-mode` 스킬). 워크트리를 넘는 팬아웃·task DAG·coordinator 루프·블로킹 ask/reply 는 전부 **Orca `orchestration`** 이다(이때 조율자 세션을 Fable 로 둘 수 있다). 이유는 능력이 아니라 **상태의 소유자**다 — 워크트리·worker_done 대기를 들고 있는 쪽이 Orca 이고, 같은 작업 집합에 조율자가 둘이면 경쟁한다.
 
 그래서 `Workflow` 툴은 **전역에서 내렸다**(`~/.claude/settings.json` 의 `enableWorkflows: false` · `ultracode: false`). 안 쓰기로 한 툴의 설명이 매 세션 시스템 프롬프트에 실리던 비용까지 함께 사라진다. Orca 밖에서 팬아웃이 필요해지면 문서에 분기를 남겨두는 대신 **그 키를 켠다**.
 
@@ -109,7 +109,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 
 cold 에이전트도 **CLAUDE.md 계층과 `rules/` 는 자동으로 상속한다** — 내장 `Explore`·`Plan` 둘만 예외이고 그건 바꿀 수 없다. 상속되지 않는 것(대화 히스토리·스킬 본문·SessionStart 컨텍스트)과 그 보완 레버는 **`docs/orca-dependencies.md`**.
 
-동시성·재귀 상한 — 동시 3개까지, 서브에이전트는 leaf(`subagent:budget` 이 못박고 fork 는 애초에 중첩 불가), 그 이상은 Orca 다. 라우팅 표 전문은 `docs/rules-reference/agents.md` → Subagent Routing.
+동시성·재귀 상한 — 동시 5개까지(파일을 고치는 에이전트끼리는 맡은 파일이 겹치지 않을 때만), 서브에이전트는 leaf(`subagent:budget` 이 못박고 fork 는 애초에 중첩 불가), 그 이상은 Orca 다. 라우팅 표 전문은 `docs/rules-reference/agents.md` → Subagent Routing.
 
 하네스가 담당하는 것은 셋뿐이다: **① 취향·언어 규칙(`rules/`) ② 도메인 스킬(`skills/`) ③ 되돌리기 어려운 행위 차단(코어 훅 2개)**. 전체 의존 지점·역할 분리 표·점검 명령은 **`docs/orca-dependencies.md`**.
 
