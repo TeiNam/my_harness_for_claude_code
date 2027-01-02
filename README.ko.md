@@ -81,7 +81,7 @@ Windows 는 개발자 모드나 관리자 권한이 필요하다.
 
 | 종류 | 수 | 내용 |
 |---|---:|---|
-| [스킬](docs/harness-assets.md) | 61 | FastAPI, Rust, React·Vite, Obsidian 플러그인, AWS·Bedrock, DuckDB·MongoDB, 기술 문서, 발표 자료, LinkedIn 콘텐츠 |
+| [스킬](docs/harness-assets.md) | 62 | FastAPI, Rust, React·Vite, Obsidian 플러그인, AWS·Bedrock, DuckDB·MongoDB, 기술 문서, 발표 자료, LinkedIn 콘텐츠 |
 | [커맨드](docs/COMMAND-REGISTRY.json) | 24 | 계획, 리뷰, 빌드 수정, 세션 저장, 교훈 기록 |
 | [에이전트](docs/harness-assets.md) | 10 | 코드 리뷰 2, 조사 3, 기술 문서 5 |
 | [규칙](docs/rules-reference/README.md) | 8 | 항상 읽는 공통 4개, 해당 언어 파일을 다룰 때만 읽는 4개 |
