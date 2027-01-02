@@ -381,7 +381,7 @@ affoon:~ ctx:65% Opus 4.5 19:52
   git-workflow.md  # Conventional commits
   agents.md        # Subagent delegation rules
   patterns.md      # API response formats
-  performance.md   # Model selection (Haiku vs Sonnet vs Opus)
+  performance.md   # Model and effort selection
   hooks.md         # Hook documentation
 ```
 

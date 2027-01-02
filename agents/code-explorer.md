@@ -1,7 +1,8 @@
 ---
 name: code-explorer
 description: Traces how one existing feature works, from its entry points through every layer to storage and back, so it can be changed safely. Use before modifying code you have not read. To only find where something is, use `Explore`.
-model: sonnet
+model: opus
+effort: xhigh
 tools: [Read, Grep, Glob, "Skill"]
 workloads: [core]
 ---

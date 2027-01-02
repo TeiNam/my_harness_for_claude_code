@@ -44,10 +44,10 @@ Leave out role play, "think step by step", capitals and repeated MUSTs, and step
 
 | Size | Sign | Workflow | Model |
 |---|---|---|---|
-| Small | One file, clear instructions | A direct request | Sonnet 5.6 |
-| Medium | Several parts, one domain | `/plan` → test-first → review → `/quality-gate` | Opus 5.6 |
-| Large | Crosses domains, 5+ files | `/plan`, then one prompt per phase | Opus 5.6; pieces with a settled spec to Sonnet 5.6 |
-| Epic | Several PRs or sessions | `/plan-prd` → `/plan` per phase, one PR each; parallel worktrees with `orca-cli`; `/save-session` between sessions | Opus 5.6 plans and judges, Sonnet 5.6 executes |
+| Small | One file, clear instructions | A direct request | Opus 5.6 `high` |
+| Medium | Several parts, one domain | `/plan` → test-first → review → `/quality-gate` | Opus 5.6 `xhigh` |
+| Large | Crosses domains, 5+ files | `/plan`, then one prompt per phase | Opus 5.6 `xhigh` |
+| Epic | Several PRs or sessions | `/plan-prd` → `/plan` per phase, one PR each; parallel worktrees with `orca-cli`; `/save-session` between sessions | Opus 5.6 `xhigh` |
 
 ## Components by intent
 

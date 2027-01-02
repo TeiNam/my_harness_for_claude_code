@@ -4,6 +4,7 @@ All notable changes, grouped by commit date.
 
 ## 2026-12-30
 
+- chore(mcp): mcp-proxy 이미지를 :latest 로 되돌림 (v0.56.1) (#30) (c07536d)
 - ci: 액션 미러를 NAS 내부 주소로 받는다 (#29) (2310e37)
 
 ## 2026-12-29

@@ -111,14 +111,14 @@ Windows 는 개발자 모드나 관리자 권한이 필요하다.
 
 ## 모델 라우팅
 
-답의 형태가 정해진 일은 낮은 티어로 내리고, 답을 스스로 찾아야 하는 일에 높은 티어를 쓴다.
+모든 일을 Opus 로 돌리고 effort 만 바꾼다. 단순 작업은 `high`, 나머지는 `xhigh` 다.
 
-| 별칭 | 모델 | 맡기는 일 |
+| 맡기는 일 | 모델 | effort |
 |---|---|---|
-| `haiku` | Haiku 5.5 | 검색, 기계적 편집 |
-| `sonnet` | Sonnet 5.6 | 명세가 정해진 구현, 기준표 대조 |
-| `opus` | Opus 5.6 | 기본 모델. 설계, 원인 진단, 리뷰 |
-| `fable` | Fable 5.2 | Opus 가 못 푼 문제, 여러 에이전트 지휘 |
+| 코딩, 설계, 원인 진단, 글쓰기 | Opus 5.6 | `xhigh` |
+| 코드 리뷰 | Opus 5.6 + Codex | `xhigh` |
+| 검색, 문서 조회, 기계적 편집 | Opus 5.6 | `high` |
+| Opus 가 못 푼 문제, 여러 에이전트 지휘 | Fable 5.2 | `high` |
 
 전체 기준은 [model-routing.md](docs/rules-reference/model-routing.md) 에 있다.
 

@@ -2,7 +2,8 @@
 name: typescript-reviewer
 description: Reviews TypeScript and JavaScript changes for type holes, async mistakes, React state bugs, and web security. Use when the user asks for a TypeScript or React review specifically; for a general review run `/cross-review`.
 tools: ["Read", "Grep", "Glob", "Bash", "Skill"]
-model: sonnet
+model: opus
+effort: xhigh
 skills: [frontend-patterns]
 workloads: [frontend]
 ---

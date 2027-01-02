@@ -3,7 +3,7 @@ name: code-reviewer
 description: The Claude side of a code review, read with fresh eyes. For a review request run `/cross-review`, which sends the change to this agent and to Codex and compares the two. Call this agent on its own only when the user asks for a Claude-only review.
 tools: ["Read", "Grep", "Glob", "Bash", "Skill"]
 model: opus
-effort: high
+effort: xhigh
 workloads: [core]
 ---
 

@@ -2,9 +2,9 @@
 name: docs-lookup
 description: When the user asks how to use a library, framework, or API or needs up-to-date code examples, fetch the current official documentation (docs, CHANGELOG, registry) and return answers with examples. Invoke for docs/API/setup/version questions.
 tools: ["Read", "Grep", "Glob", "Bash", "WebFetch", "WebSearch", "mcp__exa__web_search_exa", "Skill"]
-model: haiku
+model: opus
+effort: high
 skills: [documentation-lookup]
-effort: medium
 workloads: [core]
 ---
 

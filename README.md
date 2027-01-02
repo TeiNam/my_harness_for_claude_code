@@ -116,14 +116,14 @@ The Codex half of `/cross-review` needs the [codex plugin](docs/plugin.md), inst
 
 ## Model routing
 
-Work with a known shape goes to a lower tier. Work that has to find its own answer goes to a higher one.
+Everything runs on Opus. Only the effort level changes: simple work runs at `high`, the rest at `xhigh`.
 
-| Alias | Model | Used for |
+| Work | Model | Effort |
 |---|---|---|
-| `haiku` | Haiku 5.5 | Search, mechanical edits |
-| `sonnet` | Sonnet 5.6 | Building to a fixed spec, checking against a rubric |
-| `opus` | Opus 5.6 | The default. Design, root-cause analysis, review |
-| `fable` | Fable 5.2 | Problems Opus could not solve, directing several agents |
+| Coding, design, root-cause analysis, writing | Opus 5.6 | `xhigh` |
+| Code review | Opus 5.6 + Codex | `xhigh` |
+| Search, lookups, mechanical edits | Opus 5.6 | `high` |
+| Problems Opus could not solve, directing several agents | Fable 5.2 | `high` |
 
 The full policy is in [model-routing.md](docs/rules-reference/model-routing.md).
 

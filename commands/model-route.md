@@ -1,11 +1,11 @@
 ---
-description: Recommend the best model tier for the current task based on complexity, risk, and budget.
+description: Recommend the model and effort level for the current task based on complexity and risk.
 workloads: [core]
 ---
 
 # Model Route Command
 
-Recommend the best model tier for the current task by complexity and budget.
+Recommend the model and effort level for the current task.
 
 ## Usage
 
@@ -13,32 +13,27 @@ Recommend the best model tier for the current task by complexity and budget.
 
 ## Routing Heuristic
 
-First ask: **is the box open or closed?** Reasoning depth only pays when the
-shape of the answer is undecided. Criteria already supplied, or cause and fix
-already established → nothing left to search → `sonnet`.
+Everything runs on `opus` (Opus 5.6). Choose the effort:
 
-- `haiku` (Haiku 5.5): deterministic, low-risk mechanical changes, search
-- `sonnet` (Sonnet 5.6): closed box — implementation from a settled spec, refactors,
-  scanning against a supplied rubric, rewriting what a detector already flagged,
-  applying a fix whose cause is known
-- `opus` (Opus 5.6, default effort `medium`): **the default** — everyday coding in the
-  main session, architecture, security, deep/adversarial review, ambiguous
-  requirements, diagnosing an unknown cause, judging whether meaning survived
+- `xhigh`: **the default** — coding, architecture, diagnosis, security, research, writing
+- `high`: simple work whose steps are known and whose mistakes are easy to spot —
+  search, lookups, single-file or mechanical edits, doc scaffolding
+- Review: `opus` at `xhigh` plus Codex (`/cross-review`)
+
+Other tiers, only for these cases:
+
+- `sonnet` / `haiku`: the user asks for them, or (`sonnet`) the material must not be
+  retained for 30 days
 - `fable` (Fable 5.2, 2× Opus per token): the tier above Opus, with three roles —
   **solo** on a hard or complex problem Opus could not solve (two failed attempts
-  or a loop at raised effort), **orchestrator** that plans, delegates and judges
-  while `opus`/`sonnet`/`haiku` execute, and **one-call final judge** on an
+  or a loop at `xhigh`), **orchestrator** that plans, delegates and judges
+  while `opus` executes, and **one-call final judge** on an
   unrecoverable-miss gate; never a standing agent assignment
 - Codex (cross-family): independent second opinion, tie-break, mechanical grind — not a Claude tier
 
-Tier **per stage, not per pipeline**: detect → fix → judge is
-`sonnet` → `sonnet` → `opus`, not `opus` × 3.
-
-Default to Opus 5.6. Route a piece down to Sonnet 5.6 once its spec, rubric or cause
-is settled, and to Haiku 5.5 when it is mechanical; bring it back up when the first
-attempt fails or it needs a decision. Past Opus the ladder is: raise
-**effort** (`high` → `xhigh`) → `fable` when Opus still fails → a cross-family
-opinion from Codex (codex plugin — `codex:rescue`). If Opus or Sonnet refuses (safety
+Set effort **per stage, not per pipeline**: a simple stage inside a hard pipeline
+still runs at `high`. Past `opus` `xhigh` the ladder is `fable` when Opus still fails,
+then a cross-family opinion from Codex (codex plugin — `codex:rescue`). If Opus or Sonnet refuses (safety
 classifier), the refusal stands — the harness does not fall back to an earlier
 generation (model-routing.md → Refusals and fallback); rephrase, or go to Codex.
 Fast mode is not usable on this lineup.
@@ -50,7 +45,7 @@ it: go up to Fable or down to Sonnet with a handoff summary, preferably in a fre
 session. When the recommendation
 is Fable, also say which mode fits — solo, orchestrator, or one judging call —
 and point to the `fable-mode` skill. On a Fable session, every delegated piece
-needs an explicit tier: a subagent with no model inherits Fable.
+needs an explicit model and effort: a subagent with no model inherits Fable.
 Alias resolution is provider-dependent (Bedrock: `haiku` → Haiku 4.5 unless
 `ANTHROPIC_DEFAULT_HAIKU_MODEL` is pinned) — name the model that will actually run. The tier recommendation is
 session-agnostic, but the *route to it* is not: on a Fable session the `fable`
@@ -63,7 +58,7 @@ Full policy: `docs/rules-reference/model-routing.md`.
 
 ## Required Output
 
-- recommended model
+- recommended model and effort
 - confidence level
 - why this model fits
 - how to reach it from the current session model (session switch, fork, or per-call override)

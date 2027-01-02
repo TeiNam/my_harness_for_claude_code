@@ -41,13 +41,13 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 
 ## High-value Agents
 
-`agents/` 10종 — 리뷰 `code-reviewer`(Opus, `/cross-review` 의 Claude 쪽)·`typescript-reviewer`, 조사 `deep-researcher`·`docs-lookup`·`code-explorer`, 기술 문서 `tech-writer-monolith`·`tech-doc-writer`·`tech-fidelity-auditor`·`doc-quality-detector`·`doc-clarity-reviewer`. 계획은 내장 `Plan`, 그 밖의 구현은 `general-purpose` 에 `model` 을 지정해 쓴다. 지운 에이전트와 대신 쓰는 것은 **`docs/harness-assets.md`**.
+`agents/` 10종 — 리뷰 `code-reviewer`(Opus, `/cross-review` 의 Claude 쪽)·`typescript-reviewer`, 조사 `deep-researcher`·`docs-lookup`·`code-explorer`, 기술 문서 `tech-writer-monolith`·`tech-doc-writer`·`tech-fidelity-auditor`·`doc-quality-detector`·`doc-clarity-reviewer`. 계획은 내장 `Plan`, 그 밖의 구현은 `general-purpose` 에 `model`·`effort` 를 지정해 쓴다. 지운 에이전트와 대신 쓰는 것은 **`docs/harness-assets.md`**.
 
 ### Model Routing (per-agent model tiers)
 
-`model:` 은 항상 **별칭**(`opus`/`sonnet`/`haiku`)으로 적는다 — 핀된 버전 ID 금지. 현재 `opus`→**Opus 5.6 — 기본 모델**(기본 effort `medium`), `sonnet`→Sonnet 5.6, `haiku`→Haiku 5.5, 그리고 `fable`→Fable 5.2(Opus 위 티어, 토큰당 2× Opus — $8/$40). **별칭 해석은 프로바이더마다 다르다** — Bedrock 에서는 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 을 핀하지 않으면 `haiku` 가 4.5 로 풀리고, 5.6 은 `global.` 접두어로만 호출된다(서울 리전 전용 ID 없음). 최상위 `effortLevel` 은 이 라인업에 적용되지 않는다(`modelSettings`·`/effort` 사용). **이전 세대는 쓰지 않는다** — Opus·Sonnet 은 5.6, Haiku 는 5.5, Fable 은 5.2 만. 라인업의 단일 출처는 `scripts/lib/model-lineup.js` 이고, `npm run optimize-settings` 가 `settings.json` 의 별칭 핀 4개와 `availableModels`(별칭이 아니라 **전체 ID** — 별칭 목록은 Opus 5·Fable 5.1 을 통과시킨다, 실측)를 검사·적용한다. 거절(refusal) 시에도 옛 세대로 폴백하지 않는다. 상세·모델 전환 방향 규칙은 `docs/rules-reference/model-routing.md`. **`fable` 의 역할은 셋이다** — ① Opus 가 effort 를 올려도 못 푼 어렵고 복잡한 문제를 **단독으로** 푼다 ② **오케스트레이션 마스터**: 계획·위임·판정은 Fable, 실행은 `opus`/`sonnet`/`haiku` ③ 회복 불가 게이트의 **최종 판정 1콜**. 사다리는 effort 먼저(`high`→`xhigh`) → `fable` → 그다음은 위가 아니라 **옆(Codex)**. frontmatter 상시 배정은 여전히 금지이고(세션 `/model fable`·per-call·fork 로만 닿는다), Fable 세션의 운영 규칙(공식 Fable 5.2 지침)은 **`fable-mode` 스킬**이 담는다. **Fable 세션에서 모델을 지정하지 않은 서브에이전트는 Fable 을 상속한다**(내장 `Explore` 포함, 2026-11-15 실측) — 위임할 때는 티어가 박힌 에이전트를 쓰거나 `model` 을 명시한다.
+`model:` 은 항상 **별칭**(`opus`/`sonnet`/`haiku`)으로 적는다 — 핀된 버전 ID 금지. 현재 `opus`→**Opus 5.6 — 기본 모델**(Claude Code 기본 effort 는 `medium`, 하네스는 `xhigh`), `sonnet`→Sonnet 5.6, `haiku`→Haiku 5.5, 그리고 `fable`→Fable 5.2(Opus 위 티어, 토큰당 2× Opus — $8/$40). **별칭 해석은 프로바이더마다 다르다** — Bedrock 에서는 `ANTHROPIC_DEFAULT_HAIKU_MODEL` 을 핀하지 않으면 `haiku` 가 4.5 로 풀리고, 5.6 은 `global.` 접두어로만 호출된다(서울 리전 전용 ID 없음). 최상위 `effortLevel` 은 이 라인업에 적용되지 않는다(`modelSettings`·`/effort` 사용). **이전 세대는 쓰지 않는다** — Opus·Sonnet 은 5.6, Haiku 는 5.5, Fable 은 5.2 만. 라인업의 단일 출처는 `scripts/lib/model-lineup.js` 이고, `npm run optimize-settings` 가 `settings.json` 의 별칭 핀 4개와 `availableModels`(별칭이 아니라 **전체 ID** — 별칭 목록은 Opus 5·Fable 5.1 을 통과시킨다, 실측)를 검사·적용한다. 거절(refusal) 시에도 옛 세대로 폴백하지 않는다. 상세·모델 전환 방향 규칙은 `docs/rules-reference/model-routing.md`. **`fable` 의 역할은 셋이다** — ① Opus 가 `xhigh` 로도 못 푼 어렵고 복잡한 문제를 **단독으로** 푼다 ② **오케스트레이션 마스터**: 계획·위임·판정은 Fable, 실행은 `opus` ③ 회복 불가 게이트의 **최종 판정 1콜**. 사다리는 `opus` `xhigh` → `fable` → 그다음은 위가 아니라 **옆(Codex)**. frontmatter 상시 배정은 여전히 금지이고(세션 `/model fable`·per-call·fork 로만 닿는다), Fable 세션의 운영 규칙(공식 Fable 5.2 지침)은 **`fable-mode` 스킬**이 담는다. **Fable 세션에서 모델을 지정하지 않은 서브에이전트는 Fable 을 상속한다**(내장 `Explore` 포함, 2026-11-15 실측) — 위임할 때는 하네스 에이전트를 쓰거나 `model`·`effort` 를 명시한다.
 
-기본은 `opus` 이고, 내릴지는 **"박스가 열려 있는가"** 하나로 정한다. 답의 형태가 이미 정해졌으면(rubric·taxonomy 가 주어짐, 원인·해결이 확정됨, 출력 형식이 고정됨) 탐색 공간이 없으므로 **`sonnet`**. 답의 형태가 미정이거나(원인 미상 진단, 설계, 의미 보존 판정, taxonomy 가 못 덮은 것 발견) 미스 비용이 회복 불가면 **`opus`**. 기계적 고빈도는 **`haiku`**. **파이프라인이 아니라 단계별로 태깅한다** — detect→fix→judge 는 `sonnet`→`sonnet`→`opus` 이고 opus×3 이 아니다. 두 축이 충돌하면 최악 비용이 이긴다.
+**모두 `opus` `xhigh` 로 돌린다. 단순 작업만 `opus` `high`, 리뷰는 `opus` `xhigh` + Codex 다**(2027-01-02 오너 결정 — 비용보다 품질). 단순 작업은 할 일이 이미 정해져 있고 틀려도 바로 보이는 일이다: 검색, 문서·버전 조회, 한 파일 수정, 기계적 편집, 문서 뼈대. 애매하면 `xhigh`. Agent 를 부를 때 frontmatter 가 없는 내장 에이전트에는 이 기준대로 `model` 과 `effort` 를 함께 적는다 — `general-purpose`·`Plan` 은 `opus`/`xhigh`, `Explore` 는 `opus`/`high`. `sonnet`·`haiku` 는 사용자가 지정했을 때와 30일 보존이 허용되지 않는 자료(`sonnet`)에만 쓴다.
 
 권위 있는 정책(작업 표·에이전트 클래스 맵·오케스트레이션·Codex 핸드오프 기준)은 **`docs/rules-reference/model-routing.md`**; `/model-route` 도 이를 따른다.
 
@@ -103,7 +103,7 @@ When picking agents/skills/rules to apply, bias toward what's relevant to these:
 | 필요한 것 | 수단 |
 |---|---|
 | 지금 컨텍스트가 그대로 필요한 곁가지(조사·초안·교차검증) | **`fork`** — `Agent(subagent_type:"fork")`. 시스템 프롬프트·툴·모델·히스토리를 상속하고 프롬프트 캐시를 공유해 cold 보다 싸다. 단 fork 는 fork 를 못 만든다(1단) |
-| rubric 이 이미 정해진 역할(리뷰·조사·기술 문서) | `agents/` 의 cold 에이전트 — 모델 티어를 내리고 툴을 좁힐 수 있다. rubric 스킬은 `skills:` frontmatter 로 preload 되어 있고(8/10), 판단 깊이는 `effort:` 로 박아뒀다 |
+| rubric 이 이미 정해진 역할(리뷰·조사·기술 문서) | `agents/` 의 cold 에이전트 — 툴을 좁힐 수 있다. rubric 스킬은 `skills:` frontmatter 로 preload 되어 있고(8/10), 판단 깊이는 `effort:` 로 박아뒀다 |
 | 워크트리 격리·소유권 이전 | Orca (`orca-cli`) |
 | 추론 깊이 | 팬아웃이 아니라 effort 를 올린다(`/effort`) |
 

@@ -12,9 +12,9 @@
 
 ### Model Routing (per-agent model tiers)
 
-Agents declare `model:` as an **alias** (`opus` / `sonnet` / `haiku`), never a pinned version ID. 현재 라인업은 Opus 5.6(기본 모델) · Sonnet 5.6 · Haiku 5.5 · Fable 5.2(frontmatter 배정 금지)이고, 단일 출처는 `scripts/lib/model-lineup.js` 다. 정책은 여기서 되풀이하지 않는다 — 세대가 바뀔 때마다 어긋난다.
+Agents declare `model:` as an **alias** (`opus` / `sonnet` / `haiku`), never a pinned version ID. 현재 라인업은 Opus 5.6(기본 모델) · Sonnet 5.6 · Haiku 5.5 · Fable 5.2(frontmatter 배정 금지)이고, 단일 출처는 `scripts/lib/model-lineup.js` 다. 에이전트는 전부 `opus` 이고 effort 는 `xhigh`(`docs-lookup` 만 `high`)다. 나머지 정책은 여기서 되풀이하지 않는다 — 세대가 바뀔 때마다 어긋난다.
 
-- 티어를 고르는 기준·작업 표·모델 전환·거절·Fable 역할·Codex 핸드오프 → `docs/rules-reference/model-routing.md`
+- 모델·effort 기준·작업 표·모델 전환·거절·Fable 역할·Codex 핸드오프 → `docs/rules-reference/model-routing.md`
 - 에이전트 frontmatter(`skills:` preload, `effort:` 를 박는 기준) → `docs/rules-reference/agents.md` 의 Frontmatter Conventions
 - Fable 세션 운영 규칙 → `skills/fable-mode/`
 

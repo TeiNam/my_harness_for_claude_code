@@ -4,17 +4,26 @@ Authoritative policy for which Claude model each task and agent runs on. This
 is the single source of truth; `performance.md`, `commands/model-route.md`, and
 the agent frontmatter all defer to it.
 
+## Default (owner decision, 2027-01-02)
+
+**Everything runs on `opus` at `xhigh`. Simple work runs on `opus` at `high`.
+Review is `opus` at `xhigh` plus Codex.** Quality comes before cost here, so the
+earlier split (settled spec → `sonnet`, mechanical → `haiku`) is retired. `sonnet`
+and `haiku` stay in the lineup for an explicit request and for the data-retention
+case below; `fable` keeps its three roles. No measurement backs `xhigh` over `high`
+for this fleet: it is a preference, and it costs more time and tokens.
+
 ## Current Lineup (2026-12, Fable 5.2 / Opus 5.6 / Sonnet 5.6 / Haiku 5.5)
 
 | Alias | Resolves to | Character |
 |-------|-------------|-----------|
 | `fable` | **Fable 5.2** | The tier above Opus, for demanding reasoning and long-horizon agentic work (Mythos 5.2 is the same model for verified organizations). $8/$40 per MTok — **2× Opus per token** — and cache reads are $0.20 (0.025×), the same as Opus, so in a cache-heavy Claude Code session the premium is almost entirely the 2× on output. Thinking always on, latency class "moderate" like Opus. **Three roles** (see "Fable 5.2 roles" below): solo solver of problems Opus could not solve, orchestrator that plans, delegates and judges, and one-call final judge. **Never a frontmatter assignment** — reach it by session (`/model fable`), per call, or `fork`. Operating rules: the `fable-mode` skill. |
-| `opus` | **Opus 5.6** | **The default.** The session model for everyday coding, and the deep-reasoning tier: architecture, ambiguity, adversarial review, hard debugging, long-horizon autonomous runs, high-stakes judging. $4/$20, cache reads $0.20 (0.05×). Default effort `medium`; levels are recalibrated each generation, so don't carry an old setting over unmeasured. Thinking cannot be disabled. Needs Claude Code ≥ v2.1.354 and 30-day data retention (see "Data retention"). Escalate *within* the tier via effort (`high` → `xhigh` → `max`) before reaching for `fable`. |
-| `sonnet` | **Sonnet 5.6** | Closed-box work: implementation from a settled spec, refactors, PR review, rubric scans, known-cause fixes. $2/$10, cache reads $0.10 (0.05×). Default effort `medium`; `low` is the cost lever and holds up well. Thinking cannot be disabled. Needs Claude Code ≥ v2.1.354. |
-| `haiku` | **Haiku 5.5** (pin required on Bedrock) | Mechanical edits, search, doc scaffolding, high-frequency workers. Price: $0.10/$0.50 per MTok for prompts up to 100k tokens, $0.50/$2.50 above — keep haiku subagent context under 100k. Adaptive thinking with effort, default `medium`; `low` skips searches/checks and stops early in long agent prompts, so harness haiku agents pin `medium`. Measured 2026-11-03 with the skill evals: strong baseline judgment, but it rarely invokes skills on its own — put the trigger first in descriptions of skills that guard destructive or billing actions. |
+| `opus` | **Opus 5.6** | **The default.** The session model for everyday coding, and the deep-reasoning tier: architecture, ambiguity, adversarial review, hard debugging, long-horizon autonomous runs, high-stakes judging. $4/$20, cache reads $0.20 (0.05×). Claude Code starts it at `medium`; **this harness runs it at `xhigh`, and at `high` for simple work**. Thinking cannot be disabled. Needs Claude Code ≥ v2.1.354 and 30-day data retention (see "Data retention"). When `xhigh` is not enough, go to `fable`. |
+| `sonnet` | **Sonnet 5.6** | **Not assigned by default.** Use on explicit request, or for material that must not be retained. $2/$10, cache reads $0.10 (0.05×). Default effort `medium`; `low` is the cost lever and holds up well. Thinking cannot be disabled. Needs Claude Code ≥ v2.1.354. |
+| `haiku` | **Haiku 5.5** (pin required on Bedrock) | **Not assigned by default.** Use on explicit request. Price: $0.10/$0.50 per MTok for prompts up to 100k tokens, $0.50/$2.50 above — keep haiku subagent context under 100k. Adaptive thinking with effort, default `medium`; `low` skips searches/checks and stops early in long agent prompts. Measured 2026-11-03 with the skill evals: strong baseline judgment, but it rarely invokes skills on its own — put the trigger first in descriptions of skills that guard destructive or billing actions. |
 
-> **Use aliases, never version IDs.** Agent frontmatter must say `model: sonnet`,
-> not `model: claude-sonnet-5-6`. Aliases auto-resolve to the current lineup, so
+> **Use aliases, never version IDs.** Agent frontmatter must say `model: opus`,
+> not `model: claude-opus-5-6`. Aliases auto-resolve to the current lineup, so
 > the harness follows model upgrades without a mass re-tag. The one place a
 > pinned ID belongs is application code calling the API (see `skills/claude-api`).
 
@@ -58,7 +67,7 @@ ap-northeast-2, `claude -p --model <alias> --output-format json` → `modelUsage
 | `sonnet` | `global.anthropic.claude-sonnet-5-6` |
 | `haiku` | `global.anthropic.claude-haiku-4-5-20251001-v1:0` — **an older generation** |
 
-So the `haiku` pin is what keeps haiku agents current; the other pins hold the
+So the `haiku` pin is what keeps an explicit `haiku` call current; the other pins hold the
 generation still, so a Claude Code upgrade cannot move the fleet silently. Rerun
 the command above after any upgrade.
 
@@ -86,12 +95,14 @@ retained (client data under a no-retention clause).
   this lineup. Save the level with `/effort` or
   `modelSettings["claude-opus-5-6"].effortLevel`. The key names one model version,
   so a level saved for the previous generation does not carry over.
+- **For this harness to run at `xhigh`, save it once: `/effort xhigh` on Opus 5.6.**
+  The main session, and every `opus` subagent without its own `effort:`, follow it.
 - A subagent without `effort:` follows the session level only when it runs on the
   **same model** as the main conversation. On another model it runs at the level
   saved for that model, else `medium`.
 - `max` isn't accepted in either settings key — it's per session only.
 - Don't set `CLAUDE_CODE_EFFORT_LEVEL`: the env var overrides subagent `effort:`
-  frontmatter, which flattens the fleet's per-agent tiers.
+  frontmatter, which would also lift or lower the `high` agents.
 - `MAX_THINKING_TOKENS` does nothing here: every model in the lineup uses
   adaptive thinking, which effort controls.
 
@@ -182,7 +193,7 @@ Behavioral deltas that affect agent prompts:
   more than Opus 5.5 did; `rules/common/coding-style.md` (작업 범위와 검증량) caps
   that, and tells it to verify another agent's objection instead of stopping.
 - **Fable 5.2** (official "Prompting Claude Fable 5.2"; the working rules are in
-  the `fable-mode` skill) — start at `high`: most of the gain is there, `xhigh`
+  the `fable-mode` skill) — start Fable at `high`: most of the gain is there, `xhigh`
   only where a gain was measured. A prompt line asking it to think less does not
   work at `medium` and above; lower the effort instead. It can end a turn with
   work still owed (more at `low`/`medium`), goes quiet during long tool runs,
@@ -206,10 +217,8 @@ Behavioral deltas that affect agent prompts:
   mostly at `max`. It follows formatting instructions closely, and it can lose
   full file paths when a long conversation is compacted — keep paths in a file.
 - **Haiku 5.5** — first Haiku with effort (default `medium`). At `low` in long
-  agent prompts it skips searches and checks and stops early; `docs-lookup`
-  pins `medium`. Give it today's date and an explicit "versions and
-  'latest' may have changed — look them up" line when it searches (`docs-lookup`
-  has one). Strong baseline judgment but rarely invokes skills unprompted —
+  agent prompts it skips searches and checks and stops early. Give it today's date and an explicit "versions and
+  'latest' may have changed — look them up" line when it searches. Strong baseline judgment but rarely invokes skills unprompted —
   safety-critical skills lead their description with "Use before …". Treats
   user text inside `tool_result` as untrusted; omit `temperature`/`top_p`/`top_k`.
 - Opus 5.6 / Fable 5.2: both delegate readily in this harness — orchestrator
@@ -217,39 +226,24 @@ Behavioral deltas that affect agent prompts:
 
 ## Task → Model
 
-| Task | Model | Why |
-|------|-------|-----|
-| Exploration / file search | `haiku` | Fast, cheap, enough to locate code |
-| Single-file / mechanical edits | `haiku` | Clear instructions, low blast radius |
-| Doc scaffolding / codemaps | `haiku` | Structure is simple |
-| Everyday coding in the main session | `opus` | The default: it decides while it builds |
-| Multi-file implementation from a settled spec | `sonnet` | Closed box — half the price per token |
-| Refactors with a stated target shape | `sonnet` | Holds moderate context, reliable diffs |
-| PR / code review | `opus` + Codex | The last look before a merge; `/cross-review` runs `code-reviewer` (Opus) and Codex side by side |
-| Implementing a fix whose cause + remedy are already known | `sonnet` | Nothing left to reason about — just apply it |
-| Scanning input against a supplied rubric / taxonomy | `sonnet` | Lookup against given criteria, not open judgment |
-| Rewriting / polishing spans already flagged by a detector | `sonnet` | The what-to-fix decision is upstream |
-| Complex architecture | `opus` | Needs deep reasoning |
-| Diagnosing a cause that is *not* yet known | `opus` | Open search space; wrong guess costs a whole cycle |
-| Security analysis | `opus` | Can't afford a missed vuln |
-| Ambiguous / underspecified work | `opus` | Reasoning about intent |
-| Debugging system-wide bugs | `opus` | Must hold the whole system in mind |
-| Drawings, screenshots, 3D, or mouse-driven screen work | `opus` | Its clearest lead over Opus 5.5, and it held up against Fable 5.2 (Anthropic, "Getting the most out of Opus 5.6", 2026-12-21). Attach the image instead of describing it |
-| Overnight / long-horizon autonomous runs | `opus` at `xhigh` | Raise effort before tier; move the run to `fable` if Opus stalls or the miss is expensive |
-| Final adversarial verify on high-stakes output | `opus` at `xhigh`/`max` | Deep judge when a miss is expensive |
-| A hard or complex problem Opus could not solve (two failed attempts or a loop at raised effort) | `fable`, solo session | The tier above Opus: it works the core itself at `high`, with a handoff of what was tried |
-| Days of unattended work, or leading a large team of agents | `fable` | Anthropic's pick for both (same post). A team past 3 agents runs in Orca `orchestration`, with the Fable session as coordinator |
-| Planning and judging work that spans several tiers | `fable` as orchestrator | Fable's output goes to plan, briefs and verdicts; execution runs on `opus`/`sonnet`/`haiku` |
+| Task | Model | Effort |
+|------|-------|--------|
+| Everyday coding in the main session | `opus` | `xhigh` |
+| Implementation, refactors, bug fixes — settled spec or not | `opus` | `xhigh` |
+| Architecture, ambiguous requirements, diagnosing an unknown cause | `opus` | `xhigh` |
+| Security analysis, research, technical writing and its checks | `opus` | `xhigh` |
+| PR / code review | `opus` + Codex | `xhigh`; `/cross-review` runs `code-reviewer` and Codex side by side |
+| **Simple work**: file search, doc and version lookup, single-file or mechanical edits, doc scaffolding, codemaps | `opus` | `high` |
+| Overnight runs, final adversarial verify | `opus` | `xhigh`; `max` only when a miss is very expensive |
+| Drawings, screenshots, 3D, or mouse-driven screen work | `opus` | `xhigh`. Attach the image instead of describing it |
+| A hard problem Opus could not solve (two failed attempts or a loop at `xhigh`) | `fable`, solo session | `high` |
+| Days of unattended work, or leading a large team of agents | `fable` | `high`. A team past 3 agents runs in Orca `orchestration`, with the Fable session as coordinator |
 | Unrecoverable-miss gate where the Opus verdict is not trusted | `fable`, one call | Pay 2× for the single judging call, not the pipeline |
-| Independent cross-family second opinion | **Codex** | Different model family — catches what re-prompting Claude cannot (see below) |
+| Independent cross-family second opinion | **Codex** | Catches what re-prompting Claude cannot (see below) |
 
-**Default to Opus 5.6** — the main session, and any work whose shape is still
-open. Then route down by the box, not by importance: hand a piece to **Sonnet
-5.6** once its spec, rubric or cause is settled, and to **Haiku 5.5** when it is
-deterministic and low-risk. Bring a Sonnet piece back to Opus when its first
-attempt fails or it turns out to need a decision. Past Opus, raise **effort**
-first (`high` → `xhigh`), then go to **`fable`** when Opus still fails, then take a
-**cross-family** opinion from Codex.
+"Simple" means the steps are already known and a wrong result is cheap to spot. When
+in doubt, use `xhigh`. Past `xhigh`, go to **`fable`** when Opus still fails, then
+take a **cross-family** opinion from Codex.
 
 ### Fable 5.2 roles
 
@@ -259,8 +253,8 @@ reasoning, plans and verdicts.
 
 | Role | Enter when | How |
 |------|-----------|-----|
-| **Solo solver** | Opus failed twice or loops on the same hard problem at raised effort; or the work is demanding, long-horizon, and a miss is expensive | A Fable session (`/model fable`, ideally fresh, with a handoff). Fable works the core itself; it delegates only broad search and the fix once the cause is known |
-| **Orchestrator** | The work splits into pieces that suit different tiers, or the plan and the final judgment are the hard part | The Fable main thread plans, briefs, and judges; pieces run on tiered agents with an explicit model, at most 3 at once. Past that, Orca `orchestration` with this session as coordinator |
+| **Solo solver** | Opus failed twice or loops on the same hard problem at `xhigh`; or the work is demanding, long-horizon, and a miss is expensive | A Fable session (`/model fable`, ideally fresh, with a handoff). Fable works the core itself; it delegates only broad search and the fix once the cause is known |
+| **Orchestrator** | The work splits into independent pieces, or the plan and the final judgment are the hard part | The Fable main thread plans, briefs, and judges; pieces run on `opus` agents with an explicit model and effort, at most 3 at once. Past that, Orca `orchestration` with this session as coordinator |
 | **Final judge** | One unrecoverable-miss gate (production migration, security sign-off, meaning-preservation verdict) | A single Agent call with `model: "fable"` from an Opus/Sonnet session, or a `fork` on a Fable session |
 
 Which mode a Fable session uses is decided per task — solo when the pieces
@@ -273,55 +267,19 @@ before planning or delegating. Measured 2026-11-15 with `npm run eval:skills`
 on Fable 5.2: the skill fired and passed 3/3 on the orchestration and solo
 cases (0/3 without it); on Opus the escalation case passed 2/2 (0/2 without).
 
-## Agent Class → Model
+## Agent Class → Effort
 
-### The deciding question: is the box open or closed?
+Every agent in `agents/` is `model: opus`. Only the effort differs:
 
-Reasoning depth only pays when the *shape of the answer* is undecided. If the
-criteria, the diagnosis, or the fix is already given and the agent's job is to
-execute against it, Opus burns thinking tokens on a problem that has no search
-space left. That's the single most common waste in the fleet.
+- **`xhigh`** — every agent except the one below.
+- **`high`** — simple, high-frequency lookups: `docs-lookup`.
 
-**Closed box → `sonnet`.** The rubric/taxonomy/spec is supplied, the cause is
-known, the output format is fixed:
+Calls to agents without their own frontmatter name both values: built-in `Plan` and
+`general-purpose` get `model: "opus"`, `effort: "xhigh"`; `Explore` and mechanical
+edits get `model: "opus"`, `effort: "high"`.
 
-- Scan input against a supplied checklist or taxonomy → structured report
-- Rewrite/polish spans a detection report already flagged
-- Implement a fix whose cause and remedy are already established
-- Build/type-error repair, codemods, mechanical integration, PR/CHANGELOG drafting
-- Write to a given outline in a given voice
-
-**Open box → `opus`.** The answer's shape is genuinely undetermined, or a miss
-is expensive and unrecoverable:
-
-- Design decisions: what should exist, how it should be structured (built-in `Plan` with `model: "opus"`)
-- Diagnosis when the cause is *not* yet known (system-wide debugging, stuck loops)
-- Judging whether meaning/fact survived a transformation — an open-ended
-  equivalence call over arbitrary content (`tech-fidelity-auditor`; `humanize-finalizer` in the im-not-ai plugin)
-- Finding what the taxonomy *doesn't* cover yet (`doc-clarity-reviewer`,
-  taxonomist/gap-analyzer agents)
-- Code review before a merge (`code-reviewer`), security and adversarial review, ambiguous requirements
-- Multi-source synthesis with no fixed answer shape (`deep-researcher`)
-
-**`haiku`** — mechanical, high-frequency: `docs-lookup` and any future
-search/scaffold worker.
-
-### Two traps
-
-1. **"It's an important pipeline, so `opus` everywhere."** Importance is not
-   reasoning depth. A detector reading a 40-pattern taxonomy is doing lookup, not
-   reasoning — `sonnet`. Uniform-`opus` pipelines are how a 5-stage flow costs 5×
-   what it needs to.
-2. **"It's just a fix, so `sonnet`."** True only once the cause is *established*.
-   Finding the cause is open-box work; applying the known fix is closed-box.
-   Split the stages rather than tiering the whole thing up.
-
-When the two axes disagree — closed box but an expensive miss — the miss wins.
-Pick by *worst-case* cost of a wrong answer, not the average. A reviewer that
-gates a merge is `opus` even if most reviews are easy.
-
-**`fable` is not a standing assignment.** Fleet frontmatter stays within
-`haiku`/`sonnet`/`opus`: a tier in frontmatter runs on every call, and Fable is
+**`fable` is not a standing assignment.** Fleet frontmatter stays on
+`opus`: a tier in frontmatter runs on every call, and Fable is
 chosen per problem. Reach it by session (`/model fable`), per call (a
 `model: "fable"` override on one Agent invocation), or a `fork` when the
 session already runs Fable.
@@ -337,7 +295,7 @@ waits, and two coordinators over one work set is the failure mode to avoid. The
 `Workflow` tool is off globally (`~/.claude/settings.json`:
 `enableWorkflows: false`, `ultracode: false`) — if in-context fan-out is ever
 needed outside Orca, flip that key instead of reviving an environment branch.
-The tiering rules below apply to whatever does the spawning.
+The rules below apply to whatever does the spawning.
 
 **A single subagent call is not orchestration.** Default to `fork`
 (`subagent_type: "fork"`): it inherits the parent's system prompt,
@@ -359,26 +317,21 @@ bodies.
   that tier. A subagent that only answers "OK" cost about $0.40–0.50 on
   inherited Fable, $0.11 on Sonnet, and $0.005 as `Explore` + Haiku (mostly the
   system-prompt cache write). So on a Fable session every delegation names a
-  tiered agent or passes `model`; `fork` (always inherits) is for pieces that
+  harness agent or passes `model` and `effort`; `fork` (always inherits) is for pieces that
   need this conversation's context.
-- Fan-out workers on the cheapest model sufficient for their leaf task —
-  usually `haiku` for search/extract, `sonnet` for edits.
-- Adversarial verify / judge stages on `opus` — that's where reasoning depth
-  pays for itself. Where a missed defect is very expensive (security gate,
-  production migration), run `opus` at `xhigh`/`max` **and** add a Codex axis;
+- Fan-out workers run on `opus`: `high` for search, extraction and mechanical
+  edits, `xhigh` for everything else.
+- Adversarial verify / judge stages run on `opus` at `xhigh`. Where a missed defect is very expensive (security gate,
+  production migration), raise it to `max` **and** add a Codex axis;
   two model families disagreeing is a stronger signal than one model retried.
-- **Tier per stage, not per pipeline.** A detect → fix → judge flow is
-  `sonnet` → `sonnet` → `opus`, not `opus` × 3. Tiering the whole pipeline to its
-  hardest stage is the default failure mode; the closed/open box test above is
-  applied stage by stage.
+- **Set effort per stage, not per pipeline.** A simple stage inside a hard pipeline
+  still runs at `high`.
 - Opus 5.x and Fable delegate to subagents readily in this harness — state
   explicitly when NOT to spawn (single-file reads, sequential steps, anything
   cheaper to do than to brief).
-- Effort routing inside a tier is cheaper than jumping tiers: `low` for
-  mechanical workers, `high` for open-box judges, `xhigh`/`max` only for the
-  hardest verify/judge stages where a quality gain has been measured (docs:
-  *"Reserve xhigh and max for work where you've measured a quality gain"*).
-  Level names are model-relative and do not transfer between generations.
+- Level names are model-relative and do not transfer between generations. Anthropic's
+  docs say to *"Reserve xhigh and max for work where you've measured a quality gain"*;
+  this harness uses `xhigh` by owner preference, not measurement.
 
 ## Fast Mode
 
@@ -386,7 +339,7 @@ bodies.
 ($8/$40). On the Claude API it runs Opus 5.5 ($8/$40) or Fable 5.2 ($16/$80), so
 `/fast` on an Opus session would step back a generation, and `availableModels`
 refuses that. Amazon Bedrock has no fast mode at all. For lower latency, lower the
-effort or hand a closed-box piece to `sonnet`.
+effort.
 
 ## Cross-Model: Codex
 
