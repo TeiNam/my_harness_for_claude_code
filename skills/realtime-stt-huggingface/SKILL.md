@@ -249,6 +249,7 @@ lunch with Whisper-large on CPU.
 
 ## Related
 
+- `measure-performance` — comparing RTF and latency between settings, with WER next to them
 - `[skills/python-data-analysis]` — for evaluation pipelines (WER, RTF metrics)
 - `[skills/aws-bedrock]` — when the LLM post-processing step lives on Bedrock
 - `[skills/fastapi-backend-best-practices]` — for the streaming server scaffold

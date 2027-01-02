@@ -1,5 +1,8 @@
 # Performance Optimization
 
+> This page is about model and context performance. To measure or improve the speed of code,
+> load the `measure-performance` skill.
+
 ## Model Selection Strategy
 
 > Full policy — task tables, agent-class map, orchestration, Codex — lives in

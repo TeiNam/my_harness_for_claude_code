@@ -23,6 +23,8 @@ A project that still uses `poetry`, `pdm`, `pipenv`, `conda`, or `pip` + `requir
 
 - Format and lint with **ruff** alone: `uv run ruff format` and `uv run ruff check --fix`, with the import rules (`I`) enabled. It replaces black and isort.
 - Type annotations on every function signature, in current syntax (`list[str]`, `X | None`).
+- A fixed set of values is an `Enum` or `Literal`, and a `match` over it ends with `case _: assert_never(x)`, so the type checker reports a case you forgot.
+- Two IDs or units that share a primitive type get a `NewType`. State with variants is a union of dataclasses, not one class full of `None` fields.
 - `pathlib.Path` over `os.path` joins; `logging` over `print` in code that ships.
 - Tests are pytest: `uv run pytest`.
 - FastAPI: load the `fastapi-backend-best-practices` skill first. Data analysis: `python-data-analysis`.

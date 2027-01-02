@@ -92,7 +92,7 @@ Windows では開発者モードまたは管理者権限が必要です。
 
 | 種類 | 数 | 内容 |
 |---|---:|---|
-| [スキル](docs/harness-assets.md) | 62 | FastAPI、Rust、React・Vite、Obsidian プラグイン、AWS・Bedrock、DuckDB・MongoDB、技術文書、スライド、LinkedIn 投稿 |
+| [スキル](docs/harness-assets.md) | 63 | FastAPI、Rust、React・Vite、Obsidian プラグイン、AWS・Bedrock、DuckDB・MongoDB、技術文書、スライド、LinkedIn 投稿 |
 | [コマンド](docs/COMMAND-REGISTRY.json) | 21 | 計画、レビュー、ビルド修正、セッション保存、学びの記録 |
 | [エージェント](docs/harness-assets.md) | 10 | コードレビュー 2、調査 3、技術文書 5 |
 | [ルール](docs/rules-reference/README.md) | 8 | 常に読み込む共通 4、該当言語のファイルを扱うときだけ読み込む 4 |

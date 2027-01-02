@@ -10,6 +10,7 @@ git switch -c <type>/<slug>          # 1. feat/, fix/, refactor/, docs/, chore/ 
 git commit -m "<type>: <설명>"       # 2. 커밋 (여러 개 가능)
 git push -u origin <branch>          # 3. 푸시
 gh pr create --fill                  # 4. PR (본문은 아래 규칙대로 작성)
+gh pr checks --watch                 #    CI 가 끝날 때까지 기다린다 (gt 도 같다)
 gh pr merge --squash --delete-branch # 5. 머지 + 브랜치 정리
 git switch main && git pull          # 6. 로컬 동기화
 ```
